@@ -91,6 +91,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .stage svg{height:104px;width:auto}
 /* art: real images when game/art/ has them, drawn SVG otherwise */
 .px{display:block;height:auto;width:auto;max-width:100%;user-select:none;-webkit-user-drag:none}
+.pick.sw{min-height:auto;flex:none;padding:7px 10px}.pick.sw.on{background:#2a2a1c}.pick.sw:disabled{opacity:.45}
 .btn.res2{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25}.btn.res2 small{font-size:12.5px;font-weight:500;opacity:.8;white-space:nowrap}
 .cu{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .spk{display:inline-block;margin-left:8px;padding:2px 8px;font-size:15px;line-height:1.4;border:1px solid var(--line);border-radius:8px;background:var(--card2);vertical-align:middle}
@@ -661,7 +662,8 @@ function reach(){
   const p=R.map[R.step-2][R.path[R.step-2]];
   return p?p.to:all;
 }
-function map(sel){fit(0);if(sel==null)sceneFx();
+function map(sel){if(R.relics.length>RCAP){relicSwap();return}
+  fit(0);if(sel==null)sceneFx();
   stopT();B=null;
   if(!R.path)R.path=[];
   if(!R.map)R.map=mkMap();
@@ -899,6 +901,17 @@ function rest(){fit(1);sceneFx();
   on("r1",()=>{heal(hv);advance()});on("r2",()=>{R.atk++;advance()});on("r3",()=>{heal(hv);R.atk++;advance()});wire();
 }
 /* Take a relic away again (used by events that sell or trade relics). Undoes the permanent stat changes that addRelic made. */
+/* The player can hold RCAP relics (two rows on the HUD). Going over it opens this screen before the map: pick one to give up. The contract (loan) cannot be given up. */
+const RCAP=14;
+function relicSwap(pick){fit(1);
+  const newest=R.relics[R.relics.length-1],over=R.relics.length-RCAP;
+  let h='<h2>道具滿了</h2><p class="sub">最多只能帶 '+RCAP+' 個道具，現在有 '+R.relics.length+' 個。選一個放棄'+(over>1?'（還要放棄 '+over+' 個）':'')+'，也可以放棄剛拿到的。</p><div class="card wl" style="gap:6px">';
+  R.relics.slice().reverse().forEach(id=>{const lock=id==="loan";
+    h+='<button class="pick sw'+(pick===id?' on':'')+'" data-x="'+id+'"'+(lock?' disabled':'')+' style="border-color:'+(pick===id?'var(--gold)':rar(id)[1])+'"><span class="t" style="font-size:15px">'+ico(id,20)+esc(RELICS[id][0])+'<small style="font-weight:400;color:'+rar(id)[1]+'">　'+rar(id)[0]+(id===newest?'・剛拿到':'')+(lock?'・不能放棄':'')+'</small></span><span class="sub" style="font-size:12.5px">'+esc(RELICS[id][1])+'</span></button>'});
+  app.innerHTML=h+'</div><button class="btn" id="dropok"'+(pick?'':' disabled')+'>'+(pick?'放棄「'+esc(RELICS[pick][0])+'」':'先點選要放棄的道具')+'</button>';
+  app.querySelectorAll("[data-x]").forEach(b=>b.addEventListener("click",()=>{const y=app.querySelector(".wl").scrollTop;relicSwap(b.dataset.x);const w=app.querySelector(".wl");if(w)w.scrollTop=y}));
+  on("dropok",()=>{if(!pick)return;removeRelic(pick);map()});
+}
 function removeRelic(id){
   const i=R.relics.indexOf(id);if(i<0)return;R.relics.splice(i,1);
   if(id==="calc")R.atk-=2;if(id==="espresso"||id==="goldpen")R.atk-=3;

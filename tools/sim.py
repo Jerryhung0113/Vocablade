@@ -28,6 +28,7 @@ async ({runs,acc,mode,cls,diff})=>{
         B.t0=Date.now()-(1500+Math.random()*4500);
         answer(k);continue;
       }
+      if($("#dropok")){if($("#dropok").disabled){const x=[...document.querySelectorAll("[data-x]")].filter(b=>!b.disabled);x[0].click();continue}$("#dropok").click();continue}
       if($("#gonode")){$("#gonode").click();continue}
       const nd=document.querySelectorAll(".nd.can");
       if(nd.length){nd[rnd(nd.length)].dispatchEvent(new Event("click"));continue}
