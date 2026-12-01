@@ -91,6 +91,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .stage svg{height:104px;width:auto}
 /* art: real images when game/art/ has them, drawn SVG otherwise */
 .px{display:block;height:auto;width:auto;max-width:100%;user-select:none;-webkit-user-drag:none}
+.cu{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .spk{display:inline-block;margin-left:8px;padding:2px 8px;font-size:15px;line-height:1.4;border:1px solid var(--line);border-radius:8px;background:var(--card2);vertical-align:middle}
 .stage .px{height:118px;max-width:180px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
 .stage .px.boss{height:134px;max-width:200px}
@@ -544,10 +545,11 @@ function hud(mini){
   let chips="";R.relics.forEach(id=>{chips+=R.relics.length>4?'<button class="chip io" style="border-color:'+rar(id)[1]+'" data-r="'+id+'" aria-label="'+esc(RELICS[id][0])+'">'+ico(id,16)+'</button>':'<button class="chip" style="border-color:'+rar(id)[1]+'" data-r="'+id+'">'+ico(id,16)+esc(RELICS[id][0])+'</button>'});
   return '<div class="hud"><div class="row"><span class="sub">'+(endless()?'無限迴廊':DIFFS[R.diff||0][0])+'　第 '+R.floor+' 層　'+Math.min(R.step,STEPS)+' / '+STEPS+'</span><span class="sub num">攻擊 '+R.atk+'　金幣 '+R.gold+'</span></div>'
    +'<div class="row"><span class="sub">生命</span><div class="bar"><i style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
-   +(R.curses&&R.curses.length?'<p class="sub" style="font-size:12.5px;color:var(--red)">詛咒：'+R.curses.map(k=>CURSES[k][0]).join("、")+'</p>':'')+(chips?'<div class="chips">'+chips+'</div><p class="sub" id="rnote">點道具看效果。</p>':'')+'</div>';
+   +(R.curses&&R.curses.length?'<p class="sub" id="cline" style="font-size:12.5px;color:var(--red)">詛咒：'+R.curses.filter((k,i,a)=>a.indexOf(k)===i).map(k=>'<u class="cu" data-cu="'+k+'">'+CURSES[k][0]+(curse(k)>1?' ×'+curse(k):'')+'</u>').join("、")+(chips?'':'　<span class="sub">點詛咒看效果</span>')+'</p>':'')+(chips?'<div class="chips">'+chips+'</div><p class="sub" id="rnote">'+(R.curses&&R.curses.length?'點道具或詛咒看效果。':'點道具看效果。')+'</p>':(R.curses&&R.curses.length?'<p class="sub" id="rnote"></p>':''))+'</div>';
 }
 function wire(keep){
   app.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote");if(n)n.textContent=RELICS[b.dataset.r][0]+"（"+rar(b.dataset.r)[0]+"）："+RELICS[b.dataset.r][1]}));
+  app.querySelectorAll("[data-cu]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote"),k=b.dataset.cu,c=R.curses.filter(x=>x===k).length;if(n)n.textContent="詛咒「"+CURSES[k][0]+"」："+CURSES[k][1]+(c>1?"（目前有 "+c+" 個，效果累加）":"")}));
   if(!keep)window.scrollTo(0,0);
 }
 
