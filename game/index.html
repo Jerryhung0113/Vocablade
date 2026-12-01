@@ -397,7 +397,7 @@ async function initSync(){
 let R=null,B=null,tk=0,tmr=null;
 /* Endless record: deeper floor wins, then further step, then higher score. */
 function endBetter(f,st,sc){const a=M.endF||0,b=M.endS||0,c=M.endScore||0;return f>a||(f===a&&(st>b||(st===b&&sc>c)))}
-const CURSES={time:["倒數加快","所有題目作答時間 -1 秒"],shop:["通貨膨脹","商店價格 +25%"],rest:["淺眠","休息處回復量減半"],atk:["加班文化","怪物攻擊 +1"],hp:["人力充足","怪物生命 +15%"],gold:["減薪","金幣收入 -25%"]};
+const CURSES={time:["倒數加快","所有題目作答時間 -1 秒"],shop:["物價飛漲","商店價格 +25%"],rest:["淺眠","休息處回復量減半"],atk:["狂暴之月","怪物攻擊 +1"],hp:["怪物增生","怪物生命 +15%"],gold:["貧困","金幣收入 -25%"]};
 function bgFloor(){return R?((R.floor-1)%3)+1:0}
 function saveRun(){try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
 function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
