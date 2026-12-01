@@ -58,6 +58,10 @@ solid magenta background (#FF00FF). Square image. No text, no frame.
 - 圖示：正方形，輸出 512×512 以上。
 - 檔名用小寫英文和底線，例如 `hero_accountant_idle.png`、`monster_typo_slime.png`、`bg_floor1.png`、`icon_coffee.png`。
 
+## 第一輪結果（2026-12-01）
+
+三張測試圖已通過。第二輪起，角色、怪物、圖示的底色預設改用亮綠色（#00FF00），綠色系的主體才用洋紅色，因為紫色主體配洋紅底不好去背。組好的完整提示詞在 `ART_PROMPTS_ROUND2.md`。
+
 ## 第一輪測試（先做這三張）
 
 ### 1. 玩家角色：會計師
