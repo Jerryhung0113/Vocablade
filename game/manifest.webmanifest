@@ -1,6 +1,6 @@
 {
-  "name": "WordSlash",
-  "short_name": "WordSlash",
+  "name": "Vocablade",
+  "short_name": "Vocablade",
   "description": "用英文單字斬怪的 Roguelike。答對才能出手。",
   "lang": "zh-Hant",
   "start_url": "./",

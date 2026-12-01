@@ -1,4 +1,4 @@
-# WordSlash
+# Vocablade
 
 答對英文題目才能出手的 Roguelike 單字遊戲。手機直向為主，目標是上架成 App。
 

@@ -1,4 +1,4 @@
-# WordSlash 美術委託說明
+# Vocablade 美術委託說明
 
 給 AI 繪圖工具或美術人員用的規格和提示詞。提示詞用英文寫，大多數工具對英文的理解比較準。
 
@@ -259,15 +259,17 @@ with warm gold highlights.
 - 菁英戰：`a horned skull`
 - 魔王：`a spiked crown`
 - 商店：`a small shop stall with a striped awning`
-- 休息處：`a steaming teacup`
+- 休息處：`a small cozy campfire, bright orange and yellow flames over a neat pile of crossed logs ringed with a few stones`（休息處可以休息也可以鍛鍊，所以用營火，不用茶杯）
 - 事件：`a glowing mystery box`
 
 ### App 圖示
 
 ```
-A mobile game app icon: a bold golden letter W being cut diagonally by a
-bright red sword slash, on a dark teal background. Simple, strong, readable
-at very small sizes. Square image with no rounded corners.
+A mobile game app icon: a bold golden letter V, where the right stroke of the
+V is a gleaming steel sword blade with a golden fountain-pen nib as its tip.
+A short bright red slash streak crosses behind the V. Dark teal background.
+Simple, strong, readable at very small sizes. Square image with no rounded
+corners.
 ```
 
 ## 做完之後

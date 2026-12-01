@@ -6,7 +6,7 @@
 
 ## 專案是什麼
 
-WordSlash 是一款用答英文題來戰鬥的 Roguelike 遊戲。手機為主，目標是上架成 App。玩法是各玩各的，比分數、看排行榜。
+Vocablade 是一款用答英文題來戰鬥的 Roguelike 遊戲。手機為主，目標是上架成 App。玩法是各玩各的，比分數、看排行榜。
 
 專案擁有者不是工程師出身，靠 AI 協助寫程式。他的目標是看得懂、能修改 AI 寫的程式，不是自己從頭寫。
 
@@ -20,7 +20,7 @@ WordSlash 是一款用答英文題來戰鬥的 Roguelike 遊戲。手機為主�
 
 ## 已經定案的決定
 
-- 名稱：WordSlash。
+- 名稱：Vocablade（2026-12-01 由 WordSlash 改名）。GitHub repo 名稱和擁有者桌面的資料夾名稱目前仍是 WordSlash。
 - repo 維持私人。
 - 遊戲不能綁定 Claude 才能玩。獨立版本在 `game/`，用瀏覽器直接開就能玩。
 - 名稱和遊戲內容都不使用「多益」「TOEIC」（註冊商標）。最終魔王叫「九百分巨龍」。
@@ -63,15 +63,15 @@ WordSlash 是一款用答英文題來戰鬥的 Roguelike 遊戲。手機為主�
 ## 兩份遊戲，不會自動同步
 
 1. 這個 repo 的 `game/index.html`。
-2. 擁有者 Claude 帳號裡名為「WordSlash」的 artifact（可以直接在 Claude 裡玩，存檔用 artifact 的資料庫功能）。
+2. 擁有者 Claude 帳號裡名為「WordSlash」的 artifact（還沒跟著改名成 Vocablade）（可以直接在 Claude 裡玩，存檔用 artifact 的資料庫功能）。
 
-到目前為止兩份內容相同。改了 repo 之後，artifact 不會跟著變，需要另外重新發布；反過來也一樣。
+repo 這份已改名為 Vocablade，artifact 那份還是舊名稱，其餘內容相同。改了 repo 之後，artifact 不會跟著變，需要另外重新發布；反過來也一樣。
 
 ## 接下來要做的事
 
 進行中：
 
-- 美術第二輪：擁有者正在用其他 AI 工具依 `docs/ART_PROMPTS_ROUND2.md` 產生剩下 37 張圖。圖完成後要做：去背（第一輪三張是 JPG，底色不均勻，要仔細處理邊緣）、縮到適合的尺寸、放進 `game/art/`、遊戲改成優先讀圖片，找不到圖時才用程式畫的 SVG。
+- 美術第二輪：擁有者正在用其他 AI 工具依 `docs/ART_PROMPTS_ROUND2.md` 產生剩下 37 張圖（2026-12-01 更新：休息處圖示改成營火、App 圖示改成 V、每段結尾加上輸出 PNG 的要求）。圖完成後要做：去背（第一輪三張是 JPG，底色不均勻，要仔細處理邊緣）、縮到適合的尺寸、放進 `game/art/`、遊戲改成優先讀圖片，找不到圖時才用程式畫的 SVG。
 - 第一輪三張原圖在擁有者電腦的桌面 `WordSlash` 資料夾，還沒放進 repo。
 
 已提過、擁有者還沒說要做：
@@ -80,7 +80,22 @@ WordSlash 是一款用答英文題來戰鬥的 Roguelike 遊戲。手機為主�
 - 道具攜帶上限、帶有負面效果的道具。
 - 更難的模式。擁有者第一次玩就破關，難度可能偏低。
 - 音效。
-- 查 WordSlash 在商店的同名和商標。
+
+## 名稱檢索紀錄（2026-12-01，初步檢索，不是法律意見）
+
+改名原因：App Store 已有「Word Slash: Find Opposites」，Android 也有過一款「Word Slash」，都是英文單字遊戲。
+
+Vocablade 的檢索結果：
+
+- 美國 USPTO 商標檢索：沒有 VOCABLADE。
+- 台灣智慧局商標檢索（文字近似）：235 筆近似結果看了前 150 筆，沒有 VOCABLADE；剩下 85 筆沒看。
+- 網路搜尋：沒找到同名遊戲或 App。沒有進 App Store、Google Play 裡面直接搜尋。
+- App Store 有一款文字對戰 RPG 叫 Syllablade，字尾相同。
+- 沒查：歐盟、日本、中國、WIPO。
+
+想過但不能用的名字：Wordcrawl（美國已註冊，遊戲類）、LexiRogue（Steam 已有同名的英文學習遊戲）、Wordrift（App Store 已有同名單字遊戲）。
+
+不要改的內部名稱：`game/index.html` 的 `KEY="ledger-dungeon-v1"` 是玩家存檔的鑰匙，改了舊存檔會讀不到。`game/sw.js` 的快取名稱 `wordslash-v1` 也維持不動。
 
 ## 已知問題和未驗證的事
 
