@@ -365,7 +365,7 @@ function floorIntro(done){
 }
 function battleIntro(e,done){
   const f=ART_MON[String(e.name).replace(/^菁英/,"")],boss=e.kind==="boss";
-  overlay('<span class="k">'+(boss?"魔王":(e.kind==="elite"?"菁英怪":"遭遇"))+'</span>'+(hasArt(f)?'<img src="'+artUrl(f)+'" alt="">':'')+'<span class="n">'+esc(e.name)+'</span>'+(e.trait?'<span class="d">'+esc(traitText(e))+'</span>':''),hasArt("bg_floor"+bgFloor())?artUrl("bg_floor"+bgFloor()):"",boss?1700:1150,done);
+  overlay('<span class="k">'+(boss?"魔王":(e.kind==="elite"?"菁英怪":"遭遇"))+'</span>'+(hasArt(f)?'<img src="'+artUrl(f)+'" alt="">':'')+'<span class="n">'+esc(e.name)+'</span>'+(e.trait?'<span class="d">'+traitLines(e)+'</span>':''),hasArt("bg_floor"+bgFloor())?artUrl("bg_floor"+bgFloor()):"",boss?1700:1150,done);
 }
 function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("click",f)}
 
@@ -465,6 +465,7 @@ function mkEnemy(kind,st){
   if(kind==="elite"){e.hp=Math.round(e.hp*1.6);e.atk+=2;e.name="菁英"+e.name}
   return e;
 }
+function traitLines(e){return [e.trait,e.trait2].filter(Boolean).map(t=>esc(TRAITS[t][0]+"："+TRAITS[t][1])).join("<br>")}
 function traitText(e){return [e.trait,e.trait2].filter(Boolean).map(t=>TRAITS[t][0]+"："+TRAITS[t][1]).join("　")}
 function misspell(w){
   const out=[],V="aeiou";let g=0;
@@ -736,7 +737,7 @@ function ready(e){fit(1);sceneFx();
   const boss=e.kind==="boss",lab=boss?"魔王":(e.kind==="elite"?"菁英怪":"遭遇");
   app.innerHTML=battleTop(e,"",' big')
    +'<div class="card tight" style="text-align:center;gap:4px"><p class="sub" style="letter-spacing:.3em;color:var(--gold)">'+lab+'</p><h2 style="margin:0">'+esc(e.name)+'</h2>'
-   +'<p class="sub">生命 '+e.hp+'　攻擊 '+e.atk+'</p>'+(e.trait?'<p style="font-size:14.5px">'+esc(traitText(e))+'</p>':'')+(B.note?'<p style="font-size:14px;color:var(--red)">'+esc(B.note)+'</p>':'')+'</div>'
+   +'<p class="sub">生命 '+e.hp+'　攻擊 '+e.atk+'</p>'+(e.trait?'<p style="font-size:14.5px">'+traitLines(e)+'</p>':'')+(B.note?'<p style="font-size:14px;color:var(--red)">'+esc(B.note)+'</p>':'')+'</div>'
    +'<button class="btn" id="fight">開始戰鬥</button>';
   on("fight",()=>{if(B&&B.e===e&&!B.q)nextQ()});
   on("pause",()=>{if(window.confirm("要暫停離開嗎？這場戰鬥下次會從頭重打。"))title()});
