@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帳本地城</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* layout: one phone column. HUD on top, one scene card at a time (door choice, battle, reward, shop, rest, event). Single dark world: night-shift ledger dungeon. */
+:root{
+  --bg:#0f1a1c;--card:#17272a;--card2:#1e3336;--ink:#e3efe6;--muted:#93aaa6;--line:#2c4649;
+  --gold:#e2b659;--red:#ef6a5b;--green:#7fd08c;--blue:#7fb4e6;
+  --display:"Noto Serif TC","Songti TC",serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+#app{max-width:520px;margin:0 auto;padding:14px 16px 56px;display:flex;flex-direction:column;gap:12px}
+h1{font-family:var(--display);font-size:40px;line-height:1.15;margin:18px 0 0;letter-spacing:.06em;color:var(--gold);text-wrap:balance}
+h2{font-family:var(--display);font-size:24px;line-height:1.3;margin:4px 0 0;text-wrap:balance}
+h3{font-size:15px;font-weight:700;margin:8px 0 0;color:var(--gold)}
+p{margin:0}
+.sub{color:var(--muted);font-size:14px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.list{display:flex;flex-direction:column;gap:10px}
+.btn{min-height:50px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1b1608;font-weight:700;padding:10px 16px;width:100%}
+.btn.ghost{background:transparent;color:var(--gold);font-weight:500}
+.btn[disabled]{opacity:.4;cursor:default}
+.pick{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;min-height:64px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.pick .t{font-weight:700;font-size:17px}
+.pick .tag{font-size:12px;color:var(--gold);font-weight:500}
+.pick[disabled]{opacity:.45;cursor:default}
+.hud{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{height:10px;border-radius:5px;background:#0b1315;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--red);transition:width .25s}
+.bar.t i{background:var(--gold);transition:width .1s linear}
+.bar.thin{height:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);background:transparent;color:var(--ink);min-height:28px}
+.mon{position:relative;display:flex;justify-content:center;padding:4px 0}
+.mon.hit svg{animation:hit .4s}
+@keyframes hit{25%{transform:translateX(-9px) rotate(-5deg)}50%{transform:translateX(9px) rotate(5deg)}75%{transform:translateX(-4px)}}
+.fx{position:absolute;top:6px;right:14%;font-family:var(--mono);font-weight:700;font-size:30px;color:var(--gold);opacity:0;pointer-events:none}
+.fx.go{animation:fx .7s ease-out}
+@keyframes fx{0%{opacity:1;transform:translateY(8px) rotate(-8deg) scale(.8)}100%{opacity:0;transform:translateY(-26px) rotate(-8deg) scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.mon.hit svg{animation:none}.fx.go{animation:none;opacity:1}}
+.big{font-family:var(--display);font-size:28px;line-height:1.35;text-align:center;word-break:break-word;padding:6px 0}
+.big.en{font-family:var(--body);font-weight:700;font-size:24px}
+.op{width:100%;text-align:left;min-height:50px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:16px;line-height:1.45}
+.op.right{border-color:var(--green);color:var(--green);font-weight:700}
+.op.wrong{border-color:var(--red);color:var(--red);font-weight:700}
+.op.out{opacity:.35;text-decoration:line-through}
+.fb{min-height:24px;font-weight:500}
+.fb.bad{color:var(--red)}.fb.good{color:var(--green)}
+.exp{font-size:14.5px;color:var(--ink);background:#0b1315;border-radius:10px;padding:10px 12px}
+.wl p{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.wl p:first-child{border-top:0}
+.ico{vertical-align:-4px;margin-right:6px;color:var(--gold);flex:none}
+.chip .ico{vertical-align:-3px;margin-right:4px}
+.stage{position:relative;height:176px;border-radius:12px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px 14px;overflow:hidden;background:linear-gradient(#0b1315 0,#12262a 68%,#24413f 68%,#1a3231 100%)}
+.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:68%;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(227,239,230,.05) 46px 47px),repeating-linear-gradient(0deg,transparent 0 22px,rgba(227,239,230,.05) 22px 23px)}
+.actor{position:relative;display:flex;align-items:flex-end;padding:0}
+.actor svg{display:block}
+.stage .fx{top:-4px;right:auto;left:50%;margin-left:-40px;width:80px;text-align:center;font-size:24px;white-space:nowrap}
+#hero.atk{animation:lunge .45s}
+#mon.atkL{animation:lungeL .45s}
+#hero.hurt svg{animation:hit .4s}
+@keyframes lunge{40%{transform:translateX(70px) rotate(8deg)}}
+@keyframes lungeL{40%{transform:translateX(-70px) rotate(-8deg)}}
+.tn{min-width:26px;text-align:right;font-weight:700;font-size:18px;color:var(--gold)}
+.tn.low{color:var(--red)}
+.bar.t i.low{background:var(--red)}
+@media (prefers-reduced-motion: reduce){#hero.atk,#mon.atkL,#hero.hurt svg{animation:none}}
+.card.tight{padding:10px 14px;gap:6px}
+.stage{height:128px;padding-bottom:10px}
+.stage svg{height:104px;width:auto}
+.ops{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:460px){.ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.op{min-height:46px;padding:8px 12px}
+.k{display:inline-block;min-width:18px;margin-right:6px;color:var(--muted);font-size:13px}
+#qcard .big{font-size:24px;padding:0}
+#qcard .big.en{font-size:21px}
+.fb{min-height:22px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const LV=["invoice|發票;receipt|收據;refund|退款;deadline|截止期限;budget|預算;salary|薪水;meeting|會議;customer|顧客;order|訂單;price|價格;discount|折扣;schedule|時程表;office|辦公室;manager|經理;report|報告;contract|合約;payment|付款;delivery|送貨;product|產品;service|服務;employee|員工;interview|面試;luggage|行李;ticket|票;passport|護照;airport|機場;reservation|預約;menu|菜單;bill|帳單;cash|現金;station|車站;delay|延誤;cancel|取消;confirm|確認;available|有空的、可取得的;purchase|購買;shipment|出貨;supplier|供應商;colleague|同事;department|部門;work|工作;job|職務;boss|老闆;staff|職員;team|團隊;company|公司;store|商店;shop|店鋪;market|市場;money|錢;pay|付款、薪資;cost|成本、花費;sell|賣;buy|買;send|寄送;receive|收到;call|打電話;email|電子郵件;letter|信件;form|表格;sign|簽名;copy|影本、複製;print|列印;file|檔案;desk|辦公桌;phone|電話;computer|電腦;screen|螢幕;door|門;floor|樓層、地板;building|大樓;room|房間;hotel|飯店;flight|航班;train|火車;bus|公車;taxi|計程車;map|地圖;trip|旅程;visit|拜訪;guest|客人;lunch|午餐;dinner|晚餐;coffee|咖啡;water|水;week|星期;month|月;year|年;today|今天;tomorrow|明天;early|早的;late|晚的、遲到;open|開、營業中;close|關;busy|忙碌的;free|免費的、有空的;new|新的;old|舊的;cheap|便宜的;expensive|昂貴的","address|地址;advice|建議;agree|同意;amount|金額、數量;answer|回答;apply|申請;area|區域;arrange|安排;arrive|到達;assist|協助;bank|銀行;benefit|福利、好處;borrow|借入;branch|分公司;brand|品牌;break|休息、打破;career|職涯;change|改變、零錢;charge|收費;check|檢查、支票;choose|選擇;clerk|店員;client|客戶;comment|評論;compare|比較;complete|完成;contact|聯絡;continue|繼續;course|課程;credit|信用;damage|損壞;date|日期;decide|決定;deliver|遞送;describe|描述;design|設計;detail|細節;develop|發展;direct|直接的、指示;document|文件;double|兩倍的;download|下載;earn|賺取;enter|進入、輸入;event|活動;exchange|交換、兌換;exit|出口;experience|經驗;explain|解釋;factory|工廠;fee|手續費、費用;fill|填寫;final|最後的;fix|修理;follow|跟隨、遵循;goal|目標;goods|商品;guide|指南、導遊;handle|處理;holiday|假日;include|包含;increase|增加;inform|告知;item|品項;join|加入;lend|借出;limit|限制;list|清單;local|當地的;lose|失去、遺失;mail|郵件;member|會員;message|訊息;notice|公告、注意;offer|提供、報價;online|線上的;operate|操作、營運;package|包裹;park|停車;partner|合作夥伴;plan|計畫;position|職位;prepare|準備;present|簡報、呈現;process|流程;provide|供應、提供;quality|品質;question|問題;reach|到達、聯繫上;ready|準備好的;reason|理由;record|紀錄;reduce|減少;repair|修繕;reply|回覆;request|請求;result|結果;return|退回、返回;review|審查、評論;rule|規定;safe|安全的;sale|銷售、特賣;save|儲存、節省;seat|座位;share|分享、股份;ship|運送;similar|相似的;skill|技能;solve|解決;space|空間;special|特別的;spend|花費;start|開始;support|支援;tax|稅;total|總計;training|訓練;travel|旅行;update|更新;wait|等待;weekly|每週的","revenue|營收;expense|費用、支出;profit|利潤;inventory|庫存;warehouse|倉庫;estimate|估價、估計;proposal|提案;agenda|議程;postpone|延期;approve|核准;reject|駁回、拒絕;negotiate|協商、談判;attend|出席;hire|雇用;resign|辭職;promote|升遷、促銷;bonus|獎金;candidate|應徵者;supervisor|主管;headquarters|總部;itinerary|行程表;departure|出發;arrival|抵達;annual|每年的;quarterly|每季的;efficient|有效率的;reliable|可靠的;renew|續約、更新;expire|到期;warranty|保固;complaint|客訴、抱怨;survey|問卷調查;launch|推出、上市;competitor|競爭對手;strategy|策略;requirement|必要條件;maintenance|維修保養;deposit|押金、存款;loan|貸款;overdue|逾期的;accept|接受;access|存取、進入;account|帳戶;accurate|準確的;achieve|達成;additional|額外的;adjust|調整;advertise|登廣告;afford|負擔得起;announce|宣布;appointment|約定的會面;appreciate|感謝;assign|指派;attach|附加;attract|吸引;average|平均的;avoid|避免;belong|屬於;brief|簡短的;brochure|小冊子;capacity|容量、產能;certificate|證書;commit|承諾;conference|大型會議;consider|考慮;consult|諮詢;convenient|方便的;cooperate|合作;currency|貨幣;current|目前的;decline|下降、婉拒;demand|需求;demonstrate|示範;deserve|值得;distribute|分發、配銷;domestic|國內的;duty|職責、關稅;effective|有效的;equipment|設備;evaluate|評估;exceed|超過;exhibit|展覽;expand|擴展;extend|延長;facility|設施;feature|特色、功能;finance|財務;flexible|有彈性的;fund|資金;guarantee|擔保、保證;improve|改善;income|收入;indicate|指出;industry|產業;inquiry|詢問;inspect|檢驗;install|安裝;insurance|保險;invest|投資;laboratory|實驗室;manufacture|製造;material|材料;method|方法;notify|正式通知;obtain|取得;opportunity|機會;participate|參與;performance|績效、表現;permit|許可;personnel|人事、人員;predict|預料;previous|先前的;priority|優先事項;procedure|程序;qualify|取得資格;recommend|推薦;register|註冊、登記;replace|更換;represent|代表;require|需要;resource|資源;respond|回應;retail|零售;revise|修訂;satisfy|使滿意;secure|安全的、取得;shortage|短缺;submit|繳交;transport|運輸;vacancy|職缺、空房;vendor|廠商;wholesale|批發","reimburse|報銷費用;audit|稽核;merger|合併;acquisition|收購;shareholder|股東;mandatory|強制的;temporary|暫時的;defective|有瑕疵的;comply|遵守;eligible|符合資格的;subsidiary|子公司;procurement|採購;liability|負債、責任;asset|資產;depreciation|折舊;dividend|股利;forecast|預測;fluctuate|波動;incentive|獎勵措施;consolidate|整合、合併報表;allocate|分配;comprehensive|全面的;confidential|機密的;consecutive|連續的;preliminary|初步的;substantial|大量的;tentative|暫定的;unanimous|一致同意的;adjacent|鄰近的;obsolete|過時的;redundant|多餘的;implement|實施;authorize|授權;terminate|終止;withdraw|提款、撤回;collateral|擔保品;installment|分期付款;outstanding|未付清的;expertise|專業知識;discrepancy|差異、不一致;reconcile|對帳、調節;accommodate|容納、提供住宿;accumulate|累積;acknowledge|確認收到、承認;adequate|足夠的;adhere|堅守、遵循;alleviate|緩解;alternative|替代方案;amend|修正條文;anticipate|預期;applicable|適用的;appraisal|考核、鑑價;assess|評定;assure|使放心、保證;attribute|歸因於;beneficiary|受益人;bulk|大量;clarify|澄清;coincide|同時發生;commence|開始進行;compensate|補償;competent|有能力的;compile|彙編;complimentary|免費贈送的;component|零件、組成部分;conform|符合;consent|同意、許可;considerable|相當大的;constraint|限制條件;contingency|應變措施;contribute|貢獻;coordinate|協調;correspond|通信、相符;criteria|標準;deduct|扣除;deficit|赤字;delegate|委派、代表;designate|指定;deteriorate|惡化;disclose|揭露;dispatch|派遣、發送;dispute|爭議;disrupt|中斷;diversify|多角化;eliminate|消除;emphasize|強調;enclose|隨函附上;endorse|背書、支持;enforce|強制執行;enhance|提升;entitle|使有權利;exempt|免除的;expedite|加速處理;facilitate|促進;feasible|可行的;fiscal|財政的、會計年度的;fulfill|履行;generate|產生;impose|課徵、強加;inaugurate|開幕、就職;incur|招致、產生費用;infer|推論;initiate|發起;itemize|逐項列出;justify|證明合理;lease|租約;legitimate|合法的;liaison|聯絡人;lucrative|獲利豐厚的;margin|利潤率、邊際;minimize|降到最低;modify|修改;monitor|監控;negligence|疏失;offset|抵銷;outsource|外包;oversee|監督;patent|專利;pending|待處理的;periodic|定期的;persuade|說服;premise|營業場所、前提;prohibit|禁止;prospective|潛在的;quota|配額;recruit|招募;refrain|克制;regulate|管制;reinforce|強化;relocate|搬遷;remit|匯款;retain|保留;scrutinize|仔細審查;streamline|簡化流程;subsidize|補貼;supplement|補充;surplus|盈餘、過剩;suspend|暫停;tariff|關稅;turnover|營業額、流動率;undertake|承擔;utilize|利用;verify|核實;waive|放棄權利、免除","abide|遵從;accrue|應計、孳生;affiliate|關係企業;aggregate|總計的;amortize|攤銷;arbitration|仲裁;assert|主張;bankruptcy|破產;benchmark|基準;breach|違反合約;cease|停止;clause|條款;commensurate|相稱的;compliance|法令遵循;concede|讓步、承認;contingent|視情況而定的;covenant|契約條款;curtail|縮減;default|違約、預設;defer|遞延;delinquent|拖欠的;deploy|部署;deplete|耗盡;devaluation|貶值;diligence|盡職、勤勉;disburse|撥款、支付;discretion|裁量權;divest|撤資、出售資產;encumber|設定負擔、妨礙;equity|權益、股權;escalate|升高、上呈;exemplary|模範的;expenditure|支出;fiduciary|受託的;forfeit|喪失、沒收;franchise|特許經營;hedge|避險;impair|減損;impending|即將發生的;indemnify|賠償損失;insolvent|無力償債的;intangible|無形的;jurisdiction|管轄權;leverage|槓桿;levy|徵收;liquidate|清算;litigation|訴訟;mitigate|減輕風險;mortgage|房貸、抵押;negotiable|可協商的、可轉讓的;nominal|名目的;obligate|使負義務;ordinance|條例;overhaul|全面檢修;overhead|間接費用;payable|應付的;pecuniary|金錢上的;perpetual|永續的;pertinent|相關的;portfolio|投資組合;precedent|先例;proceeds|所得款項;procure|取得、採購;prorate|按比例分配;provision|條款、提列準備;proxy|代理人;prudent|審慎的;ratify|批准;rebate|回扣、折讓;receivable|應收的;recession|經濟衰退;rectify|糾正;redeem|贖回、兌換;remuneration|酬勞;repeal|廢除;rescind|撤銷合約;residual|剩餘的;restructure|重整;retroactive|溯及既往的;revoke|撤銷許可;solicit|徵求;solvency|償債能力;stipulate|明訂;subordinate|下屬、次級的;subsequent|隨後的;tangible|有形的;tenure|任期;treasury|庫務、資金調度;underwrite|承銷、承保;unprecedented|前所未有的;valuation|估值;viable|可存續的、可行的;volatile|波動大的;voucher|憑證、兌換券;warrant|認股權證、擔保;yield|殖利率、產出"];
+const VT=LV.map(x=>x.split(";").map(y=>y.split("|")));
+const ALLV=VT[0].concat(VT[1],VT[2],VT[3],VT[4]);
+const COL=["We must ___ the deadline.|meet|attend,arrive,place|meet a deadline：趕上期限","Customers can ___ an order online.|place|make up,meet,conduct|place an order：下訂單","The two sides ___ an agreement.|reached|arrived,attended,placed|reach an agreement：達成協議","We will ___ a survey next month.|conduct|attend,reach,apply|conduct a survey：進行調查","Please ___ a payment by Friday.|make|do,take,give|make a payment：付款","All staff must ___ with the rules.|comply|obey,follow,keep|comply with：遵守。obey 和 follow 後面不加 with","She will ___ for the position.|apply|submit,request,attend|apply for：申請","The delay ___ in a loss.|resulted|caused,led,made|result in：導致。lead 要接 to，cause 直接接名詞","The price ___ on the exchange rate.|depends|decides,changes,results|depend on：取決於","You are ___ for a refund.|eligible|capable,possible,available|be eligible for：有資格獲得","He is ___ for the budget.|responsible|eligible,familiar,capable|be responsible for：負責","Are you ___ with this software?|familiar|responsible,eligible,similar|be familiar with：熟悉","Please ___ attention to the notice.|pay|give up,take,make|pay attention to：注意","We need to ___ a decision today.|make|do,take up,give|make a decision：做決定","The company will ___ a new product.|launch|open,depart,rise|launch a product：推出產品","Please ___ out this form.|fill|full,make,put|fill out a form：填表","I'd like to ___ a reservation.|make|do,order,build|make a reservation：預約","They ___ the contract last week.|signed|wrote down,marked,noted|sign a contract：簽約","We look forward to ___ from you.|hearing|hear,heard,be heard|look forward to 後面接 V-ing","The manager ___ the request.|approved|agreed,consented,complied|approve a request：核准申請"].map(x=>x.split("|"));
+const GRAM=["The manager reviewed the report ___.|carefully|careful,care,carefulness|修飾動詞 reviewed，用副詞","We need a ___ supplier.|reliable|rely,reliably,reliability|名詞前面用形容詞","The ___ of the store was delayed.|opening|open,opened,openly|the 和 of 之間用名詞","She is interested in ___ the team.|joining|join,joined,joins|介系詞 in 後面用 V-ing","___ the rain, the event went on.|Despite|Although,Because,While|後面是名詞，用介系詞 despite","___ sales rose, profits fell.|Although|Despite,During,Due to|後面是句子，用連接詞 although","The office is closed ___ the holiday.|during|while,because,although|後面是名詞，用 during","The report ___ yesterday.|was sent|sent,has sent,sends|報告是被寄出的，yesterday 用過去式被動","He ___ here since 2018.|has worked|works,worked,will work|since 配現在完成式","The store ___ next month.|will open|opened,has opened,was opening|next month 配未來式","Employees ___ to wear a badge.|are required|require,requiring,have required|員工是被要求的，be required to","This model is ___ faster than the old one.|much|very,more,most|faster 已是比較級，用 much 加強","___ we known earlier, we would have acted.|Had|If,Should,Have|省略 if 的倒裝：Had 加主詞加過去分詞","___ you need help, please call us.|Should|Had,Would,Were|Should 開頭表示「萬一」","If I ___ more time, I would help.|had|have,will have,having|和現在事實相反，if 子句用過去式","It is the ___ product we have ever made.|most successful|more successful,successfully,success|ever 配最高級","The director insisted that he ___ on time.|be|is,was,being|insist 後面的 that 子句用原形動詞","Costs were ___ lower than last year.|slightly|slight,so,more|修飾比較級用副詞","The form must be submitted ___ Friday.|by|until,since,within|期限前完成的一次性動作用 by","Customer ___ is our priority.|satisfaction|satisfy,satisfied,satisfactory|主詞位置用名詞","The policy will become ___ in May.|effective|effect,effectively,effectiveness|become 後面用形容詞","The team finished early ___ the tight schedule.|in spite of|even though,because,unless|後面是名詞，用介系詞","You cannot enter ___ you have a pass.|unless|despite,during,because of|後面是句子，意思是「除非」","The company has ___ expanded overseas.|successfully|success,successful,succeed|have 和過去分詞之間用副詞"].map(x=>x.split("|"));
+
+const RELICS={
+ calc:["計算機","攻擊 +2"],coffee:["熬夜咖啡","每題作答時間 +3 秒"],amulet:["護身符","生命上限 +8，立刻回復 8"],
+ glove:["連擊手套","連擊的額外傷害加倍"],kit:["急救包","每場戰鬥後回復 4 生命"],shield:["資料夾盾牌","每場戰鬥第一次答錯不受傷"],
+ lens:["放大鏡","每題先劃掉一個錯誤選項"],pen:["吸血鋼筆","暴擊時回復 2 生命"],abacus:["金算盤","金幣收入 +50%"],
+ glasses:["速讀眼鏡","暴擊的判定時間從 2.5 秒放寬到 4.5 秒"],hammer:["核章重槌","暴擊傷害從 2 倍變 3 倍"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，每局一次"],
+ thorn:["荊棘筆記","答錯時怪物也受 2 點傷害"],dict:["口袋字典","每場戰鬥可以跳過一題"]
+};
+const CLASSES=[
+ {id:"acct",col:"#3fae8a",name:"會計師",hp:32,atk:4,relics:[],desc:"生命多，穩紮穩打。",lock:null},
+ {id:"trader",col:"#c9a23f",name:"交易員",hp:24,atk:4,relics:["hammer"],desc:"生命少，但暴擊傷害 3 倍。答得快才有優勢。",lock:"抵達第 2 層後解鎖"},
+ {id:"auditor",col:"#4f97de",name:"稽核員",hp:28,atk:4,relics:["shield","lens"],desc:"每場第一次答錯不受傷，每題先劃掉一個錯誤選項。",lock:"累計答對 100 題後解鎖"}
+];
+const ICONS={
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><path stroke-width="2.6" d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',
+ coffee:'<path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>',
+ amulet:'<path d="M7 3l5 6 5-6"/><path d="M12 9l5 6-5 6-5-6z"/>',
+ glove:'<path d="M7 21v-5l-2-3V8a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0V4a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V13c0 3-1 4-2 5v3z"/>',
+ kit:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ lens:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+ pen:'<path d="M12 3l5 9-5 9-5-9z"/><path d="M12 12v9"/>',
+ abacus:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/><path stroke-width="4" d="M8 9h.01M13 9h.01M16.5 9h.01M7 15h.01M10.5 15h.01M16 15h.01"/>',
+ glasses:'<circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 14h2M3 14l2-7M21 14l-2-7"/>',
+ hammer:'<path d="M6 4h9l3 3-3 3H6z"/><path d="M10 10v11"/>',
+ phoenix:'<path d="M19 4c-8 0-13 5-13 12v4"/><path d="M19 4c0 8-5 12-11 12M6 16l6-6"/>',
+ thorn:'<path d="M12 2l2.5 6.5L21 6l-3.5 6L21 18l-6.5-2.5L12 22l-2.5-6.5L3 18l3.5-6L3 6l6.5 2.5z"/>',
+ dict:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'
+};
+function ico(id,sz){return '<svg class="ico" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[id]||'')+'</svg>'}
+function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
+const NAMES=["錯字史萊姆","報表蟲","加班惡靈","會議泥沼怪","逾期帳款怪","匯損幽靈","預算超支獸","文法石像","對帳差異鬼","零用金小偷"];
+const BOSS=["月結魔王","稽核魔王","多益九百龍"];
+const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],spell:["拼字","只出拼字題"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"]};
+const MCOL=["#d9694f","#8a7fe0","#3fae8a","#d9628f","#4f97de","#c9a23f"];
+const STEPS=6,KEY="ledger-dungeon-v1";
+
+const app=document.getElementById("app");
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a}
+function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("click",f)}
+
+let M={runs:0,best:0,bestFloor:0,wins:0,correct:0,wrong:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")M=Object.assign(M,o)}catch(e){}
+if(!M.wrong||typeof M.wrong!=="object")M.wrong={};
+if(!M.fix1){M.wins=Math.max(M.wins,1);M.bestFloor=Math.max(M.bestFloor,3);M.fix1=1}
+let DOC=null,syncNote="正在連線同步⋯";
+function setNote(t){syncNote=t;const e=document.getElementById("sync");if(e)e.textContent=t}
+function hhmm(){const d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function mergeM(o){
+  if(!o||typeof o!=="object")return;
+  ["runs","best","bestFloor","wins","correct"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});
+  if(o.fix1)M.fix1=1;
+  if(M.diff==null&&o.diff!=null)M.diff=o.diff;
+  if((Number(o.runT)||0)>(Number(M.runT)||0)){M.run=o.run||null;M.runT=o.runT}
+  if(o.wrong&&typeof o.wrong==="object")Object.keys(o.wrong).forEach(k=>{if(!M.wrong[k])M.wrong[k]=o.wrong[k]});
+}
+function saveM(){
+  const ks=Object.keys(M.wrong);if(ks.length>150)ks.slice(0,ks.length-150).forEach(k=>{delete M.wrong[k]});
+  let local=true;try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){local=false}
+  if(DOC)DOC.set({json:JSON.stringify(M)}).then(()=>setNote("紀錄已同步到你的帳號（"+hhmm()+" 存檔）。")).catch(()=>setNote("同步失敗，這次的紀錄"+(local?"只存在這台裝置。":"沒有存到，請檢查網路後重新整理。")));
+  else if(syncNote.indexOf("連線")<0)setNote(local?"這個環境不能同步，紀錄只存在這台裝置，更新或清除瀏覽資料後可能消失。":"這個環境無法存檔，關掉頁面後紀錄會消失。");
+}
+async function initSync(){
+  try{
+    if(!window.claude||typeof claude.use!=="function"){setNote("這個環境不能同步，紀錄只存在這台裝置，更新或清除瀏覽資料後可能消失。");return}
+    const both=await Promise.all([claude.use("db"),claude.use("user")]);
+    const uid=both[1]?await both[1].id():null;
+    if(!both[0]||!uid){setNote("這個環境不能同步，紀錄只存在這台裝置，更新或清除瀏覽資料後可能消失。");return}
+    const d=both[0].doc("data/users/"+uid+"/meta");
+    const snap=await d.get();
+    if(snap.exists){const v=snap.data();if(v&&typeof v.json==="string"){try{mergeM(JSON.parse(v.json))}catch(e){}}}
+    DOC=d;saveM();
+    if(!R)title();
+  }catch(e){setNote("同步連線失敗，紀錄只存在這台裝置。重新整理可以再試一次。")}
+}
+
+let R=null,B=null,tk=0,tmr=null;
+function saveRun(){try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
+function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
+function has(id){return R.relics.indexOf(id)>=0}
+function heal(n){R.hp=Math.min(R.maxhp,R.hp+n)}
+function addRelic(id){if(has(id))return;R.relics.push(id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}}
+function freeRelics(n){return shuf(Object.keys(RELICS).filter(k=>!has(k))).slice(0,n)}
+function gain(g){const v=Math.round(g*(has("abacus")?1.5:1));R.gold+=v;return v}
+
+function monSvg(look,big,sz){
+  const c=look.c,s=sz||(big?190:150),e="#10201f";
+  let body;
+  if(look.s===0)body='<ellipse cx="60" cy="60" rx="46" ry="36" fill="'+c+'"/>';
+  else if(look.s===1)body='<path d="M16 96 V54 a44 44 0 0 1 88 0 V96 l-14 -10 l-15 10 l-15 -10 l-15 10 l-15 -10 Z" fill="'+c+'"/>';
+  else if(look.s===2)body='<rect x="16" y="24" width="88" height="72" rx="12" fill="'+c+'"/>';
+  else body='<path d="M60 12 L74 34 L100 26 L92 52 L112 66 L88 76 L90 100 L60 88 L30 100 L32 76 L8 66 L28 52 L20 26 L46 34 Z" fill="'+c+'"/>';
+  let horns=look.h?'<path d="M30 30 L24 6 L44 22 Z M90 30 L96 6 L76 22 Z" fill="'+c+'"/>':'';
+  let crown=big?'<path d="M40 20 L44 2 L54 14 L60 0 L66 14 L76 2 L80 20 Z" fill="#e2b659"/>':'';
+  let eyes="";
+  if(look.e===1)eyes='<circle cx="60" cy="54" r="13" fill="#fff"/><circle cx="62" cy="56" r="6" fill="'+e+'"/>';
+  else eyes='<circle cx="45" cy="54" r="10" fill="#fff"/><circle cx="75" cy="54" r="10" fill="#fff"/><circle cx="47" cy="56" r="4.5" fill="'+e+'"/><circle cx="73" cy="56" r="4.5" fill="'+e+'"/>';
+  const mouth=look.m?'<path d="M44 76 L50 70 L56 76 L62 70 L68 76 L74 70" stroke="'+e+'" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M44 78 Q60 68 76 78" stroke="'+e+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  return '<svg viewBox="0 0 120 104" width="'+s+'" height="'+Math.round(s*104/120)+'" role="img" aria-label="怪物">'+horns+body+crown+eyes+mouth+'</svg>';
+}
+function newLook(){return {c:MCOL[rnd(MCOL.length)],s:rnd(4),e:rnd(3)===0?1:2,h:rnd(2),m:rnd(2)}}
+function mkEnemy(kind){
+  const f=R.floor,st=R.step;
+  if(kind==="boss")return {kind:kind,name:BOSS[f-1],hp:28+f*18,atk:4+f*3,trait:null,look:newLook()};
+  const tr=Object.keys(TRAITS).filter(t=>f>1||(t!=="col"&&t!=="spell"));
+  const e={kind:kind,name:NAMES[rnd(NAMES.length)],hp:Math.round(7+f*7+st*2),atk:3+f*3,trait:null,look:newLook()};
+  if(kind==="elite"){e.hp=Math.round(e.hp*1.6);e.atk+=2;e.trait=tr[rnd(tr.length)];e.name="菁英"+e.name}
+  else if(Math.random()<0.2+0.15*f)e.trait=tr[rnd(tr.length)];
+  return e;
+}
+function misspell(w){
+  const out=[],V="aeiou";let g=0;
+  while(out.length<3&&g++<300){
+    const i=1+rnd(w.length-2),op=rnd(4);let m=null;
+    if(op===0)m=w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2);
+    else if(op===1)m=w.slice(0,i)+w[i]+w.slice(i);
+    else if(op===2)m=w.slice(0,i)+w.slice(i+1);
+    else if(V.indexOf(w[i])>=0){const v=V[rnd(5)];if(v!==w[i])m=w.slice(0,i)+v+w.slice(i+1)}
+    if(m&&m!==w&&out.indexOf(m)<0)out.push(m);
+  }
+  return out;
+}
+function pickWord(f,minLen){
+  const wk=Object.keys(M.wrong).filter(k=>M.wrong[k].t==="w"&&(!minLen||(k.length>=minLen&&k.indexOf(" ")<0)));
+  if(wk.length&&Math.random()<0.3){const k=wk[rnd(wk.length)];return [k,M.wrong[k].b]}
+  for(let i=0;i<40;i++){
+    let tier=Math.min(4,((R&&R.diff)||0)+f-1);if(tier>0&&Math.random()<0.3)tier--;
+    const w=VT[tier][rnd(VT[tier].length)];
+    if(!minLen||(w[0].length>=minLen&&w[0].indexOf(" ")<0))return w;
+  }
+  return VT[0][0];
+}
+function makeQ(types,f){
+  const type=types[rnd(types.length)];let q;
+  if(type==="gram"||type==="col"){
+    const src=type==="gram"?GRAM:COL,it=src[rnd(src.length)],opts=shuf([it[1]].concat(it[2].split(",")));
+    q={type:type,label:type==="gram"?"文法：選出正確的字":"搭配詞：選出正確的字",big:it[0],en:true,opts:opts,ans:opts.indexOf(it[1]),exp:it[0].replace("___",it[1])+"\n"+it[3],key:it[0],secs:type==="gram"?16:14};
+  }else if(type==="spell"){
+    const w=pickWord(f,6),opts=shuf([w[0]].concat(misspell(w[0])));
+    q={type:type,label:"拼字：哪一個拼對了？",big:w[1],en:false,opts:opts,ans:opts.indexOf(w[0]),exp:w[0]+"："+w[1],word:w,secs:10};
+  }else{
+    const w=pickWord(f,0),toZh=type==="e2z";
+    const others=shuf(ALLV.filter(b=>b[0]!==w[0]&&b[1]!==w[1])).slice(0,3),all=shuf([w].concat(others));
+    q={type:type,label:toZh?"這個字的意思是？":"哪一個英文字是這個意思？",big:toZh?w[0]:w[1],en:toZh,opts:all.map(x=>toZh?x[1]:x[0]),ans:all.indexOf(w),exp:w[0]+"："+w[1],word:w,secs:9};
+  }
+  return q;
+}
+function qTypes(e){
+  const f=R.floor;
+  if(e.trait==="rev")return ["z2e"];
+  if(e.trait==="col")return ["col"];
+  if(e.trait==="spell")return ["spell"];
+  if(e.kind==="boss")return f===1?["e2z","z2e","col"]:(f===2?["z2e","col","spell","gram"]:["gram","gram","col","spell","z2e"]);
+  return f===1?["e2z","e2z","z2e"]:(f===2?["e2z","z2e","col","spell"]:["e2z","z2e","col","spell","gram"]);
+}
+function noteWrong(q){
+  if(q.word)M.wrong[q.word[0]]={t:"w",b:q.word[1],n:2};
+  else M.wrong[q.key]={t:"n",b:q.exp,n:1};
+  R.missed.push(q.exp);
+}
+function noteRight(q){
+  M.correct++;R.correct++;
+  if(q.word&&M.wrong[q.word[0]]){const e=M.wrong[q.word[0]];e.n=(e.n||1)-1;if(e.n<=0)delete M.wrong[q.word[0]]}
+}
+
+function hud(mini){
+  if(mini)return '<div class="hud"><div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'</span><div class="bar"><i style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span><span class="sub num">攻 '+R.atk+'</span></div></div>';
+  let chips="";R.relics.forEach(id=>{chips+='<button class="chip" data-r="'+id+'">'+ico(id,16)+esc(RELICS[id][0])+'</button>'});
+  return '<div class="hud"><div class="row"><span class="sub">'+DIFFS[R.diff||0][0]+'　第 '+R.floor+' 層　'+Math.min(R.step,STEPS)+' / '+STEPS+'</span><span class="sub num">攻擊 '+R.atk+'　金幣 '+R.gold+'</span></div>'
+   +'<div class="row"><span class="sub">生命</span><div class="bar"><i style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
+   +(chips?'<div class="chips">'+chips+'</div><p class="sub" id="rnote">點道具看效果。</p>':'')+'</div>';
+}
+function wire(keep){
+  app.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote");if(n)n.textContent=RELICS[b.dataset.r][0]+"："+RELICS[b.dataset.r][1]}));
+  if(!keep)window.scrollTo(0,0);
+}
+
+function title(){
+  stopT();tk++;R=null;B=null;
+  const wn=Object.keys(M.wrong).length;
+  app.innerHTML='<h1>帳本地城</h1><p class="sub">答對英文題目才能出手的 Roguelike。每一局的路線、怪物和道具都不一樣，倒下就從頭來過。</p>'
+   +'<div class="mon">'+monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true)+'</div>'
+   +'<div class="card"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div></div>'
+   +'<div class="list">'+(M.run?'<button class="btn" id="res">繼續上一局（'+esc(M.run.cls)+'，'+DIFFS[M.run.diff||0][0]+'，第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+' / '+STEPS+'，生命 '+M.run.hp+' / '+M.run.maxhp+'）</button><button class="btn ghost" id="go">放棄上一局，開始新的一局</button>':'<button class="btn" id="go">開始新的一局</button>')+'<button class="btn ghost" id="wb">錯題本（'+wn+'）</button><button class="btn ghost" id="how">怎麼玩</button></div><p class="sub" id="sync">'+esc(syncNote)+'</p>';
+  on("go",classPick);on("wb",wrongBook);on("how",howTo);
+  on("res",()=>{try{R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
+}
+function howTo(){
+  app.innerHTML='<h2>怎麼玩</h2><div class="card"><h3>戰鬥</h3><p>每一回合出一題。答對，你攻擊怪物；答錯或超過時間，怪物攻擊你。</p><p>2.5 秒內答對是暴擊，傷害加倍。連續答對會累積連擊，每一層連擊多 1 點傷害。</p>'
+   +'<h3>路線</h3><p>每一層有 6 步，最後一步是魔王。每一步從幾扇門裡選一扇：戰鬥、菁英、商店、休息或事件。</p>'
+   +'<h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
+   +'<h3>題目</h3><p>開局選難度，決定單字等級（共 5 級）。第 1 層只考單字，第 2 層加入搭配詞和拼字，第 3 層加入文法。答錯的單字會記進錯題本，之後更常出現，答對兩次才會移除。</p>'
+   +'<h3>存檔</h3><p>每到選門的畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
+  on("bk",title);window.scrollTo(0,0);
+}
+function wrongBook(){
+  const ks=Object.keys(M.wrong).reverse();
+  let h='<h2>錯題本</h2><p class="sub">答錯的題目會記在這裡。單字之後會更常出現，在遊戲裡答對兩次就會移除。</p><div class="card wl">';
+  if(!ks.length)h+='<p>目前沒有錯題。</p>';
+  ks.forEach(k=>{const e=M.wrong[k];h+=e.t==="w"?'<p><b>'+esc(k)+'</b>　'+esc(e.b)+'</p>':'<p style="white-space:pre-wrap">'+esc(e.b)+'</p>'});
+  app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
+  on("bk",title);window.scrollTo(0,0);
+}
+function classPick(){
+  let h='<h2>選擇職業</h2><div class="list">';
+  CLASSES.forEach((c,i)=>{
+    const open=c.id==="acct"||(c.id==="trader"&&M.bestFloor>=2)||(c.id==="auditor"&&M.correct>=100);
+    h+='<button class="pick" data-c="'+i+'"'+(open?'':' disabled')+'><span class="tag">生命 '+c.hp+'　攻擊 '+c.atk+'</span><span class="t">'+esc(c.name)+'</span><span class="sub">'+esc(open?c.desc:c.lock)+'</span>'+c.relics.map(id=>'<span class="sub">'+ico(id,16)+esc(RELICS[id][0])+'</span>').join("")+'</button>';
+  });
+  app.innerHTML=h+'</div><button class="btn ghost" id="bk">回到首頁</button>';
+  app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>diffPick(CLASSES[+b.dataset.c])));
+  on("bk",title);window.scrollTo(0,0);
+}
+const DIFFS=[["初級","單字從第 1 級到第 3 級。分數 1 倍。"],["中級","單字從第 2 級到第 4 級，約多益 500 到 850 分的範圍。分數 1.5 倍。"],["高級","單字從第 3 級到第 5 級，包含財經專業用字。分數 2 倍。"]];
+function diffPick(c){
+  let h='<h2>選擇難度</h2><p class="sub">難度決定單字的等級。越往下層，單字越難。</p><div class="list">';
+  DIFFS.forEach((d,i)=>{h+='<button class="pick" data-f="'+i+'"><span class="tag">'+(M.diff===i?'上次選的':'　')+'</span><span class="t">'+d[0]+'</span><span class="sub">'+d[1]+'</span></button>'});
+  app.innerHTML=h+'</div><button class="btn ghost" id="bk">重選職業</button>';
+  app.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{M.diff=+b.dataset.f;startRun(c,M.diff)}));
+  on("bk",classPick);window.scrollTo(0,0);
+}
+function startRun(c,diff){
+  tk++;
+  R={diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,col:c.col,hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
+  c.relics.forEach(addRelic);
+  map();
+}
+function mkDoors(){
+  const f=R.floor,st=R.step;
+  if(st>=STEPS)return [{k:"boss",e:mkEnemy("boss")}];
+  let kinds;
+  if(st===1)kinds=["battle","battle"];
+  else if(st===STEPS-1)kinds=["rest",Math.random()<0.5?"elite":"battle","shop"];
+  else{
+    const pool=["battle","battle","battle","elite","event","event","shop","rest"];
+    kinds=["battle"];
+    while(kinds.length<3){const k=pool[rnd(pool.length)];if(k==="battle"||kinds.indexOf(k)<0)kinds.push(k)}
+    shuf(kinds);
+  }
+  return kinds.map(k=>(k==="battle"||k==="elite")?{k:k,e:mkEnemy(k)}:{k:k});
+}
+function map(){
+  stopT();B=null;
+  if(!R.doors)R.doors=mkDoors();
+  saveRun();
+  const T={battle:"戰鬥",elite:"菁英戰",boss:"魔王",shop:"商店",rest:"休息處",event:"事件"};
+  const D={shop:"用金幣買補給和道具。",rest:"回復生命，或鍛鍊攻擊。",event:"不知道會遇到什麼。"};
+  let h=hud()+'<h2>'+(R.step>=STEPS?'魔王的房間':'選一扇門')+'</h2><div class="list">';
+  R.doors.forEach((d,i)=>{
+    let sub=D[d.k]||"";
+    if(d.e)sub=d.e.name+"　生命 "+d.e.hp+"　攻擊 "+d.e.atk+(d.e.trait?"　"+TRAITS[d.e.trait][0]+"："+TRAITS[d.e.trait][1]:"")+(d.k==="elite"?"。獎勵是三選一的道具。":"");
+    h+='<button class="pick" data-d="'+i+'"><span class="tag">'+T[d.k]+'</span><span class="sub" style="color:var(--ink)">'+esc(sub)+'</span></button>';
+  });
+  app.innerHTML=h+'</div><button class="btn ghost" id="quit">存檔離開，下次再繼續</button>';
+  on("quit",title);
+  app.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{
+    const d=R.doors[+b.dataset.d];R.doors=null;
+    if(d.e)startBattle(d.e);else if(d.k==="shop")shop();else if(d.k==="rest")rest();else eventScene();
+  }));
+  wire();
+}
+function advance(){
+  R.step++;R.doors=null;R.shop=null;R.ev=null;
+  if(R.step>STEPS){R.floor++;R.step=1;heal(Math.round(R.maxhp*0.4))}
+  map();
+}
+
+function startBattle(e){
+  e.max=e.hp;
+  B={e:e,combo:0,shield:has("shield"),skip:has("dict"),q:null,t0:0,lock:false};
+  nextQ();
+}
+function nextQ(){
+  if(!R||!B)return;
+  const e=B.e;B.q=makeQ(qTypes(e),R.floor);B.lock=false;
+  const q=B.q;let secs=q.secs+(has("coffee")?3:0)-(e.trait==="quick"?2:0);secs=Math.max(4,secs);
+  let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
+  let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(o)+'</button>'});
+  app.innerHTML=hud(true)
+   +'<div class="card tight"><div class="row"><b>'+esc(e.name)+'</b><span class="sub num">下一擊 '+e.atk+'</span></div>'
+   +(e.trait?'<p class="sub">'+TRAITS[e.trait][0]+'：'+TRAITS[e.trait][1]+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'')+'</p>':((B.combo>=2||B.shield)?'<p class="sub">'+(B.combo>=2?'連擊 '+B.combo+'　':'')+(B.shield?'盾牌可用':'')+'</p>':''))
+   +'<div class="row"><div class="bar"><i style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
+   +'<div class="stage"><div class="actor" id="hero">'+heroSvg(R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monSvg(e.look,e.kind==="boss",e.kind==="boss"?150:118)+'<span class="fx" id="fx"></span></div></div>'
+   +'</div>'
+   +'<div class="card tight" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><p class="sub">'+q.label+'</p><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div>'
+   +(B.skip?'<button class="btn ghost" id="skip">用口袋字典跳過這題</button>':'')+'</div><button class="btn ghost" id="pause">暫停離開（這場戰鬥下次會重打）</button>';
+  app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
+  on("skip",()=>{if(B.lock)return;B.skip=false;stopT();nextQ()});
+  on("pause",title);
+  wire(true);
+  const qc=document.getElementById("qcard");
+  if(qc&&qc.getBoundingClientRect){const r=qc.getBoundingClientRect(),vh=window.innerHeight||0;if(vh&&(r.bottom>vh||r.top<0))window.scrollBy(0,r.bottom>vh?Math.min(r.top,r.bottom-vh+8):r.top)}
+  const my=++tk,bar=document.getElementById("tb"),tn=document.getElementById("tn");B.t0=Date.now();
+  stopT();
+  tmr=setInterval(()=>{if(my!==tk){stopT();return}const left=secs-(Date.now()-B.t0)/1000;bar.style.width=Math.max(0,left/secs*100)+"%";tn.textContent=Math.max(0,Math.ceil(left));if(left<=3){tn.classList.add("low");bar.classList.add("low")}if(left<=0)answer(-1)},100);
+}
+function fx(id,text,color){const f=document.getElementById(id);if(!f)return;f.textContent=text;f.style.color=color;f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+function answer(k){
+  if(!B||B.lock)return;B.lock=true;stopT();
+  const q=B.q,e=B.e,el=(Date.now()-B.t0)/1000,good=k===q.ans,fb=document.getElementById("fb"),my=tk;
+  R.asked++;
+  app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong")});
+  const sk=document.getElementById("skip");if(sk)sk.remove();
+  if(good){
+    B.combo++;noteRight(q);
+    let dmg=R.atk+Math.min(B.combo-1,5)*(has("glove")?2:1);
+    const crit=el<=(has("glasses")?4.5:2.5);
+    if(crit)dmg*=has("hammer")?3:2;
+    if(e.trait==="armor")dmg=Math.max(1,dmg-1);
+    e.hp-=dmg;R.score+=Math.round((10*R.floor)*(1+0.5*(R.diff||0)));
+    if(crit&&has("pen"))heal(2);
+    fb.className="fb good";fb.textContent=(crit?"暴擊，":"命中，")+"造成 "+dmg+" 點傷害"+(B.combo>=2?"（連擊 "+B.combo+"）":"");
+    const m=document.getElementById("mon"),hr=document.getElementById("hero");if(m)m.classList.add("hit");if(hr)hr.classList.add("atk");fx("fx",(crit?"暴擊 ":"")+"-"+dmg,"var(--gold)");
+    setTimeout(()=>{if(my!==tk||!B)return;if(e.hp<=0)winBattle();else nextQ()},700);
+  }else{
+    B.combo=0;noteWrong(q);
+    let msg=k<0?"時間到。":"答錯了。";
+    const mo=document.getElementById("mon"),he=document.getElementById("hero");if(mo)mo.classList.add("atkL");
+    if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
+    else{R.hp-=e.atk;msg+="受到 "+e.atk+" 點傷害。";fx("fxp","-"+e.atk,"var(--red)");if(he)he.classList.add("hurt")}
+    if(e.trait==="rage")e.atk++;
+    if(has("thorn"))e.hp-=2;
+    if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
+    fb.className="fb bad";fb.textContent=msg;
+    document.getElementById("after").innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><button class="btn" id="cont" style="margin-top:8px">繼續</button>';
+    const cb=document.getElementById("cont");if(cb&&cb.scrollIntoView)cb.scrollIntoView({block:"nearest"});
+    on("cont",()=>{if(my!==tk||!B)return;if(R.hp<=0)endRun(false);else if(e.hp<=0)winBattle();else nextQ()});
+  }
+}
+function winBattle(){
+  stopT();tk++;
+  const e=B.e,kind=e.kind;B=null;
+  const g=gain((7+R.floor*4+rnd(6))*(kind==="boss"?3:(kind==="elite"?2:1)));
+  R.score+=Math.round((kind==="boss"?200:(kind==="elite"?80:30))*(1+0.5*(R.diff||0)));
+  if(has("kit"))heal(4);
+  M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,R.floor);saveM();
+  if(kind==="boss"&&R.floor>=3){R.score+=Math.round((500)*(1+0.5*(R.diff||0)));endRun(true);return}
+  reward(kind,e.name,g);
+}
+function reward(kind,name,g){
+  const opts=[];
+  const boons=shuf([["回復 8 生命",()=>heal(8)],["獲得 15 金幣",()=>{gain(15)}],["生命上限 +4",()=>{R.maxhp+=4;heal(4)}]]);
+  if(Math.random()<0.25)boons.unshift(["攻擊 +1",()=>{R.atk++}]);
+  const nRel=kind==="battle"?(Math.random()<0.5?1:0):3;
+  freeRelics(nRel).forEach(id=>opts.push({tag:"道具",ic:id,t:RELICS[id][0],d:RELICS[id][1],f:()=>addRelic(id)}));
+  let bi=0;while(opts.length<3&&bi<boons.length){const b=boons[bi++];opts.push({tag:"補給",t:b[0],d:"",f:b[1]})}
+  let h=hud()+'<h2>打倒了'+esc(name)+'</h2><p class="sub">獲得 '+g+' 金幣。'+(kind==="boss"?'往下一層前會回復一部分生命。':'')+'選一個獎勵：</p><div class="list">';
+  opts.forEach((o,i)=>{h+='<button class="pick" data-o="'+i+'"><span class="tag">'+o.tag+'</span><span class="t">'+(o.ic?ico(o.ic,22):'')+esc(o.t)+'</span>'+(o.d?'<span class="sub">'+esc(o.d)+'</span>':'')+'</button>'});
+  app.innerHTML=h+'</div>';
+  app.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{opts[+b.dataset.o].f();advance()}));
+  wire();
+}
+function shop(){
+  if(!R.shop)R.shop={items:[{t:"回復 10 生命",p:15,f:()=>heal(10),re:true},{t:"生命上限 +5",p:25,f:()=>{R.maxhp+=5;heal(5)},re:true}].concat(freeRelics(2).map(id=>({ic:id,t:RELICS[id][0],d:RELICS[id][1],p:45,f:()=>addRelic(id)})))};
+  let h=hud()+'<h2>商店</h2><div class="list">';
+  R.shop.items.forEach((it,i)=>{h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+esc(it.t)+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
+  app.innerHTML=h+'</div><button class="btn" id="lv">離開商店</button>';
+  app.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{const it=R.shop.items[+b.dataset.s];if(it.sold||R.gold<it.p)return;R.gold-=it.p;it.f();if(!it.re)it.sold=true;shop()}));
+  on("lv",advance);wire();
+}
+function rest(){
+  const hv=Math.round(R.maxhp*0.35);
+  app.innerHTML=hud()+'<h2>休息處</h2><p class="sub">茶水間的燈還亮著。只能選一件事做。</p><div class="list"><button class="pick" id="r1"><span class="tag">休息</span><span class="t">回復 '+hv+' 生命</span></button><button class="pick" id="r2"><span class="tag">鍛鍊</span><span class="t">攻擊 +1</span></button></div>';
+  on("r1",()=>{heal(hv);advance()});on("r2",()=>{R.atk++;advance()});wire();
+}
+function eventScene(){
+  if(!R.ev)R.ev={id:rnd(4)};
+  const id=R.ev.id;let t,d,ops;
+  const done=msg=>{app.innerHTML=hud()+'<h2>'+esc(t)+'</h2><div class="card"><p style="white-space:pre-wrap">'+esc(msg)+'</p></div><button class="btn" id="ok">繼續前進</button>';on("ok",()=>{if(R.hp<=0)endRun(false);else advance()});wire()};
+  if(id===0){t="自動販賣機";d="走廊盡頭有一台還在運作的販賣機。";ops=[["投 12 金幣，回復 10 生命",R.gold>=12,()=>{R.gold-=12;heal(10);done("冰涼的飲料讓你恢復了精神。")}],["離開",true,()=>done("你沒有零錢，也不想有。")]]}
+  else if(id===1){t="加班的同事";d="有人趴在桌上，面前的報表還沒做完。";ops=[["幫他做完（失去 5 生命，攻擊 +1）",R.hp>5,()=>{R.hp-=5;R.atk++;done("你們一起把報表趕完了。你累壞了，但手感變好了。")}],["悄悄走過去",true,()=>done("你放輕腳步離開。")]]}
+  else if(id===2){t="沒有上鎖的保險箱";d="檔案室角落有一個半開的保險箱。";ops=[["打開看看",true,()=>{if(Math.random()<0.7){const g=gain(30);done("裡面是 "+g+" 金幣的零用金。")}else{R.hp-=5;done("警報響了，你被掉下來的檔案夾砸到，失去 5 生命。")}}],["不碰",true,()=>done("你決定不冒險。")]]}
+  else{t="神祕考官";d="一個戴眼鏡的人擋住去路：「答對我的題目，就送你一件道具。答錯扣 6 生命。」";ops=[["接受考驗",true,()=>exam(done)],["拒絕",true,()=>done("考官聳聳肩，讓你過去了。")]]}
+  let h=hud()+'<h2>'+esc(t)+'</h2><p>'+esc(d)+'</p><div class="list">';
+  ops.forEach((o,i)=>{h+='<button class="pick" data-e="'+i+'"'+(o[1]?'':' disabled')+'><span class="t">'+esc(o[0])+'</span></button>'});
+  app.innerHTML=h+'</div>';
+  app.querySelectorAll("[data-e]").forEach(b=>b.addEventListener("click",()=>ops[+b.dataset.e][2]()));
+  wire();
+}
+function exam(done){
+  const q=makeQ(R.floor>=2?["gram","col"]:["col","z2e"],Math.min(3,R.floor+1));
+  let os="";q.opts.forEach((o,i)=>{os+='<button class="op" data-a="'+i+'">'+esc(o)+'</button>'});
+  app.innerHTML=hud()+'<h2>神祕考官</h2><div class="card"><p class="sub">'+q.label+'（不限時）</p><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="list">'+os+'</div></div>';
+  app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{
+    R.asked++;
+    if(+b.dataset.a===q.ans){noteRight(q);const id=freeRelics(1)[0];if(id){addRelic(id);done("答對了。\n"+q.exp+"\n\n考官給了你「"+RELICS[id][0]+"」："+RELICS[id][1])}else{const g=gain(40);done("答對了。\n"+q.exp+"\n\n你已經有全部的道具，考官改給你 "+g+" 金幣。")}}
+    else{noteWrong(q);R.hp-=6;done("答錯了，失去 6 生命。\n\n"+q.exp)}
+  }));
+  wire();
+}
+function endRun(win){
+  stopT();tk++;
+  const fl=R.floor,newU=[];
+  const hadT=R.hadT,hadA=M.correct-R.correct>=100;
+  M.runs++;if(win)M.wins++;M.run=null;M.runT=Date.now();
+  const rec=R.score>R.best0;M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,win?3:fl);
+  if(!hadT&&M.bestFloor>=2)newU.push("交易員");
+  if(!hadA&&M.correct>=100)newU.push("稽核員");
+  saveM();
+  const seen=[];R.missed.forEach(x=>{if(seen.indexOf(x)<0)seen.push(x)});
+  let h='<h2>'+(win?'通關！你打倒了多益九百龍':'你倒在第 '+fl+' 層')+'</h2>'
+   +'<div class="card"><div class="row"><span>分數</span><span class="num">'+R.score+(rec&&R.score>0?'　新紀錄':'')+'</span></div><div class="row"><span>職業和難度</span><span>'+esc(R.cls)+'　'+DIFFS[R.diff||0][0]+'</span></div><div class="row"><span>答對</span><span class="num">'+R.correct+' / '+R.asked+' 題</span></div><div class="row"><span>道具</span><span class="num">'+R.relics.length+' 件</span></div></div>';
+  if(newU.length)h+='<div class="card"><h3 style="margin:0">解鎖新職業</h3><p>'+esc(newU.join("、"))+'</p></div>';
+  if(seen.length){h+='<div class="card wl"><h3 style="margin:0">這一局答錯的題目</h3>';seen.forEach(x=>{h+='<p style="white-space:pre-wrap">'+esc(x)+'</p>'});h+='</div>'}
+  app.innerHTML=h+'<div class="list"><button class="btn" id="again">再來一局</button><button class="btn ghost" id="bk">回到首頁</button></div>';
+  R=null;B=null;
+  on("again",classPick);on("bk",title);window.scrollTo(0,0);
+}
+document.addEventListener("keydown",ev=>{
+  if(!B)return;
+  const c=document.getElementById("cont");
+  if(c){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();c.click()}return}
+  if(B.lock)return;
+  const n="1234".indexOf(ev.key);
+  if(n>=0){const b=app.querySelector('[data-a="'+n+'"]');if(b&&!b.disabled)answer(n)}
+});
+function boot(d){
+  let ok=false;
+  try{if(d&&d.R&&typeof d.R==="object"&&d.R.maxhp){R=d.R;R.doors=R.doors||null;R.shop=null;R.ev=null;map();ok=true}}catch(e){R=null}
+  if(!ok)title();
+  initSync();
+}
+try{if(window.claude&&claude.hot&&claude.hot.snapshot)claude.hot.snapshot(()=>{if(!R)return {};const c=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));return {R:c}})}catch(e){}
+if(window.claude&&claude.hot&&claude.hot.ready)claude.hot.ready(boot);else boot((window.claude&&claude.hot&&claude.hot.data)||{});
+</script>
+</body>
+</html>
