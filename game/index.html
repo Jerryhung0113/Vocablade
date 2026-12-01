@@ -847,7 +847,8 @@ function rest(){fit(1);sceneFx();
   on("r1",()=>{heal(hv);advance()});on("r2",()=>{R.atk++;advance()});on("r3",()=>{heal(hv);R.atk++;advance()});wire();
 }
 function eventScene(){fit(1);sceneFx();
-  if(!R.ev)R.ev={id:rnd(4)};
+  /* Events are dealt from a shuffled deck, so the same one does not come back until all have been seen in this run. */
+  if(!R.ev){if(!R.evDeck||!R.evDeck.length){R.evDeck=shuf([0,1,2,3]);if(R.evDeck[R.evDeck.length-1]===R.evLast&&R.evDeck.length>1)R.evDeck.reverse()}R.evLast=R.evDeck.pop();R.ev={id:R.evLast}}
   const id=R.ev.id;let t,d,ops;
   const done=msg=>{app.innerHTML=hud()+'<h2>'+esc(t)+'</h2><div class="card"><p style="white-space:pre-wrap">'+esc(msg)+'</p></div><button class="btn" id="ok">繼續前進</button>';on("ok",()=>{if(R.hp<=0)endRun(false);else advance()});wire()};
   if(id===0){t="自動販賣機";d="走廊盡頭有一台還在運作的販賣機。";ops=[["投 12 金幣，回復 10 生命",R.gold>=12,()=>{R.gold-=12;heal(10);done("冰涼的飲料讓你恢復了精神。")}],["離開",true,()=>done("你沒有零錢，也不想有。")]]}
