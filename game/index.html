@@ -168,6 +168,12 @@ html.fit .title-art{height:clamp(84px,17vh,150px)}
 html.fit .btn{min-height:46px;padding:8px 16px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .stats .row{font-size:14px}
+.btn.b3{padding:8px 4px;font-size:14px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick.cc{align-items:center;text-align:center;padding:8px 8px 10px;min-height:0;gap:1px}
+.pick.cc .sub{font-size:12px;line-height:1.4}
+.cport{height:clamp(56px,11vh,96px);width:auto;display:flex;align-items:flex-end;justify-content:center;margin-bottom:2px}
+.cport svg{height:100%;width:auto}
 .cdx{gap:0}
 .ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .ci:first-child{border-top:0}
@@ -219,18 +225,31 @@ const ALLV=VT[0].concat(VT[1],VT[2],VT[3],VT[4]);
 const COL=["We must ___ the deadline.|meet|attend,arrive,place|meet a deadline：趕上期限","Customers can ___ an order online.|place|make up,meet,conduct|place an order：下訂單","The two sides ___ an agreement.|reached|arrived,attended,placed|reach an agreement：達成協議","We will ___ a survey next month.|conduct|attend,reach,apply|conduct a survey：進行調查","Please ___ a payment by Friday.|make|do,take,give|make a payment：付款","All staff must ___ with the rules.|comply|obey,follow,keep|comply with：遵守。obey 和 follow 後面不加 with","She will ___ for the position.|apply|submit,request,attend|apply for：申請","The delay ___ in a loss.|resulted|caused,led,made|result in：導致。lead 要接 to，cause 直接接名詞","The price ___ on the exchange rate.|depends|decides,changes,results|depend on：取決於","You are ___ for a refund.|eligible|capable,possible,available|be eligible for：有資格獲得","He is ___ for the budget.|responsible|eligible,familiar,capable|be responsible for：負責","Are you ___ with this software?|familiar|responsible,eligible,similar|be familiar with：熟悉","Please ___ attention to the notice.|pay|give up,take,make|pay attention to：注意","We need to ___ a decision today.|make|do,take up,give|make a decision：做決定","The company will ___ a new product.|launch|open,depart,rise|launch a product：推出產品","Please ___ out this form.|fill|full,make,put|fill out a form：填表","I'd like to ___ a reservation.|make|do,order,build|make a reservation：預約","They ___ the contract last week.|signed|wrote down,marked,noted|sign a contract：簽約","We look forward to ___ from you.|hearing|hear,heard,be heard|look forward to 後面接 V-ing","The manager ___ the request.|approved|agreed,consented,complied|approve a request：核准申請","Please ___ the meeting at 3 p.m.|attend|join in,enter,participate|attend a meeting：參加會議。participate 後面要加 in","We need to ___ costs this year.|cut|fall,decline,descend|cut costs：降低成本。fall 和 decline 後面不接受詞","The company ___ a profit last year.|made|did,took,built|make a profit：獲利","Who will ___ the minutes of the meeting?|take|do,catch,hold|take the minutes：做會議紀錄","Please ___ me informed of any changes.|keep|stay,hold,remain|keep someone informed：隨時告知","We have ___ business with them for years.|done|made,worked,taken|do business with：和某人做生意","Could you ___ me a favor?|do|make,give,take|do someone a favor：幫某人一個忙","They ___ a complaint about the service.|made|did,said,told|make a complaint：提出抱怨","The bank ___ interest on the loan.|charges|costs,spends,prices|charge interest：收取利息","Please ___ the invoice by the end of the month.|settle|solve,finish,close|settle an invoice：結清帳款","We ___ a meeting every Monday.|hold|open,keep,take|hold a meeting：舉行會議","He ___ a speech at the conference.|gave|said,told,spoke|give a speech：發表演講","The store ___ a discount to members.|offers|affords,serves,sells|offer a discount：提供折扣","She ___ her resignation yesterday.|submitted|quit,left,sent away|submit a resignation：提出辭呈","Let's ___ in touch after the trip.|keep|take,make,hold|keep in touch：保持聯絡","The new policy will ___ effect next week.|take|make,get,do|take effect：生效","We need to ___ the gap between supply and demand.|bridge|cross,build,join|bridge a gap：縮小差距","They ___ a loss of two million dollars.|suffered|hurt,damaged,injured|suffer a loss：蒙受損失","He ___ the opportunity to study abroad.|seized|caught,held,picked|seize an opportunity：把握機會","The manager ___ a deadline of May 5.|set|put,placed,built|set a deadline：訂定期限","We ___ the risk of losing the client.|run|walk,play,drive|run the risk of：冒著某種風險","Sales ___ expectations this quarter.|exceeded|overcame,overdid,overtook|exceed expectations：超出預期","The team ___ progress on the project.|made|did,took,gave|make progress：有進展","I'd like to ___ an appointment with Dr. Lee.|make|do,take,order|make an appointment：預約看診或會面","Please ___ your seat belt.|fasten|tie,close,lock|fasten a seat belt：繫上安全帶","We ___ the right to cancel the order.|reserve|preserve,book,save|reserve the right：保留權利","The firm ___ a contract worth five million dollars.|won|earned,beat,defeated|win a contract：拿下合約","He ___ notes during the lecture.|took|did,caught,held|take notes：做筆記","Prices ___ sharply last month.|rose|raised,lifted,grew up|rise 後面不接受詞；raise 後面要接受詞","Please ___ the instructions carefully.|follow|obey to,comply,listen|follow instructions：遵照指示。comply 後面要加 with","We ___ great importance to quality.|attach|stick,tie,connect|attach importance to：重視","The airline ___ for the delay.|apologized|sorry,excused,regretted|apologize for：為某事道歉","She ___ in charge of marketing.|is|does,takes,makes|be in charge of：負責。take charge of 中間沒有 in","I need to ___ money from the ATM.|withdraw|pull,drag,retreat|withdraw money：提款","Please ___ a seat. The doctor will see you soon.|have|do,make,sit|have a seat：請坐","She is good ___ negotiating.|at|in,on,with|be good at：擅長","He is interested ___ the position.|in|at,on,for|be interested in：對某事有興趣","We are proud ___ our team.|of|for,with,at|be proud of：以某人為榮","The price is subject ___ change.|to|for,with,of|be subject to change：可能變動","She is capable ___ leading the project.|of|to,for,in|be capable of：有能力做","I am aware ___ the problem.|of|for,with,to|be aware of：知道、察覺","The report is based ___ last year's data.|on|in,at,from|be based on：以某物為根據","He insisted ___ paying the bill.|on|in,for,to|insist on：堅持","Thank you ___ your patience.|for|to,of,with|thank you for：感謝你的某事","We apologize ___ the inconvenience.|for|to,of,with|apologize for：為某事道歉","She succeeded ___ passing the exam.|in|on,at,for|succeed in：成功做到","Please refer ___ the manual.|to|at,on,for|refer to：參考","He specializes ___ tax law.|in|on,at,for|specialize in：專攻","The team consists ___ five members.|of|in,with,from|consist of：由某些成員組成","I agree ___ you.|with|to,on,for|agree with 加人：同意某人","We are short ___ staff this week.|of|in,with,for|be short of：缺少","The store is famous ___ its bread.|for|of,with,by|be famous for：以某物聞名","He is married ___ a doctor.|to|with,for,by|be married to：和某人結婚。不用 with","This is different ___ what I ordered.|from|with,of,for|be different from：和某物不同","She is similar ___ her sister.|to|with,as,from|be similar to：和某人相似","The trip was full ___ surprises.|of|with,by,in|be full of：充滿","He was absent ___ the meeting.|from|of,at,in|be absent from：缺席","Please get rid ___ the old files.|of|off,from,with|get rid of：丟掉、擺脫","According ___ the report, sales rose.|to|with,by,of|according to：根據","In addition ___ English, she speaks French.|to|of,with,for|in addition to：除了某物之外還有","Instead ___ driving, we took the train.|of|for,to,from|instead of：而不是","The flight was delayed due ___ bad weather.|to|of,for,by|due to：因為","Regardless ___ the cost, we will proceed.|of|to,for,with|regardless of：不論","On behalf ___ the team, thank you.|of|for,to,with|on behalf of：代表","We are committed ___ quality.|to|for,with,in|be committed to：致力於","She is accustomed ___ working late.|to|with,for,of|be accustomed to：習慣於","The project is ahead ___ schedule.|of|from,to,on|ahead of schedule：進度超前","The project is ___ schedule, so we must work faster.|behind|after,late,back|behind schedule：進度落後","The item is out ___ stock.|of|from,off,for|out of stock：缺貨","The elevator is out ___ order.|of|from,off,in|out of order：故障","Please pay ___ advance.|in|on,at,by|in advance：事先","I paid ___ credit card.|by|in,on,at|by credit card：用信用卡付款","He is ___ a business trip.|on|in,at,for|on a business trip：出差中","She is ___ vacation this week.|on|in,at,for|on vacation：休假中","The meeting is ___ Monday morning.|on|in,at,by|星期幾的早上用 on","The store opens ___ 9 a.m.|at|on,in,by|幾點鐘用 at","I was born ___ 1989.|in|on,at,by|年份用 in","We will meet ___ the airport.|at|on,to,by|at the airport：在機場","He congratulated her ___ her promotion.|on|to,with,at|congratulate 某人 on 某事：恭喜","She complained ___ the noise.|about|for,to,with|complain about：抱怨","They invested ___ new equipment.|in|on,at,to|invest in：投資","We benefit ___ the new policy.|from|of,by,with|benefit from：從中受益","He recovered ___ the illness.|from|of,off,with|recover from：從中恢復","She graduated ___ university in 2012.|from|of,at,in|graduate from：畢業於","The company merged ___ its rival.|with|to,by,at|merge with：和某公司合併","Please concentrate ___ your work.|on|in,at,to|concentrate on：專心於","I'm waiting ___ the bus.|for|to,at,with|wait for：等待","Listen ___ the announcement.|to|at,for,on|listen to：聆聽","He reminded me ___ the meeting.|of|for,to,with|remind 某人 of 某事：提醒","She prevented him ___ leaving.|from|of,to,for|prevent 某人 from 做某事：阻止","We provided them ___ free samples.|with|for,to,of|provide 某人 with 某物：提供","He blamed the delay ___ the weather.|on|to,for,at|blame 某事 on 某原因：歸咎於","She was accused ___ fraud.|of|for,with,about|be accused of：被指控","They charged him ___ theft.|with|of,for,about|charge 某人 with 某罪：起訴。accuse 才是配 of","The hotel is close ___ the station.|to|from,with,at|be close to：靠近","He is allergic ___ seafood.|to|with,of,for|be allergic to：對某物過敏","I'm satisfied ___ the result.|with|of,for,at|be satisfied with：對某事滿意","She is worried ___ the exam.|about|of,for,with|be worried about：擔心","We are excited ___ the trip.|about|of,with,to|be excited about：對某事感到興奮","He is afraid ___ heights.|of|for,with,about|be afraid of：害怕","The room is equipped ___ a projector.|with|by,of,for|be equipped with：配備有","She is qualified ___ the job.|for|to,of,in|be qualified for：有資格勝任","He is experienced ___ sales.|in|on,of,for|be experienced in：在某方面有經驗","I'm sorry ___ the delay.|for|of,to,with|be sorry for：為某事抱歉","This offer is valid ___ June 30.|until|since,during,for|valid until：有效到某一天","Smoking is prohibited ___ this building.|in|on,to,by|in this building：在這棟建築物內","Let's ___ a break.|take|do,make,put|take a break：休息一下","Can I ___ a look at the menu?|have|do,make,see|have a look at：看一下","She ___ a mistake in the report.|made|did,took,gave|make a mistake：犯錯","I need to ___ the laundry.|do|make,take,give|do the laundry：洗衣服","He ___ a good impression on the client.|made|did,took,put|make a good impression：留下好印象","Please ___ sure the door is locked.|make|do,take,keep|make sure：確認","We ___ an effort to finish on time.|made|did,took,gave|make an effort：努力","She ___ a phone call to the supplier.|made|did,gave,sent|make a phone call：打電話","It ___ sense to wait.|makes|does,takes,has|make sense：有道理","I'll ___ my best.|do|make,take,put|do one's best：盡力","Could you ___ a photo of us?|take|make,do,draw|take a photo：拍照","The trip ___ three hours.|took|spent,cost,used|事情 take 時間。spend 的主詞是人","The meal ___ 500 dollars.|cost|spent,took,paid|東西 cost 金額。spend 和 pay 的主詞是人","I ___ two hours on the report.|spent|took,cost,paid|人 spend 時間 on 某事","Please ___ me know if you need help.|let|make,tell,allow|let me know：告訴我","Can you ___ me the way to the station?|tell|say,speak,talk|tell 某人 the way：告訴某人怎麼走。say 後面不直接接人","He ___ a lie.|told|said,spoke,talked|tell a lie：說謊","We ___ a party last night.|had|made,did,played|have a party：辦派對","She ___ birth to a girl.|gave|made,took,had|give birth to：生下","The event ___ place in Taipei.|took|had,made,held|take place：舉行、發生","He ___ part in the contest.|took|made,had,joined|take part in：參加。join 後面不加 part in","Please ___ care of yourself.|take|make,have,do|take care of：照顧","Don't ___ your temper.|lose|miss,drop,fall|lose one's temper：發脾氣","She ___ weight after the trip.|gained|grew,raised,earned|gain weight：變胖","I ___ a cold last week.|caught|took,made,held|catch a cold：感冒","He ___ his flight.|missed|lost,failed,dropped|miss a flight：沒趕上班機","She ___ her promise.|kept|held,saved,stayed|keep a promise：遵守承諾","He ___ the rules.|broke|cut,tore,cracked|break the rules：違反規定","We ___ a record this quarter.|set|put,did,placed|set a record：創下紀錄","The plane ___ off on time.|took|went,flew,got|take off：起飛","I need to ___ in at the hotel.|check|book,enter,write|check in：辦理入住","We ___ out of the hotel at noon.|checked|booked,paid,closed|check out：辦理退房","Can I ___ this on?|try|wear,test,fit|try on：試穿","I'd like to ___ a table for two.|book|order,rent,borrow|book a table：訂位","Can I ___ a refund?|get|take,make,do|get a refund：退款","He ___ a living as a driver.|earns|wins,gains,takes|earn a living：謀生","Please ___ the lights off.|turn|close,shut,make|turn off：關掉電器。不用 close","Could you ___ the volume down?|turn|make,close,fall|turn down：調小聲","The meeting was called ___.|off|out,down,away|call off：取消","Please ___ on. I'll transfer your call.|hold|wait,stay,stop|hold on：電話中請稍等","I'll ___ you back later.|call|speak,tell,say|call 某人 back：回電","He ___ up smoking last year.|gave|put,got,made|give up：戒掉、放棄","I can't ___ up with the noise.|put|get,take,keep|put up with：忍受","Please ___ off your shoes.|take|put,get,pull|take off：脫下","He ___ on his coat.|put|wore,dressed,took|put on：穿上（動作）。wear 是穿著的狀態，不加 on","Can you ___ me up at the station?|pick|take,get,bring|pick 某人 up：接人","I'll ___ you off at the hotel.|drop|put,leave,send|drop 某人 off：讓人下車","The car ___ down on the highway.|broke|fell,went,shut|break down：拋錨、故障","We ___ out of gas.|ran|went,got,came|run out of：用完","She ___ up in Tainan.|grew|raised,rose,brought|grow up：長大","He ___ down the offer.|turned|fell,gave,closed|turn down：拒絕","Please ___ out the trash.|take|make,do,give|take out the trash：倒垃圾","I ___ into an old friend yesterday.|ran|met,saw,fell|run into：巧遇","They ___ up the new office last week.|set|made,did,stood|set up：設立","I'll ___ into the matter.|look|see,watch,search|look into：調查","The interest ___ is 2 percent.|rate|ratio,price,fee|interest rate：利率","What is the exchange ___ today?|rate|price,ratio,cost|exchange rate：匯率","Please check the ___ date on the package.|expiration|expired,expire,expiring|expiration date：有效期限","She works in the sales ___.|department|apartment,compartment,part|sales department：業務部","He paid the bill in ___.|cash|money,coin,note|pay in cash：付現","Please read the terms and ___.|conditions|situations,positions,conclusions|terms and conditions：條款與細則","We offer free ___ on orders over 50 dollars.|shipping|transport,sending,carrying|free shipping：免運費","The job requires five years of work ___.|experience|experiment,expense,expert|work experience：工作經驗","Please show your boarding ___.|pass|paper,ticket,note|boarding pass：登機證","Is there a ___ fee for late payment?|penalty|punish,blame,crime|penalty fee：違約金","The company has a strict dress ___.|code|law,order,line|dress code：服裝規定","Our customer ___ team will help you.|service|serve,server,servant|customer service：客服","He is on sick ___.|leave|rest,holiday,break|sick leave：病假","Drivers must obey the speed ___.|limit|line,border,edge|speed limit：速限","I have a ___ flight in Tokyo.|connecting|connected,connect,connection|connecting flight：轉機航班","The hotel offers a free airport ___.|shuttle|shuffle,shutter,subway|airport shuttle：機場接駁車","Would you like a single or a ___ ticket?|return|back,again,double|return ticket：來回票","I'd like a window ___.|seat|sit,chair,place|window seat：靠窗座位","Here's twenty dollars. Keep the ___.|change|charge,exchange,coin|keep the change：不用找零","He made a down ___ on the house.|payment|pay,paid,paying|down payment：頭期款","They took out a ___ to buy the house.|mortgage|rent,salary,deposit|take out a mortgage：辦房貸","She opened a savings ___.|account|count,amount,accountant|savings account：儲蓄帳戶","The stock ___ fell sharply.|market|shop,store,mall|stock market：股市","The company's annual ___ exceeded one billion dollars.|revenue|avenue,venue,review|annual revenue：年營收","Net ___ rose 10 percent.|profit|prophet,advantage,welfare|net profit：淨利","Please sign on the dotted ___.|line|row,lane,mark|sign on the dotted line：在虛線處簽名","It's a win-win ___.|situation|station,position,location|win-win situation：雙贏局面","The product has a two-year ___.|warranty|warrant,warning,guard|warranty：保固","He often works ___ on weekends.|overtime|overwork,overdue,overall|work overtime：加班","It's a full-___ job.|time|hour,day,work|full-time job：全職工作","He works the night ___.|shift|shaft,turn,change|night shift：夜班","Job ___ should send a resume.|applicants|appliances,applications,applies|job applicant：求職者","The ___ rate of the survey was 80 percent.|response|respond,responsible,responsive|response rate：回覆率","Please confirm your ___ by Friday.|attendance|attend,attendant,attention|confirm attendance：確認出席","A traffic ___ made me late.|jam|block,crowd,stop|traffic jam：塞車","There was ___ rain last night.|heavy|strong,big,thick|heavy rain：大雨。不說 strong rain","There was ___ traffic this morning.|heavy|strong,many,crowded|heavy traffic：車很多","He is a ___ smoker.|heavy|strong,big,hard|heavy smoker：菸癮很大的人","I'd like some ___ coffee.|strong|heavy,thick,powerful|strong coffee：濃咖啡","There was a ___ wind yesterday.|strong|heavy,big,hard|strong wind：強風。不說 heavy wind","It is ___ unlikely that he will come.|highly|high,strongly,heavily|highly unlikely：非常不可能","The baby is ___ asleep.|fast|quick,hard,strong|fast asleep：熟睡","She was ___ awake at midnight.|wide|big,broad,large|wide awake：完全清醒","Take a ___ breath.|deep|heavy,strong,thick|take a deep breath：深呼吸","The price is too ___.|high|expensive,dear,costly|價格用 high 或 low。expensive 是形容東西"].map(x=>x.split("|"));
 const GRAM=["The manager reviewed the report ___.|carefully|careful,care,carefulness|修飾動詞 reviewed，用副詞","We need a ___ supplier.|reliable|rely,reliably,reliability|名詞前面用形容詞","The ___ of the store was delayed.|opening|open,opened,openly|the 和 of 之間用名詞","She is interested in ___ the team.|joining|join,joined,joins|介系詞 in 後面用 V-ing","___ the rain, the event went on.|Despite|Although,Because,While|後面是名詞，用介系詞 despite","___ sales rose, profits fell.|Although|Despite,During,Due to|後面是句子，用連接詞 although","The office is closed ___ the holiday.|during|while,because,although|後面是名詞，用 during","The report ___ yesterday.|was sent|sent,has sent,sends|報告是被寄出的，yesterday 用過去式被動","He ___ here since 2018.|has worked|works,worked,will work|since 配現在完成式","The store ___ next month.|will open|opened,has opened,was opening|next month 配未來式","Employees ___ to wear a badge.|are required|require,requiring,have required|員工是被要求的，be required to","This model is ___ faster than the old one.|much|very,more,most|faster 已是比較級，用 much 加強","___ we known earlier, we would have acted.|Had|If,Should,Have|省略 if 的倒裝：Had 加主詞加過去分詞","___ you need help, please call us.|Should|Had,Would,Were|Should 開頭表示「萬一」","If I ___ more time, I would help.|had|have,will have,having|和現在事實相反，if 子句用過去式","It is the ___ product we have ever made.|most successful|more successful,successfully,success|ever 配最高級","The director insisted that he ___ on time.|be|is,was,being|insist 後面的 that 子句用原形動詞","Costs were ___ lower than last year.|slightly|slight,so,more|修飾比較級用副詞","The form must be submitted ___ Friday.|by|until,since,within|期限前完成的一次性動作用 by","Customer ___ is our priority.|satisfaction|satisfy,satisfied,satisfactory|主詞位置用名詞","The policy will become ___ in May.|effective|effect,effectively,effectiveness|become 後面用形容詞","The team finished early ___ the tight schedule.|in spite of|even though,because,unless|後面是名詞，用介系詞","You cannot enter ___ you have a pass.|unless|despite,during,because of|後面是句子，意思是「除非」","The company has ___ expanded overseas.|successfully|success,successful,succeed|have 和過去分詞之間用副詞","Neither the manager nor the employees ___ aware of the change.|were|was,is,has been|neither A nor B：動詞跟著靠近的 B（employees 是複數）","Each of the reports ___ been checked.|has|have,are,were|each of 加複數名詞，動詞用單數","The number of visitors ___ increased.|has|have,are,were|the number of 當主詞，動詞用單數","A number of employees ___ absent today.|are|is,was,has|a number of 意思是「許多」，動詞用複數","This is the hotel ___ we stayed last year.|where|which,that,what|後面的句子不缺受詞，用關係副詞 where","The woman ___ car was stolen called the police.|whose|who,whom,which|後面接名詞 car，用所有格 whose","He asked me ___ I had finished the report.|whether|that,what,which|間接問句的「是否」用 whether","She suggested ___ the meeting.|postponing|to postpone,postponed,postpones|suggest 後面接 V-ing","They decided ___ the price.|to raise|raising,raise,raised|decide 後面接 to 加原形動詞","The printer needs to be ___.|repaired|repair,repairing,repairs|need to be 加過去分詞，表示被動","He is used to ___ late.|working|work,worked,works|be used to（習慣）後面接 V-ing","I ___ live in Taipei, but now I live in Tainan.|used to|am used to,use to,was used|used to 加原形動詞：過去曾經","By the time we arrived, the meeting ___.|had ended|has ended,ends,will end|比過去某個時間點更早發生，用過去完成式","While I ___ the report, the phone rang.|was writing|am writing,have written,write|過去正在進行的動作被打斷，用過去進行式","There are ___ people here than yesterday.|fewer|less,little,few|people 是可數名詞，比較級用 fewer","We don't have ___ information about it.|much|many,few,a few|information 不可數，用 much","The more you practice, ___ you become.|the better|better,the best,best|the 加比較級, the 加比較級：越怎樣就越怎樣","She speaks English ___ than her brother.|more fluently|more fluent,most fluently,fluenter|修飾動詞 speaks，用副詞的比較級","Not only ___ late, but he also forgot the file.|was he|he was,he is,did he|Not only 放句首，主詞和動詞要倒裝","Hardly ___ arrived when the meeting began.|had we|we had,have we,we have|Hardly 放句首要倒裝，搭配過去完成式","She made him ___ the form again.|fill out|to fill out,filling out,filled out|make 加受詞，後面接原形動詞","I would rather ___ at home tonight.|stay|to stay,staying,stayed|would rather 後面接原形動詞","He works hard; ___, he rarely gets promoted.|however|therefore,moreover,otherwise|前後語意相反，用 however","Sales were low; ___, the company cut its budget.|therefore|however,otherwise,nevertheless|前後是因果關係，用 therefore","Please reply ___ three days.|within|by,until,during|within 加一段時間：在這段時間之內","The store is open ___ 9 a.m. to 6 p.m.|from|between,since,at|from A to B：從 A 到 B","She has lived here ___ ten years.|for|since,during,in|for 加一段時間；since 加起始時間點","The meeting was put ___ until Friday.|off|out,down,away|put off：延期","___ of the two candidates is suitable.|Neither|None,Both,All|兩者都不，用 neither；動詞 is 是單數，所以不能用 both","The new system is very ___.|efficient|efficiency,efficiently,effect|be 動詞後面用形容詞","Please respond ___.|promptly|prompt,promptness,prompted|修飾動詞 respond，用副詞","The ___ of the project took two years.|completion|complete,completely,completed|the 和 of 之間用名詞","He made a ___ decision.|wise|wisely,wisdom,wiseness|名詞 decision 前面用形容詞","She spoke ___ about the plan.|confidently|confident,confidence,confide|修飾動詞 spoke，用副詞","We appreciate your ___.|cooperation|cooperate,cooperative,cooperatively|your 後面用名詞","The instructions were ___ written.|clearly|clear,clarity,clearness|修飾過去分詞 written，用副詞","It was a ___ meeting.|productive|product,produce,productively|名詞 meeting 前面用形容詞","The company announced its ___ to expand.|intention|intend,intended,intentionally|its 後面用名詞","Sales increased ___.|significantly|significant,significance,signify|修飾動詞 increased，用副詞","He is a ___ employee.|dependable|depend,dependably,dependence|名詞 employee 前面用形容詞","The ___ was approved yesterday.|proposal|propose,proposing,proposed|The 後面、動詞前面是主詞，用名詞","They work ___ with local partners.|closely|closeness,closed,closing|修飾動詞 work，用副詞","Her ___ impressed everyone.|performance|perform,performed,performs|Her 後面用名詞","The results were ___.|disappointing|disappointed,disappoint,disappointment|事物「令人」失望用 -ing；人「感到」失望才用 -ed","I am ___ in the offer.|interested|interesting,interest,interests|人「感到」有興趣用 -ed","The movie was ___.|boring|bored,bore,boredom|事物「令人」無聊用 -ing","We were ___ by the news.|surprised|surprising,surprise,surprisingly|人「感到」驚訝用 -ed","It is ___ to book early.|advisable|advise,advice,advisably|It is 後面用形容詞","The store is ___ located.|conveniently|convenient,convenience,convene|修飾過去分詞 located，用副詞","He gave a ___ explanation.|detailed|detail,details,detailing|名詞 explanation 前面用形容詞 detailed","Please handle it with ___.|care|careful,carefully,cared|介系詞 with 後面用名詞","The price is ___.|reasonable|reason,reasonably,reasoning|be 動詞後面用形容詞","The ___ will be held in May.|conference|confer,conferring,conferred|The 後面當主詞，用名詞","They reached a ___.|conclusion|conclude,conclusive,conclusively|冠詞 a 後面用名詞","He ___ recommended the hotel.|strongly|strong,strength,strengthen|修飾動詞 recommended，用副詞","We need your ___ by Monday.|approval|approve,approved,approvingly|your 後面用名詞","The task is ___ difficult.|extremely|extreme,extremes,extremity|修飾形容詞 difficult，用副詞","He is ___ to finish on time.|likely|like,likeness,alike|be likely to：很可能","___, the flight was canceled.|Unfortunately|Unfortunate,Unfortune,Misfortune|修飾整個句子，用副詞","The team worked ___ all week.|hard|hardly,hardness,harden|hard 當副詞是「努力地」；hardly 是「幾乎不」","He ___ ever calls me.|hardly|hard,harder,hardness|hardly ever：幾乎從不","She arrived ___ for the meeting.|late|lately,lateness,latest|late 當副詞是「遲到」；lately 是「最近」","I haven't seen him ___.|lately|late,latest,lateness|lately：最近，常搭配現在完成式","The ___ of the building is 100 meters.|height|high,highly,heighten|The 和 of 之間用名詞","We measured the ___ of the room.|width|wide,widely,widen|the 和 of 之間用名詞","He has the ___ to lead.|ability|able,ably,enable|the 後面用名詞","Thank you for your ___.|assistance|assist,assisted,assists|your 後面用名詞","The firm is ___ stable.|financially|financial,finance,finances|修飾形容詞 stable，用副詞","It was an ___ experience.|unforgettable|unforgettably,forget,forgetting|名詞 experience 前面用形容詞","Please be ___.|patient|patience,patiently,patients|be 後面用形容詞","The device is easy to ___.|operate|operation,operational,operator|to 後面用原形動詞","We need to ___ the process.|simplify|simple,simply,simplicity|to 後面用原形動詞","This change will ___ our costs.|lower|low,lowly,lowness|will 後面用原形動詞，lower 可以當動詞","They want to ___ the road.|widen|wide,width,widely|to 後面用原形動詞","This will ___ our position.|strengthen|strong,strength,strongly|will 後面用原形動詞","The manager will ___ the team.|lead|leader,leading,leadership|will 後面用原形動詞","She ___ to the gym every morning.|goes|go,going,gone|every morning 是習慣，主詞 she 用 goes","Look! It ___.|is raining|rains,rained,rain|正在發生，用現在進行式","I ___ him yesterday.|met|meet,have met,meeting|yesterday 配過去式","We ___ dinner when he called.|were having|have,are having,will have|過去某個時間點正在進行，用過去進行式","I ___ never been to Japan.|have|am,did,was|have never been to：從來沒去過","She ___ already left.|has|is,did,was|already 配現在完成式","I'll call you when I ___.|arrive|will arrive,arrived,arriving|when 帶出的時間子句用現在式代替未來式","If it ___ tomorrow, we will cancel the trip.|rains|will rain,rained,raining|if 子句用現在式代替未來式","If I ___ you, I would accept the offer.|were|am,be,will be|和現在事實相反的假設，be 動詞用 were","If he had studied, he ___ passed.|would have|will have,would,had|和過去事實相反：would have 加過去分詞","I wish I ___ more time.|had|have,will have,having|wish 後面和現在事實相反，用過去式","The letter ___ tomorrow.|will be sent|will send,sends,sent|信是被寄出的，未來式被動","The room ___ every day.|is cleaned|cleans,cleaning,is cleaning|房間是被打掃的，用被動","English ___ in many countries.|is spoken|speaks,is speaking,spoke|英文是被說的，用被動","The bridge ___ in 1990.|was built|built,is built,has built|橋是被蓋的，過去式被動","The work must ___ by Friday.|be finished|finish,finished,be finishing|must 加 be 加過去分詞：必須被完成","How long ___ you lived here?|have|are,do,did|How long 配現在完成式","He didn't ___ the email.|receive|received,receives,receiving|didn't 後面用原形動詞","Does she ___ coffee?|like|likes,liked,liking|Does 開頭的問句，動詞用原形","She can ___ three languages.|speak|speaks,speaking,spoke|can 後面用原形動詞","You should ___ a doctor.|see|to see,seeing,saw|should 後面用原形動詞","I'm going ___ a new phone.|to buy|buy,buying,bought|be going to 加原形動詞","Let's ___ now.|go|to go,going,goes|Let's 後面用原形動詞","He enjoys ___.|swimming|swim,to swim,swam|enjoy 後面接 V-ing","I want ___ home.|to go|going,go,went|want 後面接 to 加原形動詞","She finished ___ the report.|writing|to write,write,wrote|finish 後面接 V-ing","Would you mind ___ the window?|opening|to open,open,opened|mind 後面接 V-ing","He promised ___ on time.|to come|coming,come,came|promise 後面接 to 加原形動詞","I can't afford ___ a car.|to buy|buying,buy,bought|afford 後面接 to 加原形動詞","We avoided ___ the topic.|discussing|to discuss,discuss,discussed|avoid 後面接 V-ing","She hopes ___ soon.|to return|returning,return,returned|hope 後面接 to 加原形動詞","Stop ___! It's rude.|talking|to talk,talk,talked|stop 加 V-ing：停止正在做的事","He refused ___ the contract.|to sign|signing,sign,signed|refuse 後面接 to 加原形動詞","I remember ___ the door, so it must be locked.|locking|to lock,lock,locked|remember 加 V-ing：記得做過","Don't forget ___ the lights.|to turn off|turning off,turn off,turned off|forget 加 to：忘記要去做","It's no use ___.|complaining|to complain,complain,complained|It's no use 加 V-ing：做了也沒用","I'm considering ___ jobs.|changing|to change,change,changed|consider 後面接 V-ing","She let me ___ her car.|use|to use,using,used|let 加受詞，後面接原形動詞","I had my hair ___.|cut|cutting,to cut,cuts|have 加物加過去分詞：請別人做","He kept ___.|talking|to talk,talk,talked|keep 加 V-ing：一直做","This bag is ___.|mine|my,me,I|後面沒有名詞，用所有格代名詞 mine","She did it by ___.|herself|her,she,hers|by herself：她自己一個人","Please give ___ the file.|me|I,my,mine|動詞後面當受詞，用 me","___ book is this?|Whose|Who,Whom,Who's|問「誰的」用 Whose","The man ___ called is my boss.|who|which,whose,what|先行詞是人，在子句裡當主詞，用 who","The report ___ I wrote was long.|that|who,whose,what|先行詞是物，用 that 或 which","I don't know ___ he wants.|what|that,who,whose|wants 缺受詞，用 what","There isn't ___ milk left.|any|some,many,few|否定句用 any","I have ___ friends in Japan.|a few|a little,much,any|friends 可數，用 a few","There is ___ time left; hurry up.|little|few,many,a few|time 不可數，little 表示幾乎沒有","How ___ people came?|many|much,little,any|people 可數，用 many","How ___ does it cost?|much|many,few,long|問價錢用 How much","___ student has a card.|Every|All,Both,Many|後面是單數名詞 student，用 Every","___ of my parents are teachers.|Both|Every,Each,Either|兩個人都是，動詞是複數 are，用 Both","I have two pens. One is red; ___ is blue.|the other|another,other,others|兩個之中的另一個用 the other","Would you like ___ cup of tea?|another|other,others,the others|再一杯用 another 加單數名詞","Some people like tea; ___ prefer coffee.|others|other,another,the other|some 和 others 對照：有些人怎樣，另一些人怎樣","___ is important to exercise.|It|That,There,They|It 當虛主詞，代替後面的 to exercise","___ are many people here.|There|It,They,These|There are：有","She is ___ honest person.|an|a,any,some|honest 的 h 不發音，開頭是母音，用 an","She is ___ than me.|taller|tall,tallest,more tall|than 前面用比較級","This is the ___ day of my life.|best|better,good,most good|the 加最高級","He runs as ___ as his brother.|fast|faster,fastest,more fast|as 和 as 中間用原級","This one is ___ expensive than that one.|more|most,much,very|than 前面用比較級，長的形容詞加 more","It is ___ cold to go out.|too|very,so,enough|too 形容詞 to 動詞：太怎樣以至於不能","He is old ___ to drive.|enough|too,so,very|形容詞加 enough to：夠怎樣可以做","It was ___ a good movie that I saw it twice.|such|so,very,too|such 加名詞片語 that","She was ___ tired that she fell asleep.|so|such,very,too|so 加形容詞 that","I stayed home ___ I was sick.|because|so,but,or|後面是原因，用 because","It was raining, ___ we stayed inside.|so|because,but,or|後面是結果，用 so","He is rich ___ unhappy.|but|so,because,or|前後相反，用 but","Hurry up, ___ you'll be late.|or|and,so,but|祈使句加 or：否則","I'll wait ___ you come back.|until|by,during,while|until：直到某個時候為止","She called ___ I was out.|while|during,until,for|後面是句子，用 while；during 後面接名詞","You can pay ___ by cash or by card.|either|neither,both,not|either A or B：A 或 B 都可以","She speaks ___ English and Japanese.|both|either,neither,not only|both A and B：兩者都","He ___ smokes nor drinks.|neither|either,both,not|neither A nor B：兩者都不","___ soon as he arrives, we will start.|As|So,When,Once|as soon as：一怎樣就","Call me ___ case you need help.|in|on,at,for|in case：萬一、以防","I've lived here ___ 2015.|since|for,from,during|since 加起始時間點，配現在完成式","He was born ___ May 5.|on|in,at,by|特定日期用 on","I'll be back ___ ten minutes.|in|at,on,by|in 加一段時間：過多久之後","The shop is ___ the bank and the post office.|between|among,across,along|between A and B：在兩者之間","He divided the cake ___ the four children.|among|between,across,along|三個以上之間用 among","I prefer tea ___ coffee.|to|than,from,of|prefer A to B：比較喜歡 A","She is taller ___ I expected.|than|then,as,that|比較級後面用 than","___ do you go to the gym? Twice a week.|How often|How long,How far,How much|問頻率用 How often","___ is it from here to the station? About two kilometers.|How far|How long,How often,How much|問距離用 How far","___ does the meeting last? About an hour.|How long|How far,How often,How many|問時間多長用 How long","You're coming, ___ you?|aren't|don't,won't,isn't|前面是肯定的 are，附加問句用 aren't","She doesn't like fish, ___ she?|does|doesn't,is,isn't|前面是否定的 doesn't，附加問句用 does","A: I don't like it. B: ___ do I.|Neither|So,Either,Too|附和否定句用 Neither 加助動詞加主詞","A: I love this song. B: So ___ I.|do|am,have,did|附和肯定句：So 加助動詞加主詞，love 是一般動詞用 do","I'm not sure ___ to do next.|what|how,that,why|do 缺受詞，用 what","She asked where ___.|the station was|was the station,is the station,did the station be|間接問句用直述句的順序：主詞在前，動詞在後","Do you know what time ___?|it is|is it,it does,does it|間接問句用直述句的順序","He told me ___ worry.|not to|don't,no,not|tell 某人 not to 加原形動詞","It's time ___ home.|to go|going,go,went|It's time to 加原形動詞","There's no point in ___.|waiting|to wait,wait,waited|介系詞 in 後面用 V-ing","She has ___ experience than I do.|more|many,much,most|than 前面用比較級 more","This is ___ I was looking for.|what|that,which,who|前面沒有先行詞，用 what","The reason ___ he left is unclear.|why|which,what,who|the reason why：某事的原因","The day ___ we met was rainy.|when|which,where,what|先行詞是時間，後面句子完整，用 when"].map(x=>x.split("|"));
 
+/* id: [name, effect, rarity]. Rarity: c = 普通, r = 稀有, l = 傳說. */
 const RELICS={
- calc:["計算機","攻擊 +2"],coffee:["熬夜咖啡","每題作答時間 +3 秒"],amulet:["護身符","生命上限 +8，立刻回復 8"],
- glove:["連擊手套","連擊的額外傷害加倍"],kit:["急救包","每場戰鬥後回復 4 生命"],shield:["資料夾盾牌","每場戰鬥第一次答錯不受傷"],
- lens:["放大鏡","每題先劃掉一個錯誤選項"],pen:["吸血鋼筆","暴擊時回復 2 生命"],abacus:["金算盤","金幣收入 +50%"],
- glasses:["速讀眼鏡","暴擊的判定時間從 2.5 秒放寬到 4.5 秒"],hammer:["核章重槌","暴擊傷害從 2 倍變 3 倍"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，每局一次"],
- thorn:["荊棘筆記","答錯時怪物也受 2 點傷害"],dict:["口袋字典","每場戰鬥可以跳過一題"]
+ calc:["計算機","攻擊 +2","c"],coffee:["熬夜咖啡","每題作答時間 +3 秒","c"],amulet:["護身符","生命上限 +8，立刻回復 8","c"],
+ kit:["急救包","每場戰鬥後回復 4 生命","c"],dict:["口袋字典","每場戰鬥可以跳過一題","c"],thorn:["荊棘筆記","答錯時怪物也受 2 點傷害","c"],
+ bento:["便當","每場戰鬥開始回復 3 生命","c"],purse:["零錢包","每場戰鬥多得 5 金幣","c"],eraser:["橡皮擦","每場戰鬥第一次答錯，連擊不中斷","c"],
+ alarm:["鬧鐘","每場戰鬥第一題時間 +5 秒","c"],stone:["磨刀石","每場戰鬥第一次攻擊傷害 +3","c"],card:["集點卡","商店打八折","c"],
+ glove:["連擊手套","連擊的額外傷害加倍","r"],shield:["資料夾盾牌","每場戰鬥第一次答錯不受傷","r"],lens:["放大鏡","每題先劃掉一個錯誤選項","r"],
+ pen:["吸血鋼筆","暴擊時回復 2 生命","r"],abacus:["金算盤","金幣收入 +50%","r"],glasses:["速讀眼鏡","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
+ redpen:["紅筆","答錯時有三成機率不受傷","r"],energy:["能量飲料","連擊加成的上限從 5 層提高到 8 層","r"],thermos:["保溫杯","休息處可以同時休息和鍛鍊","r"],
+ carbon:["複寫紙","暴擊時有兩成五機率再攻擊一次","r"],espresso:["濃縮咖啡","攻擊 +3，但每題作答時間 -2 秒","r"],loan:["高利貸合約","立刻得 60 金幣，之後每場戰鬥開始扣 3 生命","r"],
+ hammer:["核章重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
+ goldpen:["黃金鋼筆","攻擊 +3，暴擊時回復 1 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，時間到不算答錯，換一題重來","l"],
+ perfect:["滿分考卷","每連續答對 6 題，第 6 擊傷害 3 倍","l"],seal:["董事長印章","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"]
 };
+const RAR={c:["普通","#9fb3b0",35],r:["稀有","#6fb1ff",55],l:["傳說","#f0b94a",90]};
+function rar(id){return RAR[(RELICS[id]&&RELICS[id][2])||"c"]}
 const CLASSES=[
- {id:"acct",col:"#3fae8a",name:"會計師",hp:32,atk:4,relics:[],desc:"生命多，穩紮穩打。",lock:null},
- {id:"trader",col:"#c9a23f",name:"交易員",hp:24,atk:4,relics:["hammer"],desc:"生命少，但暴擊傷害 3 倍。答得快才有優勢。",lock:"抵達第 2 層後解鎖"},
- {id:"auditor",col:"#4f97de",name:"稽核員",hp:28,atk:4,relics:["shield","lens"],desc:"每場第一次答錯不受傷，每題先劃掉一個錯誤選項。",lock:"累計答對 100 題後解鎖"}
+ {id:"acct",col:"#3fae8a",name:"會計師",hp:32,atk:4,relics:[],desc:"生命多，穩紮穩打。"},
+ {id:"trader",col:"#c9a23f",name:"交易員",hp:24,atk:4,relics:["hammer"],desc:"生命少，但暴擊傷害 3 倍。"},
+ {id:"auditor",col:"#4f97de",name:"稽核員",hp:28,atk:4,relics:["shield","lens"],desc:"第一次答錯不受傷，每題先劃掉一個錯的。"},
+ {id:"mkt",col:"#e6c23a",name:"行銷企劃",hp:28,atk:4,relics:[],desc:"連擊每層多 1 點傷害。"},
+ {id:"eng",col:"#8a8f98",name:"工程師",hp:27,atk:4,relics:[],desc:"每場戰鬥可以換題 2 次，不受罰。"},
+ {id:"hr",col:"#a77fd6",name:"人資",hp:32,atk:4,relics:[],desc:"商店打七折，休息處回復量多五成。"}
 ];
+function cid(){if(!R)return "";if(R.cid)return R.cid;const c=CLASSES.find(x=>x.name===R.cls);return c?c.id:""}
 const ICONS={
  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><path stroke-width="2.6" d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',
  coffee:'<path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>',
@@ -248,9 +267,9 @@ const ICONS={
  dict:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'
 };
 const ART_DIR="art/",ART={};
-const ART_ICON={calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary"};
-const ART_MON={"錯字史萊姆":"monster_typo_slime","報表蟲":"monster_report_worm","加班惡靈":"monster_overtime_ghost","會議泥沼怪":"monster_meeting_swamp","逾期帳款怪":"monster_overdue_imp","匯損幽靈":"monster_fx_ghost","預算超支獸":"monster_budget_beast","文法石像":"monster_grammar_golem","對帳差異鬼":"monster_mismatch_ghost","零用金小偷":"monster_petty_thief","月結魔王":"boss_month_end","稽核魔王":"boss_audit","九百分巨龍":"boss_dragon_900"};
-const ART_HERO={"會計師":"hero_accountant_idle","交易員":"hero_trader_idle","稽核員":"hero_auditor_idle"};
+const ART_ICON={calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_gold_pen",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
+const ART_MON={"錯字史萊姆":"monster_typo_slime","報表蟲":"monster_report_worm","加班惡靈":"monster_overtime_ghost","會議泥沼怪":"monster_meeting_swamp","逾期帳款怪":"monster_overdue_imp","匯損幽靈":"monster_fx_ghost","預算超支獸":"monster_budget_beast","文法石像":"monster_grammar_golem","對帳差異鬼":"monster_mismatch_ghost","零用金小偷":"monster_petty_thief","月結魔王":"boss_month_end","稽核魔王":"boss_audit","九百分巨龍":"boss_dragon_900","便利貼精靈":"monster_sticky_sprite","咖啡機怪":"monster_coffee_machine","午休樹懶":"monster_sloth","盤點倉鼠":"monster_hamster","訂書機蟹":"monster_stapler_crab","呆帳殭屍":"monster_debt_zombie","印表機怪":"monster_printer","打卡鐘怪":"monster_time_clock","電梯怪":"monster_elevator","稅單幽靈":"monster_tax_ghost","通膨氣球":"monster_inflation_balloon","匯率蝙蝠":"monster_fx_bat","密碼鎖怪":"monster_lock","垃圾信鳥":"monster_spam_bird","碎紙機鱷":"monster_shredder_croc","發票妖":"monster_invoice_wraith","影印分身怪":"monster_copy_clone","面試官":"monster_interviewer","合約書妖":"monster_contract","業績看板怪":"monster_sales_board","季報魔王":"boss_quarterly","國稅局巨人":"boss_tax_giant","內控機器人":"boss_control_robot","併購巨鯨":"boss_merger_whale","黑天鵝":"boss_black_swan","董事會九頭蛇":"boss_board_hydra","年終考核官":"boss_reviewer"};
+const ART_HERO={"會計師":"hero_accountant_idle","交易員":"hero_trader_idle","稽核員":"hero_auditor_idle","行銷企劃":"hero_marketer_idle","工程師":"hero_engineer_idle","人資":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 function artUrl(f){return ART_DIR+f+".webp"}
 function hasArt(f){return !!(f&&ART[f])}
@@ -263,16 +282,27 @@ function loadArt(done){
 }
 function heroArt(cls,col){const f=ART_HERO[cls];return hasArt(f)?'<img class="px" src="'+artUrl(f)+'" alt="你的角色">':heroSvg(col)}
 function monArt(e,sz){const f=ART_MON[String(e.name).replace(/^菁英/,"")],big=e.kind==="boss";return hasArt(f)?'<img class="px'+(big?' boss':'')+'" src="'+artUrl(f)+'" alt="'+esc(e.name)+'">':monSvg(e.look,big,sz)}
-function stageCls(){const f=R?R.floor:0;return hasArt("bg_floor"+f)?'stage f'+f:'stage'}
-function stageBg(){const f=R?R.floor:0;return hasArt("bg_floor"+f)?' style="background-image:url('+artUrl("bg_floor"+f)+')"':''}
-function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz||18)+8);return '<img class="ico" src="'+artUrl(af)+'" width="'+z+'" height="'+z+'" alt="">'}return '<svg class="ico" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[id]||'')+'</svg>'}
+function stageCls(){const f=bgFloor();return hasArt("bg_floor"+f)?'stage f'+f:'stage'}
+function stageBg(){const f=bgFloor();return hasArt("bg_floor"+f)?' style="background-image:url('+artUrl("bg_floor"+f)+')"':''}
+function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz||18)+8);return '<img class="ico" src="'+artUrl(af)+'" width="'+z+'" height="'+z+'" alt="">'}return '<svg class="ico" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[id]||'<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>')+'</svg>'}
 function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
-const NAMES=["錯字史萊姆","報表蟲","加班惡靈","會議泥沼怪","逾期帳款怪","匯損幽靈","預算超支獸","文法石像","對帳差異鬼","零用金小偷"];
-const BOSS=["月結魔王","稽核魔王","九百分巨龍"];
-const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],spell:["拼字","只出拼字題"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["超支","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"]};
+const BOSS=["月結魔王","季報魔王","國稅局巨人","稽核魔王","內控機器人","併購巨鯨","黑天鵝","九百分巨龍","董事會九頭蛇","年終考核官"];
+const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],spell:["拼字","只出拼字題"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["超支","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],
+ retry:["黏人","答錯的那一題會馬上再考一次"],regen:["續杯","每 3 回合回復 4 生命"],slow:["慢吞吞","作答時間 +3 秒，但生命多三成五"],hoard:["囤積","開場偷走你 10 金幣，打倒牠還你 20"],staple:["釘住","你答錯後，下一次攻擊傷害減半"],undead:["打不死","生命多七成，但攻擊 -2"],
+ jam:["卡紙","每題隨機遮住一個選項的後半段"],punch:["準時","超過一半時間才答對，傷害減半"],updown:["上上下下","攻擊力每回合在高、低之間切換"],tax:["課稅","你每攻擊一次，扣 1 金幣"],inflate:["膨脹","每過一回合攻擊 +1"],swing:["波動","你受到的傷害隨機變成一半或 1.5 倍"],lock:["密碼","只出拼字題，而且是比較長的字"],spam:["轟炸","你每連續答對一題，下一題時間再少 1 秒（最多 4 秒），答錯才重置"],
+ shred:["銷毀","你答錯時，隨機一件道具在這場戰鬥失效"],revive:["重複請款","被打倒時復活一次，回復三成生命"],copy:["複印","生命剩一半時回復一半生命（一次）"],chain:["連環問","要連續答對 2 題才打得出傷害，第 2 題傷害 1.5 倍"],trap:["陷阱條款","錯誤選項都是長得很像的字"],target:["業績目標","5 回合內沒打倒，攻擊加倍"],
+ season:["季報","每 3 題換一種題型：單字、拼字、搭配詞"],audit2:["查稅","開場扣你三成金幣，之後每答錯再扣 10"],wall:["三道防線","你的前 3 次攻擊會被擋下"],absorb:["吞併","你每答錯一次，牠回復 6 生命"],shock:["突發事件","每題有兩成機率只有 4 秒"],heads:["三個頭","三條血，依序要用單字、搭配詞、文法題打掉"],review:["考核","沒有暴擊的攻擊，傷害減半"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"]};
 /* Each monster has its own fixed ability. FLOORS lists which monsters can appear on each floor, so harder question types only show up deeper. */
-const SIG={"錯字史萊姆":"spell","報表蟲":"armor","加班惡靈":"quick","會議泥沼怪":"mud","逾期帳款怪":"rage","匯損幽靈":"rev","預算超支獸":"fat","文法石像":"gram","對帳差異鬼":"col","零用金小偷":"steal","月結魔王":"quick","稽核魔王":"armor","九百分巨龍":"final"};
-const FLOORS=[["錯字史萊姆","報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸"],["錯字史萊姆","報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸","匯損幽靈","會議泥沼怪","對帳差異鬼"],["報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸","匯損幽靈","會議泥沼怪","對帳差異鬼","文法石像","錯字史萊姆"]];
+const SIG={"錯字史萊姆":"spell","報表蟲":"armor","加班惡靈":"quick","會議泥沼怪":"mud","逾期帳款怪":"rage","匯損幽靈":"rev","預算超支獸":"fat","文法石像":"gram","對帳差異鬼":"col","零用金小偷":"steal",
+ "便利貼精靈":"retry","咖啡機怪":"regen","午休樹懶":"slow","盤點倉鼠":"hoard","訂書機蟹":"staple","呆帳殭屍":"undead","印表機怪":"jam","打卡鐘怪":"punch","電梯怪":"updown","稅單幽靈":"tax","通膨氣球":"inflate","匯率蝙蝠":"swing","密碼鎖怪":"lock","垃圾信鳥":"spam","碎紙機鱷":"shred","發票妖":"revive","影印分身怪":"copy","面試官":"chain","合約書妖":"trap","業績看板怪":"target",
+ "月結魔王":"quick","稽核魔王":"armor","九百分巨龍":"final","季報魔王":"season","國稅局巨人":"audit2","內控機器人":"wall","併購巨鯨":"absorb","黑天鵝":"shock","董事會九頭蛇":"heads","年終考核官":"review"};
+const F1=["錯字史萊姆","報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸","便利貼精靈","咖啡機怪","午休樹懶","盤點倉鼠","訂書機蟹","呆帳殭屍"];
+const F2=F1.concat(["匯損幽靈","會議泥沼怪","對帳差異鬼","印表機怪","打卡鐘怪","電梯怪","稅單幽靈","通膨氣球","匯率蝙蝠","密碼鎖怪","垃圾信鳥"]);
+const F3=F2.concat(["文法石像","碎紙機鱷","發票妖","影印分身怪","面試官","合約書妖","業績看板怪"]);
+const FLOORS=[F1,F2,F3];
+const BOSSES=[["月結魔王","季報魔王","國稅局巨人"],["稽核魔王","內控機器人","併購巨鯨","黑天鵝"],["九百分巨龍","董事會九頭蛇","年終考核官"]];
+/* Second abilities a monster can pick up deep in the endless mode. Only ones that do not change the question type. */
+const EXTRA=["quick","armor","rage","steal","regen","staple","punch","tax","inflate","swing","spam","mud"];
 const FLOORNAME=["","商店街","辦公大樓","地下金庫"];
 const MCOL=["#d9694f","#8a7fe0","#3fae8a","#d9628f","#4f97de","#c9a23f"];
 const STEPS=6,KEY="ledger-dungeon-v1";
@@ -291,16 +321,21 @@ function overlay(html,bg,ms,done){
   o.addEventListener("click",end);setTimeout(end,ms);
 }
 function floorIntro(done){
-  const f=R.floor,bg=hasArt("bg_floor"+f)?artUrl("bg_floor"+f):"";
-  overlay('<span class="k">第 '+f+' 層</span><span class="n">'+(FLOORNAME[f]||"")+'</span><span class="bar2"></span><span class="d">'+(f===1?"答對才能出手。先看好整條路線再出發。":(f===2?"從這一層開始，會出現搭配詞和拼字題。":"最後一層。文法題也會出現。"))+'</span>',bg,1500,done);
+  const f=R.floor,b=bgFloor(),bg=hasArt("bg_floor"+b)?artUrl("bg_floor"+b):"";
+  let d=f===1?"答對才能出手。先看好整條路線再出發。":(f===2?"從這一層開始，會出現搭配詞和拼字題。":(f===3?(endless()?"文法題也會出現。":"最後一層。文法題也會出現。"):"怪物越來越強。"));
+  if(endless()){
+    if(f>=4&&(f-1)%3===0){const ks=Object.keys(CURSES),k=ks[rnd(ks.length)];R.curses=(R.curses||[]).concat([k]);d="新的迴廊詛咒「"+CURSES[k][0]+"」："+CURSES[k][1]+"（整局有效）"}
+    else if(f===4)d="從這一層開始，怪物可能同時有兩種能力。";
+  }
+  overlay('<span class="k">'+(endless()?"無限迴廊　":"")+'第 '+f+' 層</span><span class="n">'+(FLOORNAME[b]||"")+'</span><span class="bar2"></span><span class="d">'+esc(d)+'</span>',bg,endless()&&f>=4?2400:1500,done);
 }
 function battleIntro(e,done){
   const f=ART_MON[String(e.name).replace(/^菁英/,"")],boss=e.kind==="boss";
-  overlay('<span class="k">'+(boss?"魔王":(e.kind==="elite"?"菁英怪":"遭遇"))+'</span>'+(hasArt(f)?'<img src="'+artUrl(f)+'" alt="">':'')+'<span class="n">'+esc(e.name)+'</span>'+(e.trait?'<span class="d">'+TRAITS[e.trait][0]+'：'+TRAITS[e.trait][1]+'</span>':''),hasArt("bg_floor"+R.floor)?artUrl("bg_floor"+R.floor):"",boss?1700:1150,done);
+  overlay('<span class="k">'+(boss?"魔王":(e.kind==="elite"?"菁英怪":"遭遇"))+'</span>'+(hasArt(f)?'<img src="'+artUrl(f)+'" alt="">':'')+'<span class="n">'+esc(e.name)+'</span>'+(e.trait?'<span class="d">'+esc(traitText(e))+'</span>':''),hasArt("bg_floor"+bgFloor())?artUrl("bg_floor"+bgFloor()):"",boss?1700:1150,done);
 }
 function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("click",f)}
 
-let M={runs:0,best:0,bestFloor:0,wins:0,correct:0,wrong:{}};
+let M={runs:0,best:0,bestFloor:0,wins:0,correct:0,wrong:{},endF:0,endS:0,endScore:0};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")M=Object.assign(M,o)}catch(e){}
 if(!M.wrong||typeof M.wrong!=="object")M.wrong={};
 let DOC=null,syncNote="正在連線同步⋯";
@@ -309,6 +344,7 @@ function hhmm(){const d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+
 function mergeM(o){
   if(!o||typeof o!=="object")return;
   ["runs","best","bestFloor","wins","correct"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});
+  if(endBetter(Number(o.endF)||0,Number(o.endS)||0,Number(o.endScore)||0)){M.endF=Number(o.endF)||0;M.endS=Number(o.endS)||0;M.endScore=Number(o.endScore)||0}
   if(o.fix1)M.fix1=1;
   if(M.diff==null&&o.diff!=null)M.diff=o.diff;
   if((Number(o.runT)||0)>(Number(M.runT)||0)){M.run=o.run||null;M.runT=o.runT}
@@ -335,13 +371,27 @@ async function initSync(){
 }
 
 let R=null,B=null,tk=0,tmr=null;
+/* Endless record: deeper floor wins, then further step, then higher score. */
+function endBetter(f,st,sc){const a=M.endF||0,b=M.endS||0,c=M.endScore||0;return f>a||(f===a&&(st>b||(st===b&&sc>c)))}
+const CURSES={time:["倒數加快","所有題目作答時間 -1 秒"],shop:["通貨膨脹","商店價格 +25%"],rest:["淺眠","休息處回復量減半"],atk:["加班文化","怪物攻擊 +1"],hp:["人力充足","怪物生命 +15%"],gold:["減薪","金幣收入 -25%"]};
+function bgFloor(){return R?((R.floor-1)%3)+1:0}
 function saveRun(){try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
 function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
-function has(id){return R.relics.indexOf(id)>=0}
+function has(id){return R.relics.indexOf(id)>=0&&!(B&&B.off&&B.off.indexOf(id)>=0)}
+function ht(e,k){return !!e&&(e.trait===k||e.trait2===k)}
+function curse(k){return R&&R.curses?R.curses.filter(x=>x===k).length:0}
 function heal(n){R.hp=Math.min(R.maxhp,R.hp+n)}
-function addRelic(id){if(has(id))return;R.relics.push(id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}}
-function freeRelics(n){return shuf(Object.keys(RELICS).filter(k=>!has(k))).slice(0,n)}
-function gain(g){const v=Math.round(g*(has("abacus")?1.5:1));R.gold+=v;return v}
+function addRelic(id){if(R.relics.indexOf(id)>=0)return;R.relics.push(id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}if(id==="espresso"||id==="goldpen")R.atk+=3;if(id==="loan")R.gold+=60}
+/* Pick n relics the player does not own yet. w = chance weights for [普通, 稀有, 傳說]; needL forces one 傳說 into the result when any is left. */
+function freeRelics(n,w,needL){
+  w=w||[60,32,8];const left=Object.keys(RELICS).filter(k=>R.relics.indexOf(k)<0),out=[];
+  const take=r=>{const c=left.filter(k=>RELICS[k][2]===r&&out.indexOf(k)<0);if(!c.length)return false;out.push(c[rnd(c.length)]);return true};
+  if(needL&&n>0)take("l");
+  let guard=0;
+  while(out.length<n&&out.length<left.length&&guard++<200){const x=Math.random()*(w[0]+w[1]+w[2]);take(x<w[0]?"c":(x<w[0]+w[1]?"r":"l"))}
+  return shuf(out);
+}
+function gain(g){const v=Math.round(g*(has("abacus")?1.5:1)*Math.pow(0.75,curse("gold")));R.gold+=v;return v}
 
 function monSvg(look,big,sz){
   const c=look.c,s=sz||(big?190:150),e="#10201f";
@@ -359,15 +409,24 @@ function monSvg(look,big,sz){
   return '<svg viewBox="0 0 120 104" width="'+s+'" height="'+Math.round(s*104/120)+'" role="img" aria-label="怪物">'+horns+body+crown+eyes+mouth+'</svg>';
 }
 function newLook(){return {c:MCOL[rnd(MCOL.length)],s:rnd(4),e:rnd(3)===0?1:2,h:rnd(2),m:rnd(2)}}
+function endless(){return !!(R&&R.mode==="endless")}
 function mkEnemy(kind,st){
-  const f=R.floor;st=st||R.step;
-  if(kind==="boss")return {kind:kind,name:BOSS[f-1],hp:28+f*18,atk:4+f*3,trait:SIG[BOSS[f-1]]||null,look:newLook()};
-  const pool=FLOORS[Math.min(FLOORS.length,Math.max(1,f))-1],nm=pool[rnd(pool.length)];
-  const e={kind:kind,name:nm,hp:Math.round(7+f*7+st*2),atk:3+f*3,trait:SIG[nm]||null,look:newLook()};
-  if(e.trait==="fat")e.hp=Math.round(e.hp*1.3);
+  const f=R.floor,en=endless();st=st||R.step;
+  const deep=en&&f>3?f-3:0,hpx=Math.pow(1.2,deep)*(1+0.15*curse("hp")),atkx=Math.round(1.5*deep)+curse("atk");
+  if(kind==="boss"){
+    const pool=en?BOSS:BOSSES[Math.min(3,Math.max(1,f))-1],nm=pool[rnd(pool.length)];
+    return {kind:kind,name:nm,hp:Math.round((28+f*18)*hpx*(SIG[nm]==="review"||SIG[nm]==="wall"?0.85:1)),atk:4+f*3+atkx,trait:SIG[nm]||null,look:newLook()};
+  }
+  const pool=en?F3:FLOORS[Math.min(FLOORS.length,Math.max(1,f))-1],nm=pool[rnd(pool.length)];
+  const e={kind:kind,name:nm,hp:Math.round((7+f*7+st*2)*hpx),atk:3+f*3+atkx,trait:SIG[nm]||null,look:newLook()};
+  if(en&&f>=4&&Math.random()<0.5){const c=EXTRA.filter(t=>t!==e.trait);e.trait2=c[rnd(c.length)]}
+  if(ht(e,"fat"))e.hp=Math.round(e.hp*1.3);
+  if(ht(e,"slow"))e.hp=Math.round(e.hp*1.35);
+  if(ht(e,"undead")){e.hp=Math.round(e.hp*1.7);e.atk=Math.max(1,e.atk-2)}
   if(kind==="elite"){e.hp=Math.round(e.hp*1.6);e.atk+=2;e.name="菁英"+e.name}
   return e;
 }
+function traitText(e){return [e.trait,e.trait2].filter(Boolean).map(t=>TRAITS[t][0]+"："+TRAITS[t][1]).join("　")}
 function misspell(w){
   const out=[],V="aeiou";let g=0;
   while(out.length<3&&g++<300){
@@ -401,16 +460,19 @@ function pickWord(f,minLen){
   return VT[0][0];
 }
 function makeQ(types,f){
-  const type=types[rnd(types.length)];let q;
+  let type=types[rnd(types.length)],q;const long=type==="spell8",sim=type==="e2zS"||type==="z2eS";
+  if(long)type="spell";if(sim)type=type.slice(0,3);
   if(type==="gram"||type==="col"){
     const src=type==="gram"?GRAM:COL,it=draw(type,src),opts=shuf([it[1]].concat(it[2].split(",")));
     q={type:type,label:type==="gram"?"文法：選出正確的字":"搭配詞：選出正確的字",big:it[0],en:true,opts:opts,ans:opts.indexOf(it[1]),exp:it[0].replace("___",it[1])+"\n"+it[3],key:it[0],secs:type==="gram"?16:14};
   }else if(type==="spell"){
-    const w=pickWord(f,6),opts=shuf([w[0]].concat(misspell(w[0])));
+    const w=pickWord(f,long?8:6),opts=shuf([w[0]].concat(misspell(w[0])));
     q={type:type,label:"拼字：哪一個拼對了？",big:w[1],en:false,opts:opts,ans:opts.indexOf(w[0]),exp:w[0]+"："+w[1],word:w,secs:10};
   }else{
     const w=pickWord(f,0),toZh=type==="e2z";
-    const others=shuf(ALLV.filter(b=>b[0]!==w[0]&&b[1]!==w[1])).slice(0,3),all=shuf([w].concat(others));
+    let cand=ALLV.filter(b=>b[0]!==w[0]&&b[1]!==w[1]);
+    if(sim){const a=w[0].toLowerCase(),near=cand.filter(b=>b[0].slice(0,2).toLowerCase()===a.slice(0,2)&&Math.abs(b[0].length-a.length)<=3);if(near.length>=3)cand=near;else{const n1=cand.filter(b=>b[0][0].toLowerCase()===a[0]&&Math.abs(b[0].length-a.length)<=2);if(n1.length>=3)cand=n1}}
+    const others=shuf(cand).slice(0,3),all=shuf([w].concat(others));
     q={type:type,label:toZh?"這個字的意思是？":"哪一個英文字是這個意思？",big:toZh?w[0]:w[1],en:toZh,opts:all.map(x=>toZh?x[1]:x[0]),ans:all.indexOf(w),exp:w[0]+"："+w[1],word:w,secs:9};
   }
   if(q.word)markSeen(q.word[0]);
@@ -418,10 +480,14 @@ function makeQ(types,f){
 }
 function qTypes(e){
   const f=R.floor;
-  if(e.trait==="rev")return ["z2e"];
-  if(e.trait==="col")return ["col"];
-  if(e.trait==="spell")return f===1?["spell","e2z"]:["spell"];
-  if(e.trait==="gram")return ["gram"];
+  if(ht(e,"heads")){const ph=e.hp>e.max*2/3?0:(e.hp>e.max/3?1:2);return ph===0?["e2z","z2e"]:(ph===1?["col"]:["gram"])}
+  if(ht(e,"season")){const ph=Math.floor(B.turn/3)%3;return ph===0?["e2z","z2e"]:(ph===1?["spell"]:["col"])}
+  if(ht(e,"rev"))return ["z2e"];
+  if(ht(e,"col"))return ["col"];
+  if(ht(e,"gram"))return ["gram"];
+  if(ht(e,"lock"))return ["spell8"];
+  if(ht(e,"spell"))return f===1?["spell","e2z"]:["spell"];
+  if(ht(e,"trap"))return ["e2zS","z2eS"];
   if(e.kind==="boss")return f===1?["e2z","z2e","col"]:(f===2?["z2e","col","spell","gram"]:["gram","gram","col","spell","z2e"]);
   return f===1?["e2z","e2z","z2e"]:(f===2?["e2z","z2e","col","spell"]:["e2z","z2e","col","spell","gram"]);
 }
@@ -437,13 +503,13 @@ function noteRight(q){
 
 function hud(mini){
   if(mini)return '<div class="hud"><div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'</span><div class="bar"><i style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span><span class="sub num">攻 '+R.atk+'</span></div></div>';
-  let chips="";R.relics.forEach(id=>{chips+=R.relics.length>4?'<button class="chip io" data-r="'+id+'" aria-label="'+esc(RELICS[id][0])+'">'+ico(id,16)+'</button>':'<button class="chip" data-r="'+id+'">'+ico(id,16)+esc(RELICS[id][0])+'</button>'});
-  return '<div class="hud"><div class="row"><span class="sub">'+DIFFS[R.diff||0][0]+'　第 '+R.floor+' 層　'+Math.min(R.step,STEPS)+' / '+STEPS+'</span><span class="sub num">攻擊 '+R.atk+'　金幣 '+R.gold+'</span></div>'
+  let chips="";R.relics.forEach(id=>{chips+=R.relics.length>4?'<button class="chip io" style="border-color:'+rar(id)[1]+'" data-r="'+id+'" aria-label="'+esc(RELICS[id][0])+'">'+ico(id,16)+'</button>':'<button class="chip" style="border-color:'+rar(id)[1]+'" data-r="'+id+'">'+ico(id,16)+esc(RELICS[id][0])+'</button>'});
+  return '<div class="hud"><div class="row"><span class="sub">'+(endless()?'無限迴廊':DIFFS[R.diff||0][0])+'　第 '+R.floor+' 層　'+Math.min(R.step,STEPS)+' / '+STEPS+'</span><span class="sub num">攻擊 '+R.atk+'　金幣 '+R.gold+'</span></div>'
    +'<div class="row"><span class="sub">生命</span><div class="bar"><i style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
-   +(chips?'<div class="chips">'+chips+'</div><p class="sub" id="rnote">點道具看效果。</p>':'')+'</div>';
+   +(R.curses&&R.curses.length?'<p class="sub" style="font-size:12.5px;color:var(--red)">詛咒：'+R.curses.map(k=>CURSES[k][0]).join("、")+'</p>':'')+(chips?'<div class="chips">'+chips+'</div><p class="sub" id="rnote">點道具看效果。</p>':'')+'</div>';
 }
 function wire(keep){
-  app.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote");if(n)n.textContent=RELICS[b.dataset.r][0]+"："+RELICS[b.dataset.r][1]}));
+  app.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote");if(n)n.textContent=RELICS[b.dataset.r][0]+"（"+rar(b.dataset.r)[0]+"）："+RELICS[b.dataset.r][1]}));
   if(!keep)window.scrollTo(0,0);
 }
 
@@ -452,9 +518,11 @@ function title(){fit(1);sceneFx();
   const wn=Object.keys(M.wrong).length;
   app.innerHTML='<h1>Vocablade</h1><p class="sub">用英文單字斬怪的 Roguelike。答對才能出手。每一局的路線、怪物和道具都不一樣，倒下就從頭來過。</p>'
    +'<div class="mon">'+(hasArt("boss_dragon_900")?'<img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="九百分巨龍">':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
-   +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div></div>'
-   +'<div class="list">'+(M.run?'<button class="btn" id="res">繼續上一局（'+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'）</button><button class="btn ghost" id="go">放棄上一局，開始新的一局</button>':'<button class="btn" id="go">開始新的一局</button>')+'<button class="btn ghost" id="wb">錯題本（'+wn+'）</button><button class="btn ghost" id="cdx">圖鑑</button><button class="btn ghost" id="how">怎麼玩</button></div><p class="sub" id="sync">'+esc(syncNote)+'</p>';
-  on("go",classPick);on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
+   +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+STEPS:'還沒挑戰')+'</span></div></div>'
+   +'<div class="list">'+(M.run?'<button class="btn" id="res">繼續上一局（'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'）</button>':'')
+   +'<div class="row" style="gap:8px"><button class="btn'+(M.run?' ghost':'')+'" id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost" id="end">無限迴廊</button></div>'
+   +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本（'+wn+'）</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div></div><p class="sub" id="sync">'+esc(syncNote)+'</p>';
+  on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("res",()=>{try{R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
 }
 /* Codex: every monster, boss, item and class with what it does. Built from the same tables the game uses, so it cannot go out of date. */
@@ -464,12 +532,12 @@ function codex(tab){fit(1);sceneFx();
   const item=(img,name,tag,desc)=>'<div class="ci">'+(img||'<span class="cimg"></span>')+'<div><p><b>'+esc(name)+'</b>'+(tag?'　<span class="sub">'+esc(tag)+'</span>':'')+'</p><p class="sub">'+esc(desc)+'</p></div></div>';
   const pic=f=>hasArt(f)?'<img class="cimg" src="'+artUrl(f)+'" alt="">':'';
   if(tab==="mon"){
-    NAMES.forEach(n=>{const fl=[1,2,3].filter(f=>FLOORS[f-1].indexOf(n)>=0),t=SIG[n];h+=item(pic(ART_MON[n]),n,"第 "+fl.join("、")+" 層",t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力")});
-    BOSS.forEach((n,i)=>{const t=SIG[n];h+=item(pic(ART_MON[n]),n,"第 "+(i+1)+" 層魔王",t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力")});
+    F3.forEach(n=>{const fl=[1,2,3].filter(f=>FLOORS[f-1].indexOf(n)>=0),t=SIG[n];h+=item(pic(ART_MON[n]),n,"第 "+fl[0]+" 層起",t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力")});
+    BOSSES.forEach((g,i)=>g.forEach(n=>{const t=SIG[n];h+=item(pic(ART_MON[n]),n,"第 "+(i+1)+" 層魔王",t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力")}));
   }else if(tab==="relic"){
-    Object.keys(RELICS).forEach(id=>{h+=item(hasArt(ART_ICON[id])?'<img class="cimg" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg">'+ico(id,28)+'</span>',RELICS[id][0],"",RELICS[id][1])});
+    Object.keys(RELICS).sort((a,b)=>"crl".indexOf(RELICS[a][2])-"crl".indexOf(RELICS[b][2])).forEach(id=>{h+=item(hasArt(ART_ICON[id])?'<img class="cimg" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg">'+ico(id,28)+'</span>',RELICS[id][0],rar(id)[0],RELICS[id][1])});
   }else{
-    CLASSES.forEach(c=>{h+=item(pic(ART_HERO[c.name]),c.name,"生命 "+c.hp+"　攻擊 "+c.atk,c.desc+(c.relics.length?"　起始道具："+c.relics.map(id=>RELICS[id][0]).join("、"):"")+(c.lock?"　（"+c.lock+"）":""))});
+    CLASSES.forEach(c=>{h+=item(pic(ART_HERO[c.name]),c.name,"生命 "+c.hp+"　攻擊 "+c.atk,c.desc+(c.relics.length?"　起始道具："+c.relics.map(id=>RELICS[id][0]).join("、"):""))});
   }
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
   app.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>codex(b.dataset.t)));
@@ -480,7 +548,7 @@ function howTo(){fit(1);sceneFx();
    +'<h3>路線</h3><p>每一層有 6 步，最後一步是魔王。整層的地圖一開始就看得到，包含每個節點是什麼、怪物的數值和特性。每走一步只能前往跟目前位置相連的節點，所以要先看好整條路線。</p>'
    +'<h3>怪物</h3><p>每種怪物有自己的能力，例如錯字史萊姆專出拼字題、零用金小偷會在你答錯時偷金幣。進入戰鬥前，在地圖上點節點就能先看到。越下層會出現越多種怪物。</p><h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
    +'<h3>題目</h3><p>開局選難度，決定單字等級（共 5 級）。第 1 層只考單字，第 2 層加入搭配詞和拼字，第 3 層加入文法。答錯的單字會記進錯題本，之後更常出現，答對兩次才會移除。</p>'
-   +'<h3>存檔</h3><p>每次回到地圖畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
+   +'<h3>無限迴廊</h3><p>打倒魔王後繼續往下，沒有盡頭，比誰走得遠。所有怪物和魔王都會出現。第 4 層起怪物可能有兩種能力，每 3 層多一條整局有效的詛咒。</p><h3>存檔</h3><p>每次回到地圖畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
 }
 function wrongBook(){fit(1);sceneFx();
@@ -491,14 +559,14 @@ function wrongBook(){fit(1);sceneFx();
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
 }
-function classPick(){fit(1);sceneFx();
-  let h='<h2>選擇職業</h2><div class="list">';
+let MODE="normal";
+function classPick(mode){fit(1);sceneFx();if(typeof mode==="string")MODE=mode;
+  let h='<h2>'+(MODE==="endless"?"無限迴廊　":"")+'選擇職業</h2><div class="list cgrid">';
   CLASSES.forEach((c,i)=>{
-    const open=c.id==="acct"||(c.id==="trader"&&M.bestFloor>=2)||(c.id==="auditor"&&M.correct>=100);
-    h+='<button class="pick'+(hasArt(ART_HERO[c.name])?' hasport':'')+'" data-c="'+i+'"'+(open?'':' disabled')+'>'+(hasArt(ART_HERO[c.name])?'<img class="px port" src="'+artUrl(ART_HERO[c.name])+'" alt="">':'')+'<span class="tag">生命 '+c.hp+'　攻擊 '+c.atk+'</span><span class="t">'+esc(c.name)+'</span><span class="sub">'+esc(open?c.desc:c.lock)+'</span>'+c.relics.map(id=>'<span class="sub">'+ico(id,16)+esc(RELICS[id][0])+'</span>').join("")+'</button>';
+    h+='<button class="pick cc" data-c="'+i+'">'+(hasArt(ART_HERO[c.name])?'<img class="px cport" src="'+artUrl(ART_HERO[c.name])+'" alt="">':'<span class="cport">'+heroSvg(c.col)+'</span>')+'<span class="t">'+esc(c.name)+'</span><span class="tag">生命 '+c.hp+'　攻擊 '+c.atk+'</span><span class="sub">'+esc(c.desc)+'</span></button>';
   });
   app.innerHTML=h+'</div><button class="btn ghost" id="bk">回到首頁</button>';
-  app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>diffPick(CLASSES[+b.dataset.c])));
+  app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{const c=CLASSES[+b.dataset.c];if(MODE==="endless")startRun(c,0,"endless");else diffPick(c)}));
   on("bk",title);window.scrollTo(0,0);
 }
 const DIFFS=[["初級","單字從第 1 級到第 3 級。分數 1 倍。"],["中級","單字從第 2 級到第 4 級，約多益 500 到 850 分的範圍。分數 1.5 倍。"],["高級","單字從第 3 級到第 5 級，包含財經專業用字。分數 2 倍。"]];
@@ -507,11 +575,11 @@ function diffPick(c){fit(1);sceneFx();
   DIFFS.forEach((d,i)=>{h+='<button class="pick" data-f="'+i+'"><span class="tag">'+(M.diff===i?'上次選的':'　')+'</span><span class="t">'+d[0]+'</span><span class="sub">'+d[1]+'</span></button>'});
   app.innerHTML=h+'</div><button class="btn ghost" id="bk">重選職業</button>';
   app.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{M.diff=+b.dataset.f;startRun(c,M.diff)}));
-  on("bk",classPick);window.scrollTo(0,0);
+  on("bk",()=>classPick());window.scrollTo(0,0);
 }
-function startRun(c,diff){
+function startRun(c,diff,mode){
   tk++;
-  R={diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,col:c.col,hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
+  R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
   c.relics.forEach(addRelic);
   floorIntro(()=>map());
 }
@@ -577,7 +645,7 @@ function map(sel){fit(0);if(sel==null)sceneFx();
     const p=sel.split("-"),r=+p[0],i=+p[1],n=R.map[r]&&R.map[r][i];
     if(n){
       let t=D[n.k]||"";
-      if(n.e)t=n.e.name+"　生命 "+n.e.hp+"　攻擊 "+n.e.atk+(n.e.trait?"　"+TRAITS[n.e.trait][0]+"："+TRAITS[n.e.trait][1]:"")+(n.k==="elite"?"。獎勵是三選一的道具。":(n.k==="boss"?"。":"。"));
+      if(n.e)t=n.e.name+"　生命 "+n.e.hp+"　攻擊 "+n.e.atk+(n.e.trait?"　"+traitText(n.e):"")+(n.k==="elite"?"。獎勵是三選一的道具。":(n.k==="boss"?"。":"。"));
       const ok=r===cur&&can.indexOf(i)>=0;
       info='<p><b style="color:'+CL[n.k]+'">第 '+(r+1)+' 步　'+T[n.k]+'</b></p><p>'+esc(t)+'</p>'+(ok?'<button class="btn" id="gonode" data-i="'+i+'">前往</button>':'<p class="sub">'+(r<cur?'已經走過這一步了。':(r===cur?'從你現在的位置走不到這裡。':'還沒走到這一步，先看看就好。'))+'</p>');
     }
@@ -602,26 +670,40 @@ function advance(){
 
 function startBattle(e){
   e.max=e.hp;
-  B={e:e,combo:0,shield:has("shield"),skip:has("dict"),q:null,t0:0,lock:false};
+  B={e:e,combo:0,q:null,t0:0,lock:false,off:[],turn:0,hits:0};
+  B.shield=has("shield");B.skip=has("dict");B.eraser=has("eraser");B.hg=has("hourglass");B.reroll=cid()==="eng"?2:0;
+  if(has("bento"))heal(3);
+  if(has("loan"))R.hp=Math.max(1,R.hp-3);
+  e.atk0=e.atk;B.note="";
+  if(ht(e,"hoard")){const st=Math.min(10,R.gold);R.gold-=st;e.took=st;if(st)B.note="盤點倉鼠偷走了 "+st+" 金幣。"}
+  if(ht(e,"audit2")){const st=Math.floor(R.gold*0.3);R.gold-=st;if(st)B.note="國稅局巨人先扣了你 "+st+" 金幣。"}
+  if(ht(e,"wall"))e.block=3;
   const my=tk;battleIntro(e,()=>{if(my===tk&&B&&B.e===e)nextQ()});
 }
 function nextQ(){fit(1);
   if(!R||!B)return;
-  const e=B.e;B.q=makeQ(qTypes(e),R.floor);B.lock=false;
-  const q=B.q;let secs=q.secs+(has("coffee")?3:0)-(e.trait==="quick"?2:0);
-  if(e.trait==="final"&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2}}
-  secs=Math.max(4,secs);
+  const e=B.e;
+  if(B.again){B.q=B.again;B.again=null;const o=B.q.opts[B.q.ans];B.q.opts=shuf(B.q.opts.slice());B.q.ans=B.q.opts.indexOf(o)}else B.q=makeQ(qTypes(e),R.floor);
+  B.lock=false;
+  if(ht(e,"updown"))e.atk=Math.max(1,e.atk0+(B.turn%2===0?3:-2));
+  const q=B.q;let secs=q.secs+(has("coffee")?3:0)-(has("espresso")?2:0)+(has("alarm")&&B.turn===0?5:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time");
+  let shock=false;if(ht(e,"shock")&&Math.random()<0.2){secs=4;shock=true}
+  if(ht(e,"final")&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2;e.atk0=e.atk}}
+  secs=Math.max(4,secs);B.secs=secs;
+  const jam=ht(e,"jam")?rnd(q.opts.length):-1;
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
-  let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(o)+'</button>'});
-  const info=(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':TRAITS[e.trait][0]+'：'+TRAITS[e.trait][1]):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'');
+  let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
+  const info=(B.note?B.note+'　':'')+(shock?'突發事件！這題只有 4 秒　':'')+(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):'')+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'');
   app.innerHTML='<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
    +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
    +'<div class="'+stageCls()+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
    +'</div>'
-   +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+(B.skip?'<button class="mini" id="skip">用字典跳過</button>':'')+'</div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
+   +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用字典跳過</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
   on("skip",()=>{if(B.lock)return;B.skip=false;stopT();nextQ()});
+  B.note="";
+  on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;stopT();nextQ()});
   on("pause",()=>{if(window.confirm("要暫停離開嗎？這場戰鬥下次會從頭重打。"))title()});
   wire(true);
   app.querySelectorAll(".stage .actor>.px,.stage .actor>svg").forEach(x=>{x.style.animationDelay="-"+(Date.now()%6000)+"ms"});
@@ -638,48 +720,81 @@ function cls(sel,c){const x=typeof sel==="string"?app.querySelector(sel):sel;if(
 function answer(k){
   if(!B||B.lock)return;B.lock=true;stopT();
   const q=B.q,e=B.e,el=(Date.now()-B.t0)/1000,good=k===q.ans,fb=document.getElementById("fb"),my=tk;
-  R.asked++;
+  if(k<0&&B.hg){B.hg=false;B.lock=false;nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動：時間到不算錯，換一題。"}return}
+  R.asked++;B.turn++;
   app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else if(!good)b.classList.add("gone")});
   const sk=document.getElementById("skip");if(sk)sk.remove();
   if(good){
     B.combo++;noteRight(q);
-    let dmg=R.atk+(e.trait==="mud"?0:Math.min(B.combo-1,5)*(has("glove")?2:1));
+    let dmg=R.atk+(ht(e,"mud")?0:Math.min(B.combo-1,has("energy")?8:5)*((has("glove")?2:1)+(cid()==="mkt"?1:0)));
+    if(has("stone")&&B.hits===0)dmg+=3;
     const crit=el<=(has("glasses")?4.5:2.5);
     if(crit)dmg*=has("hammer")?3:2;
-    if(e.trait==="armor")dmg=Math.max(1,dmg-1);
+    let extra="";
+    if(has("perfect")&&B.combo%6===0){dmg*=3;extra+="滿分考卷，傷害 3 倍。"}
+    if(crit&&has("carbon")&&Math.random()<0.25){dmg+=R.atk;extra+="複寫紙，再補一擊。"}
+    if(has("seal")&&B.hits===0){const cut=Math.ceil(e.max/4);dmg+=cut;extra+="董事長印章，額外削掉 "+cut+" 生命。"}
+    B.hits++;
+    if(ht(e,"armor"))dmg=Math.max(1,dmg-1);
+    if(ht(e,"punch")&&el>B.secs/2){dmg=Math.ceil(dmg/2);extra+="太慢了，傷害減半。"}
+    if(ht(e,"review")&&!crit){dmg=Math.ceil(dmg/2);extra+="沒有暴擊，傷害減半。"}
+    if(B.stapled){B.stapled=false;dmg=Math.ceil(dmg/2);extra+="被釘住，傷害減半。"}
+    if(ht(e,"chain")){if(B.combo%2===1){dmg=0;extra+="還要再答對一題才打得出傷害。"}else dmg=Math.round(dmg*1.5)}
+    if(e.block>0){e.block--;dmg=0;extra+="被防線擋下（剩 "+e.block+" 道）。"}
+    if(ht(e,"tax")&&R.gold>0){R.gold--;extra+="被課稅 1 金幣。"}
     e.hp-=dmg;R.score+=Math.round((10*R.floor)*(1+0.5*(R.diff||0)));
     if(crit&&has("pen"))heal(2);
-    fb.className="fb good";fb.textContent=(crit?"暴擊，":"命中，")+"造成 "+dmg+" 點傷害"+(B.combo>=2?"（連擊 "+B.combo+"）":"");
+    if(crit&&has("goldpen"))heal(1);
+    fb.className="fb good";fb.textContent=(crit?"暴擊，":"命中，")+"造成 "+dmg+" 點傷害"+(B.combo>=2?"（連擊 "+B.combo+"）":"")+(extra?"　"+extra:"");
     const m=document.getElementById("mon"),hr=document.getElementById("hero");if(m)m.classList.add("hit");if(hr)hr.classList.add("atk");fx("fx","-"+dmg,crit?"#fff3c4":"var(--gold)",crit);
     cls("#sl1","go");if(crit){cls("#sl2","go");cls(".stage","critf")}else cls(".stage","shake");
+    if(e.hp<=0&&ht(e,"revive")&&!e.revived){e.revived=true;e.hp=Math.ceil(e.max*0.3);fb.textContent+="　"+e.name+"重複請款，復活了。"}
+    else if(e.hp>0&&e.hp<=e.max/2&&ht(e,"copy")&&!e.copied){e.copied=true;e.hp=Math.min(e.max,e.hp+Math.ceil(e.max/2));fb.textContent+="　"+e.name+"複印了自己，回復生命。"}
+    turnEnd(e,fb);
     if(e.hp<=0&&m)m.classList.add("dead");
     updBars();
     setTimeout(()=>{if(my!==tk||!B)return;if(e.hp<=0)winBattle();else nextQ()},e.hp<=0?1150:750);
   }else{
-    B.combo=0;noteWrong(q);
+    if(B.eraser){B.eraser=false}else B.combo=0;
+    noteWrong(q);
     let msg=k<0?"時間到。":"答錯了。";
     const mo=document.getElementById("mon"),he=document.getElementById("hero");if(mo)mo.classList.add("atkL");
     if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
-    else{R.hp-=e.atk;msg+="受到 "+e.atk+" 點傷害。";fx("fxp","-"+e.atk,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
-    if(e.trait==="rage")e.atk++;
+    else if(has("redpen")&&Math.random()<0.3){msg+="紅筆幫你擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
+    else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):e.atk;R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
+    if(ht(e,"rage")){e.atk++;e.atk0=(e.atk0||e.atk-1)+1}
     if(has("thorn"))e.hp-=2;
-    if(e.trait==="steal"&&R.gold>0){const st=Math.min(5,R.gold);R.gold-=st;msg+="被偷走 "+st+" 金幣。"}
+    if(ht(e,"steal")&&R.gold>0){const st=Math.min(5,R.gold);R.gold-=st;msg+="被偷走 "+st+" 金幣。"}
+    if(ht(e,"audit2")&&R.gold>0){const st=Math.min(10,R.gold);R.gold-=st;msg+="被扣 "+st+" 金幣。"}
+    if(ht(e,"absorb")&&e.hp>0){e.hp=Math.min(e.max,e.hp+6);msg+=e.name+"回復 6 生命。"}
+    if(ht(e,"staple")){B.stapled=true;msg+="你被釘住了，下一次攻擊傷害減半。"}
+    if(ht(e,"retry")){B.again=q;msg+="這一題會再考一次。"}
+    if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","espresso","goldpen"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
     if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
     if(R.hp<=0&&he)he.classList.add("dead");
-    updBars();
     fb.className="fb bad";fb.textContent=msg;
+    turnEnd(e,fb);
+    updBars();
     document.getElementById("after").innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><button class="btn" id="cont" style="margin-top:8px">繼續</button>';
     on("cont",()=>{if(my!==tk||!B)return;if(R.hp<=0)endRun(false);else if(e.hp<=0)winBattle();else nextQ()});
   }
 }
+/* Things that happen at the end of every turn, whether the answer was right or wrong. */
+function turnEnd(e,fb){
+  if(e.hp<=0)return;
+  if(ht(e,"regen")&&B.turn%3===0){e.hp=Math.min(e.max,e.hp+4);fb.textContent+="　"+e.name+"續杯，回復 4 生命。"}
+  if(ht(e,"inflate")){e.atk++;e.atk0=e.atk}
+  if(ht(e,"target")&&B.turn===5&&!e.dbl){e.dbl=true;e.atk*=2;e.atk0=e.atk;fb.textContent+="　業績沒達標，"+e.name+"的攻擊加倍。"}
+  updBars();
+}
 function winBattle(){
   stopT();tk++;
   const e=B.e,kind=e.kind;B=null;
-  const g=gain((7+R.floor*4+rnd(6))*(kind==="boss"?3:(kind==="elite"?2:1))*(e.trait==="fat"?2:1));
+  const g=gain((7+R.floor*4+rnd(6))*(kind==="boss"?3:(kind==="elite"?2:1))*(ht(e,"fat")?2:1)+(has("purse")?5:0))+(ht(e,"hoard")?(R.gold+=20,20):0);
   R.score+=Math.round((kind==="boss"?200:(kind==="elite"?80:30))*(1+0.5*(R.diff||0)));
   if(has("kit"))heal(4);
-  M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,R.floor);saveM();
-  if(kind==="boss"&&R.floor>=3){R.score+=Math.round((500)*(1+0.5*(R.diff||0)));endRun(true);return}
+  if(!endless()){M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,R.floor)}saveM();
+  if(kind==="boss"&&R.floor>=3&&!endless()){R.lastBoss=e.name;R.score+=Math.round((500)*(1+0.5*(R.diff||0)));endRun(true);return}
   reward(kind,e.name,g);
 }
 function reward(kind,name,g){fit(1);sceneFx();
@@ -687,26 +802,29 @@ function reward(kind,name,g){fit(1);sceneFx();
   const boons=shuf([["回復 8 生命",()=>heal(8)],["獲得 15 金幣",()=>{gain(15)}],["生命上限 +4",()=>{R.maxhp+=4;heal(4)}]]);
   if(Math.random()<0.25)boons.unshift(["攻擊 +1",()=>{R.atk++}]);
   const nRel=kind==="battle"?(Math.random()<0.5?1:0):3;
-  freeRelics(nRel).forEach(id=>opts.push({tag:"道具",ic:id,t:RELICS[id][0],d:RELICS[id][1],f:()=>addRelic(id)}));
+  freeRelics(nRel,kind==="battle"?[75,22,3]:(kind==="elite"?[40,45,15]:[30,45,25]),kind==="boss").forEach(id=>opts.push({tag:"道具・"+rar(id)[0],rc:rar(id)[1],ic:id,t:RELICS[id][0],d:RELICS[id][1],f:()=>addRelic(id)}));
   let bi=0;while(opts.length<3&&bi<boons.length){const b=boons[bi++];opts.push({tag:"補給",t:b[0],d:"",f:b[1]})}
   let h=hud()+'<h2>打倒了'+esc(name)+'</h2><p class="sub">獲得 '+g+' 金幣。'+(kind==="boss"?'往下一層前會回復一部分生命。':'')+'選一個獎勵：</p><div class="list">';
-  opts.forEach((o,i)=>{h+='<button class="pick" data-o="'+i+'"><span class="tag">'+o.tag+'</span><span class="t">'+(o.ic?ico(o.ic,22):'')+esc(o.t)+'</span>'+(o.d?'<span class="sub">'+esc(o.d)+'</span>':'')+'</button>'});
+  opts.forEach((o,i)=>{h+='<button class="pick" data-o="'+i+'"'+(o.rc?' style="border-color:'+o.rc+'"':'')+'><span class="tag"'+(o.rc?' style="color:'+o.rc+'"':'')+'>'+o.tag+'</span><span class="t">'+(o.ic?ico(o.ic,22):'')+esc(o.t)+'</span>'+(o.d?'<span class="sub">'+esc(o.d)+'</span>':'')+'</button>'});
   app.innerHTML=h+'</div>';
   app.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{opts[+b.dataset.o].f();advance()}));
   wire();
 }
 function shop(){fit(1);if(!R.shop)sceneFx();
-  if(!R.shop)R.shop={items:[{t:"回復 10 生命",p:15,f:()=>heal(10),re:true},{t:"生命上限 +5",p:25,f:()=>{R.maxhp+=5;heal(5)},re:true}].concat(freeRelics(2).map(id=>({ic:id,t:RELICS[id][0],d:RELICS[id][1],p:45,f:()=>addRelic(id)})))};
+  const disc=(has("card")?0.8:1)*(cid()==="hr"?0.7:1)*(1+0.25*curse("shop")),pr=v=>Math.max(1,Math.round(v*disc));
+  if(!R.shop)R.shop={items:[{t:"回復 10 生命",p:pr(15),f:()=>heal(10),re:true},{t:"生命上限 +5",p:pr(25),f:()=>{R.maxhp+=5;heal(5)},re:true}].concat(freeRelics(2,[50,38,12]).map(id=>({ic:id,rid:id,t:RELICS[id][0],d:RELICS[id][1],p:pr(rar(id)[2])})))};
+  R.shop.items.forEach(it=>{if(it.rid&&!it.f)it.f=()=>addRelic(it.rid)});
   let h=hud()+'<h2>商店</h2><div class="list">';
-  R.shop.items.forEach((it,i)=>{h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+esc(it.t)+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
+  R.shop.items.forEach((it,i)=>{const rc=it.rid?rar(it.rid):null;h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+(rc?' style="border-color:'+rc[1]+'"':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+(rc?'　<span style="color:'+rc[1]+'">'+rc[0]+'</span>':'')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+esc(it.t)+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
   app.innerHTML=h+'</div><button class="btn" id="lv">離開商店</button>';
   app.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{const it=R.shop.items[+b.dataset.s];if(it.sold||R.gold<it.p)return;R.gold-=it.p;it.f();if(!it.re)it.sold=true;shop()}));
   on("lv",advance);wire();
 }
 function rest(){fit(1);sceneFx();
-  const hv=Math.round(R.maxhp*0.35);
-  app.innerHTML=hud()+'<h2>休息處</h2><p class="sub">茶水間的燈還亮著。只能選一件事做。</p><div class="list"><button class="pick" id="r1"><span class="tag">休息</span><span class="t">回復 '+hv+' 生命</span></button><button class="pick" id="r2"><span class="tag">鍛鍊</span><span class="t">攻擊 +1</span></button></div>';
-  on("r1",()=>{heal(hv);advance()});on("r2",()=>{R.atk++;advance()});wire();
+  const hv=Math.round(R.maxhp*0.35*(cid()==="hr"?1.5:1)*(curse("rest")?0.5:1)),both=has("thermos");
+  app.innerHTML=hud()+'<h2>休息處</h2>'+(hasArt("node_rest")?'<div class="mon"><img class="px" style="height:96px" src="'+artUrl("node_rest")+'" alt=""></div>':'')+'<p class="sub">營火還亮著。'+(both?'你有保溫杯，兩件事都能做。':'只能選一件事做。')+'</p><div class="list">'
+   +(both?'<button class="pick" id="r3"><span class="tag">休息加鍛鍊</span><span class="t">回復 '+hv+' 生命，攻擊 +1</span></button>':'<button class="pick" id="r1"><span class="tag">休息</span><span class="t">回復 '+hv+' 生命</span></button><button class="pick" id="r2"><span class="tag">鍛鍊</span><span class="t">攻擊 +1</span></button>')+'</div>';
+  on("r1",()=>{heal(hv);advance()});on("r2",()=>{R.atk++;advance()});on("r3",()=>{heal(hv);R.atk++;advance()});wire();
 }
 function eventScene(){fit(1);sceneFx();
   if(!R.ev)R.ev={id:rnd(4)};
@@ -728,7 +846,7 @@ function exam(done){fit(1);sceneFx();
   app.innerHTML=hud()+'<h2>神祕考官</h2><div class="card"><p class="sub">'+q.label+'（不限時）</p><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="list">'+os+'</div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{
     R.asked++;
-    if(+b.dataset.a===q.ans){noteRight(q);const id=freeRelics(1)[0];if(id){addRelic(id);done("答對了。\n"+q.exp+"\n\n考官給了你「"+RELICS[id][0]+"」："+RELICS[id][1])}else{const g=gain(40);done("答對了。\n"+q.exp+"\n\n你已經有全部的道具，考官改給你 "+g+" 金幣。")}}
+    if(+b.dataset.a===q.ans){noteRight(q);const id=freeRelics(1,[40,45,15])[0];if(id){addRelic(id);done("答對了。\n"+q.exp+"\n\n考官給了你「"+RELICS[id][0]+"」："+RELICS[id][1])}else{const g=gain(40);done("答對了。\n"+q.exp+"\n\n你已經有全部的道具，考官改給你 "+g+" 金幣。")}}
     else{noteWrong(q);R.hp-=6;done("答錯了，失去 6 生命。\n\n"+q.exp)}
   }));
   wire();
@@ -738,18 +856,18 @@ function endRun(win){fit(1);sceneFx();
   const fl=R.floor,newU=[];
   const hadT=R.hadT,hadA=M.correct-R.correct>=100;
   M.runs++;if(win)M.wins++;M.run=null;M.runT=Date.now();
-  const rec=R.score>R.best0;M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,win?3:fl);
-  if(!hadT&&M.bestFloor>=2)newU.push("交易員");
-  if(!hadA&&M.correct>=100)newU.push("稽核員");
+  const en=endless(),st=Math.min(R.step,STEPS);let endRec=false;
+  if(en&&endBetter(fl,st,R.score)){endRec=true;M.endF=fl;M.endS=st;M.endScore=R.score}
+  const rec=!en&&R.score>R.best0;if(!en){M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,win?3:fl)}
   saveM();
   const seen=[];R.missed.forEach(x=>{if(seen.indexOf(x)<0)seen.push(x)});
-  let h='<h2>'+(win?'通關！你打倒了九百分巨龍':'你倒在第 '+fl+' 層')+'</h2>'
-   +'<div class="card"><div class="row"><span>分數</span><span class="num">'+R.score+(rec&&R.score>0?'　新紀錄':'')+'</span></div><div class="row"><span>職業和難度</span><span>'+esc(R.cls)+'　'+DIFFS[R.diff||0][0]+'</span></div><div class="row"><span>答對</span><span class="num">'+R.correct+' / '+R.asked+' 題</span></div><div class="row"><span>道具</span><span class="num">'+R.relics.length+' 件</span></div></div>';
+  let h='<h2>'+(win?'通關！你打倒了'+esc(R.lastBoss||"魔王"):(en?'無限迴廊：你走到第 '+fl+' 層 '+st+'/'+STEPS:'你倒在第 '+fl+' 層'))+'</h2>'+(en?'<p class="sub">'+(endRec?'這是你的新紀錄。':'你的最遠紀錄是第 '+M.endF+' 層 '+M.endS+'/'+STEPS+'。')+'</p>':'')
+   +'<div class="card"><div class="row"><span>分數</span><span class="num">'+R.score+(rec&&R.score>0?'　新紀錄':'')+'</span></div><div class="row"><span>職業和難度</span><span>'+esc(R.cls)+'　'+(en?'無限迴廊':DIFFS[R.diff||0][0])+'</span></div><div class="row"><span>答對</span><span class="num">'+R.correct+' / '+R.asked+' 題</span></div><div class="row"><span>道具</span><span class="num">'+R.relics.length+' 件</span></div></div>';
   if(newU.length)h+='<div class="card"><h3 style="margin:0">解鎖新職業</h3><p>'+esc(newU.join("、"))+'</p></div>';
   if(seen.length){h+='<div class="card wl"><h3 style="margin:0">這一局答錯的題目</h3>';seen.forEach(x=>{h+='<p style="white-space:pre-wrap">'+esc(x)+'</p>'});h+='</div>'}
   app.innerHTML=h+'<div class="list"><button class="btn" id="again">再來一局</button><button class="btn ghost" id="bk">回到首頁</button></div>';
   R=null;B=null;
-  on("again",classPick);on("bk",title);window.scrollTo(0,0);
+  on("again",()=>classPick());on("bk",title);window.scrollTo(0,0);
 }
 document.addEventListener("keydown",ev=>{
   if(!B)return;
