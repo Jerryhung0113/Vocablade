@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>帳本地城</title>
+<title>WordSlash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -281,7 +281,7 @@ function wire(keep){
 function title(){
   stopT();tk++;R=null;B=null;
   const wn=Object.keys(M.wrong).length;
-  app.innerHTML='<h1>帳本地城</h1><p class="sub">答對英文題目才能出手的 Roguelike。每一局的路線、怪物和道具都不一樣，倒下就從頭來過。</p>'
+  app.innerHTML='<h1>WordSlash</h1><p class="sub">用英文單字斬怪的 Roguelike。答對才能出手。每一局的路線、怪物和道具都不一樣，倒下就從頭來過。</p>'
    +'<div class="mon">'+monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true)+'</div>'
    +'<div class="card"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div></div>'
    +'<div class="list">'+(M.run?'<button class="btn" id="res">繼續上一局（'+esc(M.run.cls)+'，'+DIFFS[M.run.diff||0][0]+'，第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+' / '+STEPS+'，生命 '+M.run.hp+' / '+M.run.maxhp+'）</button><button class="btn ghost" id="go">放棄上一局，開始新的一局</button>':'<button class="btn" id="go">開始新的一局</button>')+'<button class="btn ghost" id="wb">錯題本（'+wn+'）</button><button class="btn ghost" id="how">怎麼玩</button></div><p class="sub" id="sync">'+esc(syncNote)+'</p>';
