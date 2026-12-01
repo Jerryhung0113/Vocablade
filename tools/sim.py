@@ -19,7 +19,11 @@ async ({runs,acc,mode,cls,diff})=>{
         if($("#cont")){$("#cont").click();continue}
         if(B.lock){drain();continue}
         lastE=B.e.name.replace('菁英','')+'@'+R.floor;const q=B.q;let k=q.ans;
-        if(Math.random()>acc){const w=[0,1,2,3].filter(i=>i!==q.ans);k=w[rnd(3)]}
+        if(Math.random()>acc){
+          if(B.reroll>0&&document.getElementById('rr')){document.getElementById('rr').click();continue}
+          if(B.skip&&document.getElementById('skip')){document.getElementById('skip').click();continue}
+          const out=document.querySelector('.op.out');
+          if(out&&Math.random()<0.11){k=q.ans}else{const w=[0,1,2,3].filter(i=>i!==q.ans);k=w[rnd(3)]}}
         B.t0=Date.now()-(1500+Math.random()*4500);
         answer(k);continue;
       }

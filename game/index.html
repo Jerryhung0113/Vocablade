@@ -243,10 +243,10 @@ const RAR={c:["普通","#9fb3b0",35],r:["稀有","#6fb1ff",55],l:["傳說","#f0b
 function rar(id){return RAR[(RELICS[id]&&RELICS[id][2])||"c"]}
 const CLASSES=[
  {id:"acct",col:"#3fae8a",name:"會計師",hp:32,atk:4,relics:[],desc:"生命多，穩紮穩打。"},
- {id:"trader",col:"#c9a23f",name:"交易員",hp:24,atk:4,relics:["hammer"],desc:"生命少，但暴擊傷害 3 倍。"},
- {id:"auditor",col:"#4f97de",name:"稽核員",hp:28,atk:4,relics:["shield","lens"],desc:"第一次答錯不受傷，每題先劃掉一個錯的。"},
- {id:"mkt",col:"#e6c23a",name:"行銷企劃",hp:28,atk:4,relics:[],desc:"連擊每層多 1 點傷害。"},
- {id:"eng",col:"#8a8f98",name:"工程師",hp:27,atk:4,relics:[],desc:"每場戰鬥可以換題 2 次，不受罰。"},
+ {id:"trader",col:"#c9a23f",name:"交易員",hp:28,atk:4,relics:["hammer"],desc:"生命少，但暴擊傷害 3 倍。"},
+ {id:"auditor",col:"#4f97de",name:"稽核員",hp:28,atk:4,relics:["lens"],desc:"每題先幫你劃掉一個錯誤選項。"},
+ {id:"mkt",col:"#e6c23a",name:"行銷企劃",hp:30,atk:4,relics:[],desc:"連擊每層多 1 點傷害。"},
+ {id:"eng",col:"#8a8f98",name:"工程師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次，不受罰。"},
  {id:"hr",col:"#a77fd6",name:"人資",hp:32,atk:4,relics:[],desc:"商店打七折，休息處回復量多五成。"}
 ];
 function cid(){if(!R)return "";if(R.cid)return R.cid;const c=CLASSES.find(x=>x.name===R.cls);return c?c.id:""}
@@ -580,7 +580,7 @@ function diffPick(c){fit(1);sceneFx();
 function startRun(c,diff,mode){
   tk++;
   R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
-  c.relics.forEach(addRelic);
+  c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
   floorIntro(()=>map());
 }
 function mkMap(){
@@ -664,14 +664,14 @@ function map(sel){fit(0);if(sel==null)sceneFx();
 }
 function advance(){
   R.step++;R.shop=null;R.ev=null;
-  if(R.step>STEPS){R.floor++;R.step=1;R.map=null;R.path=[];heal(Math.round(R.maxhp*0.4));floorIntro(()=>map());return}
+  if(R.step>STEPS){R.floor++;R.step=1;R.map=null;R.path=[];if(cid()==="eng")R.rr=2;heal(Math.round(R.maxhp*0.4));floorIntro(()=>map());return}
   map();
 }
 
 function startBattle(e){
   e.max=e.hp;
   B={e:e,combo:0,q:null,t0:0,lock:false,off:[],turn:0,hits:0};
-  B.shield=has("shield");B.skip=has("dict");B.eraser=has("eraser");B.hg=has("hourglass");B.reroll=cid()==="eng"?2:0;
+  B.shield=has("shield");B.skip=has("dict");B.eraser=has("eraser");B.hg=has("hourglass");B.reroll=cid()==="eng"?(R.rr||0):0;
   if(has("bento"))heal(3);
   if(has("loan"))R.hp=Math.max(1,R.hp-3);
   e.atk0=e.atk;B.note="";
@@ -703,7 +703,7 @@ function nextQ(){fit(1);
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
   on("skip",()=>{if(B.lock)return;B.skip=false;stopT();nextQ()});
   B.note="";
-  on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;stopT();nextQ()});
+  on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;R.rr=B.reroll;stopT();nextQ()});
   on("pause",()=>{if(window.confirm("要暫停離開嗎？這場戰鬥下次會從頭重打。"))title()});
   wire(true);
   app.querySelectorAll(".stage .actor>.px,.stage .actor>svg").forEach(x=>{x.style.animationDelay="-"+(Date.now()%6000)+"ms"});
