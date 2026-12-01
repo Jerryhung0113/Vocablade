@@ -550,7 +550,7 @@ function codex(tab){fit(1);sceneFx();
 function howTo(){fit(1);sceneFx();
   app.innerHTML='<h2>怎麼玩</h2><div class="card long"><h3>戰鬥</h3><p>每一回合出一題。答對，你攻擊怪物；答錯或超過時間，怪物攻擊你。</p><p>2.5 秒內答對是暴擊，傷害加倍。連續答對會累積連擊，每一層連擊多 1 點傷害。</p>'
    +'<h3>路線</h3><p>每一層有 6 步，最後一步是魔王。整層的地圖一開始就看得到，包含每個節點是什麼、怪物的數值和特性。每走一步只能前往跟目前位置相連的節點，所以要先看好整條路線。</p>'
-   +'<h3>怪物</h3><p>每種怪物有自己的能力，例如錯字史萊姆專出拼字題、零用金小偷會在你答錯時偷金幣。進入戰鬥前，在地圖上點節點就能先看到。越下層會出現越多種怪物。</p><h3>開始戰鬥</h3><p>進入戰鬥後會先停在準備畫面，可以慢慢看場景和怪物的能力。按「開始戰鬥」才會出第一題、開始倒數。</p><h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
+   +'<h3>怪物</h3><p>每種怪物有自己的能力，例如錯字史萊姆專出拼字題、零用金小偷會在你答錯時偷金幣。進入戰鬥前，在地圖上點節點就能先看到。越下層會出現越多種怪物。</p><h3>開始戰鬥</h3><p>進入戰鬥後會先停在準備畫面，可以慢慢看場景和怪物的能力。按「開始戰鬥」才會出第一題、開始倒數。</p><h3>事件</h3><p>地圖上的寶箱節點是事件，共 20 種，有賭運氣的、有交換的、也有考你題目的。每一種都可以選擇離開。同一局裡，全部遇過一輪才會重複。</p><h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
    +'<h3>題目</h3><p>開局選難度，決定單字等級（共 5 級）。第 1 層只考單字，第 2 層加入搭配詞和拼字，第 3 層加入文法。答錯的單字會記進錯題本，之後更常出現，答對兩次才會移除。</p>'
    +'<h3>無限迴廊</h3><p>打倒魔王後繼續往下，沒有盡頭，比誰走得遠。所有怪物和魔王都會出現。第 4 層起怪物可能有兩種能力，每 3 層多一條整局有效的詛咒。</p><h3>存檔</h3><p>每次回到地圖畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
@@ -676,6 +676,7 @@ function startBattle(e){
   e.max=e.hp;
   B={e:e,combo:0,q:null,t0:0,lock:false,off:[],turn:0,hits:0};
   B.shield=has("shield");B.skip=has("dict");B.eraser=has("eraser");B.hg=has("hourglass");B.reroll=cid()==="eng"?(R.rr||0):0;
+  B.poison=R.poison>0;R.poison=0;B.tutor=R.tutor>0;if(R.tutor>0)R.tutor--;
   if(has("bento"))heal(3);
   if(has("loan"))R.hp=Math.max(1,R.hp-3);
   e.atk0=e.atk;B.note="";
@@ -709,14 +710,14 @@ function nextQ(){fit(1);
   if(B.again){B.q=B.again;B.again=null;const o=B.q.opts[B.q.ans];B.q.opts=shuf(B.q.opts.slice());B.q.ans=B.q.opts.indexOf(o)}else B.q=makeQ(qTypes(e),R.floor);
   B.lock=false;
   if(ht(e,"updown"))e.atk=Math.max(1,e.atk0+(B.turn%2===0?3:-2));
-  const q=B.q;let secs=q.secs+(has("coffee")?3:0)-(has("espresso")?2:0)+(has("alarm")&&B.turn===0?5:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time");
+  const q=B.q;let secs=q.secs+(has("coffee")?3:0)-(has("espresso")?2:0)+(has("alarm")&&B.turn===0?5:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time");
   let shock=false;if(ht(e,"shock")&&Math.random()<0.2){secs=4;shock=true}
   if(ht(e,"final")&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2;e.atk0=e.atk}}
   secs=Math.max(4,secs);B.secs=secs;
   const jam=ht(e,"jam")?rnd(q.opts.length):-1;
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
-  const info=(B.note?B.note+'　':'')+(shock?'突發事件！這題只有 4 秒　':'')+(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):'')+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'');
+  const info=(B.note?B.note+'　':'')+(shock?'突發事件！這題只有 4 秒　':'')+(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):'')+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'');
   app.innerHTML=battleTop(e,info,"")
    +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用字典跳過</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
@@ -789,6 +790,7 @@ function answer(k){
     if(ht(e,"staple")){B.stapled=true;msg+="你被釘住了，下一次攻擊傷害減半。"}
     if(ht(e,"retry")){B.again=q;msg+="這一題會再考一次。"}
     if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","espresso","goldpen"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
+    if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="保險理賠，讓你留下 1 點生命。"}
     if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
     if(R.hp<=0&&he)he.classList.add("dead");
     fb.className="fb bad";fb.textContent=msg;
@@ -846,30 +848,76 @@ function rest(){fit(1);sceneFx();
    +(both?'<button class="pick" id="r3"><span class="tag">休息加鍛鍊</span><span class="t">回復 '+hv+' 生命，攻擊 +1</span></button>':'<button class="pick" id="r1"><span class="tag">休息</span><span class="t">回復 '+hv+' 生命</span></button><button class="pick" id="r2"><span class="tag">鍛鍊</span><span class="t">攻擊 +1</span></button>')+'</div>';
   on("r1",()=>{heal(hv);advance()});on("r2",()=>{R.atk++;advance()});on("r3",()=>{heal(hv);R.atk++;advance()});wire();
 }
+/* Take a relic away again (used by events that sell or trade relics). Undoes the permanent stat changes that addRelic made. */
+function removeRelic(id){
+  const i=R.relics.indexOf(id);if(i<0)return;R.relics.splice(i,1);
+  if(id==="calc")R.atk-=2;if(id==="espresso"||id==="goldpen")R.atk-=3;
+  if(id==="amulet"){R.maxhp=Math.max(1,R.maxhp-8);R.hp=Math.min(R.hp,R.maxhp)}
+  R.atk=Math.max(1,R.atk);
+}
+function tradable(){return R.relics.filter(id=>id!=="loan")}
+/* A short quiz outside of battle: n questions in a row, optionally timed. cb gets the number answered correctly and the explanations. */
+function quiz(title,n,secs,cb){fit(1);
+  let i=0,ok=0;const notes=[];
+  const ask=()=>{
+    const q=makeQ(R.floor>=2?["gram","col","e2z","z2e"]:["col","z2e","e2z"],Math.min(3,R.floor+1));
+    let os="";q.opts.forEach((o,j)=>{os+='<button class="op" data-a="'+j+'">'+esc(o)+'</button>'});
+    app.innerHTML=hud()+'<h2>'+esc(title)+'</h2><div class="card grow"><div class="row"><span class="sub">'+q.label+(n>1?'　第 '+(i+1)+' / '+n+' 題':'')+'</span><span class="num tn" id="qt">'+(secs?secs:'不限時')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="list">'+os+'</div></div>';
+    const my=++tk;let left=secs;stopT();
+    const fin=k=>{if(my!==tk)return;tk++;stopT();R.asked++;const good=k===q.ans;if(good){ok++;noteRight(q)}else noteWrong(q);notes.push((good?"答對：":"答錯：")+q.exp);i++;if(i<n&&good)ask();else cb(ok,notes.join("\n\n"))};
+    app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>fin(+b.dataset.a)));
+    if(secs){const t0=Date.now();tmr=setInterval(()=>{if(my!==tk){stopT();return}left=secs-(Date.now()-t0)/1000;const x=document.getElementById("qt");if(x)x.textContent=Math.max(0,Math.ceil(left));if(left<=0)fin(-1)},100)}
+    wire();
+  };
+  ask();
+}
+const EVN=20;
+function evOk(id){
+  if(id===9||id===12)return tradable().length>0;
+  if(id===18)return endless()&&R.curses&&R.curses.length>0;
+  if(id===19)return endless()&&Object.keys(RELICS).some(k=>RELICS[k][2]==="l"&&R.relics.indexOf(k)<0);
+  return true;
+}
 function eventScene(){fit(1);sceneFx();
-  /* Events are dealt from a shuffled deck, so the same one does not come back until all have been seen in this run. */
-  if(!R.ev){if(!R.evDeck||!R.evDeck.length){R.evDeck=shuf([0,1,2,3]);if(R.evDeck[R.evDeck.length-1]===R.evLast&&R.evDeck.length>1)R.evDeck.reverse()}R.evLast=R.evDeck.pop();R.ev={id:R.evLast}}
+  /* Events are dealt from a shuffled deck, so the same one does not come back until all have been seen in this run. Events that cannot happen right now are skipped. */
+  if(!R.ev){
+    let id=-1,guard=0;
+    while(id<0&&guard++<60){
+      if(!R.evDeck||!R.evDeck.length){R.evDeck=shuf(Array.from({length:EVN},(x,i)=>i));if(R.evDeck[R.evDeck.length-1]===R.evLast)R.evDeck.reverse()}
+      const c=R.evDeck.pop();if(evOk(c))id=c;
+    }
+    if(id<0)id=0;
+    R.evLast=id;R.ev={id:id};
+  }
   const id=R.ev.id;let t,d,ops;
-  const done=msg=>{app.innerHTML=hud()+'<h2>'+esc(t)+'</h2><div class="card"><p style="white-space:pre-wrap">'+esc(msg)+'</p></div><button class="btn" id="ok">繼續前進</button>';on("ok",()=>{if(R.hp<=0)endRun(false);else advance()});wire()};
+  const done=msg=>{fit(1);app.innerHTML=hud()+'<h2>'+esc(t)+'</h2><div class="card long"><p style="white-space:pre-wrap">'+esc(msg)+'</p></div><button class="btn" id="ok">繼續前進</button>';on("ok",()=>{if(R.hp<=0)endRun(false);else advance()});wire()};
+  const give=(w,needL)=>{const r=freeRelics(1,w,needL)[0];if(r)addRelic(r);return r};
+  const rn=r=>"「"+RELICS[r][0]+"」（"+rar(r)[0]+"）："+RELICS[r][1];
+  const pay=(n,f)=>[true&&R.gold>=n,()=>{R.gold-=n;f()}];
   if(id===0){t="自動販賣機";d="走廊盡頭有一台還在運作的販賣機。";ops=[["投 12 金幣，回復 10 生命",R.gold>=12,()=>{R.gold-=12;heal(10);done("冰涼的飲料讓你恢復了精神。")}],["離開",true,()=>done("你沒有零錢，也不想有。")]]}
   else if(id===1){t="加班的同事";d="有人趴在桌上，面前的報表還沒做完。";ops=[["幫他做完（失去 5 生命，攻擊 +1）",R.hp>5,()=>{R.hp-=5;R.atk++;done("你們一起把報表趕完了。你累壞了，但手感變好了。")}],["悄悄走過去",true,()=>done("你放輕腳步離開。")]]}
   else if(id===2){t="沒有上鎖的保險箱";d="檔案室角落有一個半開的保險箱。";ops=[["打開看看",true,()=>{if(Math.random()<0.7){const g=gain(30);done("裡面是 "+g+" 金幣的零用金。")}else{R.hp-=5;done("警報響了，你被掉下來的檔案夾砸到，失去 5 生命。")}}],["不碰",true,()=>done("你決定不冒險。")]]}
-  else{t="神祕考官";d="一個戴眼鏡的人擋住去路：「答對我的題目，就送你一件道具。答錯扣 6 生命。」";ops=[["接受考驗",true,()=>exam(done)],["拒絕",true,()=>done("考官聳聳肩，讓你過去了。")]]}
-  let h=hud()+'<h2>'+esc(t)+'</h2><p>'+esc(d)+'</p><div class="list">';
-  ops.forEach((o,i)=>{h+='<button class="pick" data-e="'+i+'"'+(o[1]?'':' disabled')+'><span class="t">'+esc(o[0])+'</span></button>'});
+  else if(id===3){t="神祕考官";d="一個戴眼鏡的人擋住去路：「答對我的題目，就送你一件道具。答錯扣 6 生命。」";ops=[["接受考驗",true,()=>quiz(t,1,0,(ok,notes)=>{if(ok){const r=give([40,45,15]);if(r)done(notes+"\n\n考官給了你"+rn(r));else{const g=gain(40);done(notes+"\n\n你已經有全部的道具，考官改給你 "+g+" 金幣。")}}else{R.hp-=6;done(notes+"\n\n失去 6 生命。")}})],["拒絕",true,()=>done("考官聳聳肩，讓你過去了。")]]}
+  else if(id===4){t="尾牙抽獎";d="會議室裡正在辦尾牙，抽獎箱就放在門口。抽一次 10 金幣。";ops=[["花 10 金幣抽一次",R.gold>=10,()=>{R.gold-=10;const x=Math.random();if(x<0.5)done("銘謝惠顧。");else if(x<0.8){const g=gain(25);done("中了 "+g+" 金幣的紅包。")}else{const r=give([60,32,8]);done(r?"中了大獎："+rn(r):"獎品都被抽完了，主持人塞給你 "+gain(25)+" 金幣。")}}],["不抽",true,()=>done("你對自己的手氣沒什麼信心。")]]}
+  else if(id===5){const half=Math.floor(R.gold/2);t="期貨營業員";d="「把錢交給我，一半的機率翻倍。」他笑得很有自信。你現在有 "+R.gold+" 金幣。";ops=[["交出一半的金幣（"+half+"）",half>0,()=>{R.gold-=half;if(Math.random()<0.5){R.gold+=half*2;done("賺了。他把 "+(half*2)+" 金幣還給你。")}else done("賠光了。交出去的 "+half+" 金幣沒有回來。")}],["不要",true,()=>done("你把錢包收好，快步離開。")]]}
+  else if(id===6){t="來路不明的隨身碟";d="桌上有一個沒有標籤的隨身碟。";ops=[["插進電腦看看",true,()=>{if(Math.random()<0.6){const r=give([100,0,0]);done(r?"裡面有前人留下的好東西："+rn(r):"裡面什麼都沒有。")}else{R.poison=1;done("中毒了。下一場戰鬥每題作答時間 -2 秒。")}}],["不碰",true,()=>done("資安教育訓練沒有白上。")]]}
+  else if(id===7){t="撿到發票";d="地上有一張沒人要的發票。";ops=[["撿起來對獎",true,()=>{const x=Math.random();const g=gain(x<0.7?5:(x<0.95?30:100));done(x<0.7?"中了最小的獎，"+g+" 金幣。":(x<0.95?"運氣不錯，中了 "+g+" 金幣。":"中大獎了！"+g+" 金幣。"))}],["不撿",true,()=>done("你沒有彎腰。")]]}
+  else if(id===8){t="離職同事的抽屜";d="一張空桌子，三個抽屜都沒上鎖。只來得及打開一個。";const c=shuf(["gold","relic","none"]);const open=k=>()=>{if(k==="gold")done("裡面有 "+gain(20)+" 金幣。");else if(k==="relic"){const r=give([60,32,8]);done(r?"裡面有一件道具："+rn(r):"裡面有 "+gain(20)+" 金幣。")}else done("空的，只有幾個迴紋針。")};ops=[["上層抽屜",true,open(c[0])],["中層抽屜",true,open(c[1])],["下層抽屜",true,open(c[2])],["不要亂翻別人的東西",true,()=>done("你把椅子推回去。")]]}
+  else if(id===9){t="二手拍賣";d="有人在茶水間擺攤收購二手用品，每件 40 金幣。";ops=shuf(tradable()).slice(0,3).map(r=>["賣掉"+RELICS[r][0]+"（得 40 金幣）",true,()=>{removeRelic(r);R.gold+=40;done("你賣掉了「"+RELICS[r][0]+"」，拿到 40 金幣。")}]);ops.push(["不賣",true,()=>done("你捨不得。")])}
+  else if(id===10){t="獵人頭顧問";d="「付我 30 金幣，我幫你把履歷改到無懈可擊。」";ops=[["付 30 金幣（攻擊 +2）",R.gold>=30,()=>{R.gold-=30;R.atk+=2;done("你覺得自己更有競爭力了。攻擊 +2。")}],["婉拒",true,()=>done("你收下名片，沒有打算聯絡。")]]}
+  else if(id===11){t="健檢報告";d="醫生看著報告：「你需要好好休息。休息完會恢復精神，但體力回不到從前了。」";ops=[["好好休息（生命上限 -4，生命回滿）",R.maxhp>8,()=>{R.maxhp-=4;R.hp=R.maxhp;done("你睡了很久。生命回滿，生命上限 -4。")}],["再說吧",true,()=>done("你把報告塞進抽屜。")]]}
+  else if(id===12){t="以物易物的同事";d="「我用我的跟你換一件同等級的，換到什麼看運氣。」";ops=shuf(tradable()).slice(0,3).map(r=>["交出"+RELICS[r][0]+"（"+rar(r)[0]+"）",true,()=>{const lv=RELICS[r][2],c=Object.keys(RELICS).filter(k=>RELICS[k][2]===lv&&R.relics.indexOf(k)<0);if(!c.length){done("他翻了翻包包，沒有同等級的東西可以換。");return}const g=c[rnd(c.length)];removeRelic(r);addRelic(g);done("你用「"+RELICS[r][0]+"」換到了"+rn(g))}]);ops.push(["不換",true,()=>done("你覺得手上的比較好。")])}
+  else if(id===13){t="英文家教";d="「20 金幣，我教你幾個答題技巧。」";ops=[["付 20 金幣（接下來 3 場戰鬥每題 +2 秒）",R.gold>=20,()=>{R.gold-=20;R.tutor=(R.tutor||0)+3;done("你學到了一些訣竅。接下來 3 場戰鬥每題作答時間 +2 秒。")}],["不用了",true,()=>done("你覺得靠自己就夠了。")]]}
+  else if(id===14){t="保險業務員";d="「20 金幣一張保單。出事的時候你會感謝我。」"+(R.ins?"（你已經有一張保單了。）":"");ops=[["付 20 金幣買保險",R.gold>=20&&!R.ins,()=>{R.gold-=20;R.ins=true;done("你買了保險。下一次受到致命傷時會留下 1 點生命，只有一次。")}],["不買",true,()=>done("你說要回去考慮看看。")]]}
+  else if(id===15){t="茶水間的蛋糕";d="有人生日，桌上還剩一塊蛋糕。";ops=[["吃掉（回復 8 生命）",true,()=>{heal(8);done("很甜。回復 8 生命。")}],["留給別人",true,()=>done("你忍住了。")]]}
+  else if(id===16){t="突擊小考";d="主管走過來：「連續答對三題，就給你獎勵。答錯也不罰，但什麼都沒有。」";ops=[["接受（3 題，不限時）",true,()=>quiz(t,3,0,(ok,notes)=>{if(ok>=3){const r=give([0,100,0]);done(notes+"\n\n全對！主管給了你"+(r?rn(r):gain(50)+" 金幣。"))}else done(notes+"\n\n沒有全對，這次沒有獎勵。")})],["說自己在忙",true,()=>done("主管點點頭走了。")]]}
+  else if(id===17){t="電梯裡的老闆";d="電梯門打開，老闆在裡面。進去的話，他一定會隨口考你一題，而且只給 5 秒。";ops=[["進電梯（答對攻擊 +1，答錯失去 4 生命）",true,()=>quiz(t,1,5,(ok,notes)=>{if(ok){R.atk++;done(notes+"\n\n老闆點了點頭。攻擊 +1。")}else{R.hp-=4;done(notes+"\n\n老闆皺了眉頭。失去 4 生命。")}})],["走樓梯",true,()=>done("你爬了八層樓，但心情很平靜。")]]}
+  else if(id===18){t="打掃的阿姨";d="「你身上沾了不乾淨的東西，我幫你清一清。會有點痛。」";ops=[["請她幫忙（失去 10 生命，解除一條詛咒）",R.hp>10&&R.curses.length>0,()=>{R.hp-=10;const i=rnd(R.curses.length),k=R.curses.splice(i,1)[0];done("阿姨拿雞毛撢子用力拍了你幾下。失去 10 生命，解除了詛咒「"+CURSES[k][0]+"」。")}],["不用了",true,()=>done("阿姨搖搖頭，繼續拖地。")]]}
+  else{t="迴廊商人";d="一個看不清臉的人攤開布包：「我不收錢，只收你的體力。」";ops=[["交易（生命上限 -8，得到一件傳說道具）",R.maxhp>12,()=>{const r=give([0,0,100],true);if(!r){done("他的布包是空的。");return}R.maxhp-=8;R.hp=Math.min(R.hp,R.maxhp);done("你覺得身體變重了。生命上限 -8，得到"+rn(r))}],["離開",true,()=>done("你頭也不回地走了。")]]}
+  let h=hud()+'<h2>'+esc(t)+'</h2>'+(hasArt("node_event")?'<div class="mon"><img class="px" style="height:72px" src="'+artUrl("node_event")+'" alt=""></div>':'')+'<p>'+esc(d)+'</p><div class="list">';
+  ops.forEach((o,i)=>{h+='<button class="pick" data-e="'+i+'"'+(o[1]?'':' disabled')+'><span class="t" style="font-size:15.5px">'+esc(o[0])+'</span></button>'});
   app.innerHTML=h+'</div>';
   app.querySelectorAll("[data-e]").forEach(b=>b.addEventListener("click",()=>ops[+b.dataset.e][2]()));
-  wire();
-}
-function exam(done){fit(1);sceneFx();
-  const q=makeQ(R.floor>=2?["gram","col"]:["col","z2e"],Math.min(3,R.floor+1));
-  let os="";q.opts.forEach((o,i)=>{os+='<button class="op" data-a="'+i+'">'+esc(o)+'</button>'});
-  app.innerHTML=hud()+'<h2>神祕考官</h2><div class="card"><p class="sub">'+q.label+'（不限時）</p><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="list">'+os+'</div></div>';
-  app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>{
-    R.asked++;
-    if(+b.dataset.a===q.ans){noteRight(q);const id=freeRelics(1,[40,45,15])[0];if(id){addRelic(id);done("答對了。\n"+q.exp+"\n\n考官給了你「"+RELICS[id][0]+"」："+RELICS[id][1])}else{const g=gain(40);done("答對了。\n"+q.exp+"\n\n你已經有全部的道具，考官改給你 "+g+" 金幣。")}}
-    else{noteWrong(q);R.hp-=6;done("答錯了，失去 6 生命。\n\n"+q.exp)}
-  }));
   wire();
 }
 function endRun(win){fit(1);sceneFx();
