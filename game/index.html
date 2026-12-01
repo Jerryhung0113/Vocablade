@@ -164,11 +164,12 @@ html.fit .pick{min-height:56px;padding:9px 12px}
 html.fit .pick.hasport{min-height:92px}
 html.fit #app>.card.grow{flex:1 1 auto}
 html.fit h1{font-size:34px;margin-top:6px}
-html.fit .title-art{height:clamp(84px,17vh,150px)}
+html.fit .title-art{height:clamp(72px,14vh,150px)}
 html.fit .btn{min-height:46px;padding:8px 16px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .stats .row{font-size:14px}
-.btn.b3{padding:8px 4px;font-size:14px}
+.btn.b3{padding:8px 4px;font-size:14px;white-space:nowrap}
+html.fit #sync{font-size:12.5px;line-height:1.5}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:max-content;align-content:start}
 .pick.cc{align-items:center;text-align:center;padding:8px 6px 10px;min-height:auto;gap:1px}
 html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
@@ -520,12 +521,12 @@ function wire(keep){
 function title(){fit(1);sceneFx();
   stopT();tk++;R=null;B=null;
   const wn=Object.keys(M.wrong).length;
-  app.innerHTML='<h1>Vocablade</h1><p class="sub">用英文單字斬怪的 Roguelike。答對才能出手。每一局的路線、怪物和道具都不一樣，倒下就從頭來過。</p>'
+  app.innerHTML='<h1>Vocablade</h1><p class="sub">用英文單字斬怪的 Roguelike。</p>'
    +'<div class="mon">'+(hasArt("boss_dragon_900")?'<img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="九百分巨龍">':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
    +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+STEPS:'還沒挑戰')+'</span></div></div>'
    +'<div class="list">'+(M.run?'<button class="btn" id="res">繼續上一局（'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'）</button>':'')
    +'<div class="row" style="gap:8px"><button class="btn'+(M.run?' ghost':'')+'" id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost" id="end">無限迴廊</button></div>'
-   +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本（'+wn+'）</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div></div><p class="sub" id="sync">'+esc(syncNote)+'</p>';
+   +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本 '+wn+'</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div></div><p class="sub" id="sync">'+esc(syncNote)+'</p>';
   on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("res",()=>{try{R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
 }
