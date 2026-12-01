@@ -375,8 +375,10 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="obje
 if(!M.wrong||typeof M.wrong!=="object")M.wrong={};
 /* Pronunciation uses the browser's built-in speech. Where it is missing (some in-app browsers) the buttons are hidden and nothing is spoken. */
 const TTS=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+/* LINE in-app browser on Android reports speech support but stays silent (confirmed by the owner on 2026-12-02). */
+const NOSND=/Line\//i.test(navigator.userAgent)&&/Android/i.test(navigator.userAgent);
 function say(t,force){if(!TTS||!t||(M.mute&&!force))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang="en-US";u.rate=0.9;speechSynthesis.speak(u)}catch(e){}}
-function spk(t){return TTS?'<button class="spk" data-s="'+esc(t)+'" aria-label="聽發音">🔊</button>':''}
+function spk(t){return TTS&&!NOSND?'<button class="spk" data-s="'+esc(t)+'" aria-label="聽發音">🔊</button>':''}
 function wireSpk(){app.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();say(b.dataset.s,true)}))}
 let DOC=null,syncNote="正在連線同步⋯";
 function setNote(t){syncNote=t;const e=document.getElementById("sync");if(e)e.textContent=t}
@@ -564,7 +566,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
    +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+STEPS:'還沒挑戰')+'</span></div></div>'
    +'<div class="list">'+(M.run?'<button class="btn res2" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn'+(M.run?' ghost':'')+'" id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost" id="end">無限迴廊</button></div>'
-   +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div></div><div class="row"><p class="sub" id="sync">'+esc(syncNote)+'</p>'+(TTS?'<button class="mini" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub">這個瀏覽器不支援發音</span>')+'</div>';
+   +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div></div><div class="row"><p class="sub" id="sync">'+esc(syncNote)+'</p>'+(TTS&&!NOSND?'<button class="mini" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:right;white-space:nowrap;flex:none;margin-left:8px">'+(NOSND?'LINE 裡沒有發音<br>請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div>';
   on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
   on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
@@ -690,9 +692,10 @@ function map(sel){fit(0);if(sel==null)sceneFx();
     const p=sel.split("-"),r=+p[0],i=+p[1],n=R.map[r]&&R.map[r][i];
     if(n){
       let t=D[n.k]||"";
-      if(n.e)t=n.e.name+"　生命 "+n.e.hp+"　攻擊 "+n.e.atk+(n.e.trait?"　"+traitText(n.e):"")+(n.k==="elite"?"。獎勵是三選一的道具。":(n.k==="boss"?"。":"。"));
+      let body='<p>'+esc(t)+'</p>';
+      if(n.e)body='<p><b>'+esc(n.e.name)+'</b>　生命 '+n.e.hp+'　攻擊 '+n.e.atk+'</p>'+(n.e.trait?'<p style="font-size:14px;line-height:1.5">'+traitLines(n.e)+'</p>':'')+(n.k==="elite"?'<p class="sub">打贏一定有一個道具可以選。</p>':(n.k==="boss"?'<p class="sub">打贏可以從三個道具裡選一個。</p>':''));
       const ok=r===cur&&can.indexOf(i)>=0;
-      info='<p><b style="color:'+CL[n.k]+'">第 '+(r+1)+' 步　'+T[n.k]+'</b></p><p>'+esc(t)+'</p>'+(ok?'<button class="btn" id="gonode" data-i="'+i+'">前往</button>':'<p class="sub">'+(r<cur?'已經走過這一步了。':(r===cur?'從你現在的位置走不到這裡。':'還沒走到這一步，先看看就好。'))+'</p>');
+      info='<p><b style="color:'+CL[n.k]+'">第 '+(r+1)+' 步　'+T[n.k]+'</b></p>'+body+(ok?'<button class="btn" id="gonode" data-i="'+i+'">前往</button>':'<p class="sub">'+(r<cur?'已經走過這一步了。':(r===cur?'從你現在的位置走不到這裡。':'還沒走到這一步，先看看就好。'))+'</p>');
     }
   }
   app.innerHTML=hud()+'<h2>'+(R.step>=STEPS?'魔王的房間':'選擇路線')+'</h2>'
