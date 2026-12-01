@@ -245,12 +245,12 @@ const RELICS={
 const RAR={c:["普通","#9fb3b0",35],r:["稀有","#6fb1ff",55],l:["傳說","#f0b94a",90]};
 function rar(id){return RAR[(RELICS[id]&&RELICS[id][2])||"c"]}
 const CLASSES=[
- {id:"acct",col:"#3fae8a",name:"會計師",hp:32,atk:4,relics:[],desc:"生命多，穩紮穩打。"},
+ {id:"acct",col:"#3fae8a",name:"會計師",hp:30,atk:4,relics:[],desc:"每場戰鬥後回復 2 生命，打持久戰最穩。"},
  {id:"trader",col:"#c9a23f",name:"交易員",hp:28,atk:4,relics:["hammer"],desc:"生命少，但暴擊傷害 3 倍。"},
  {id:"auditor",col:"#4f97de",name:"稽核員",hp:28,atk:4,relics:["lens"],desc:"每題先幫你劃掉一個錯誤選項。"},
  {id:"mkt",col:"#e6c23a",name:"行銷企劃",hp:30,atk:4,relics:[],desc:"連擊每層多 1 點傷害。"},
  {id:"eng",col:"#8a8f98",name:"工程師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次，不受罰。"},
- {id:"hr",col:"#a77fd6",name:"人資",hp:32,atk:4,relics:[],desc:"商店打七折，休息處回復量多五成。"}
+ {id:"hr",col:"#a77fd6",name:"人資",hp:28,atk:4,relics:[],desc:"商店打七折，休息處回復量多五成。"}
 ];
 function cid(){if(!R)return "";if(R.cid)return R.cid;const c=CLASSES.find(x=>x.name===R.cls);return c?c.id:""}
 const ICONS={
@@ -811,6 +811,7 @@ function winBattle(){
   const g=gain((7+R.floor*4+rnd(6))*(kind==="boss"?3:(kind==="elite"?2:1))*(ht(e,"fat")?2:1)+(has("purse")?5:0))+(ht(e,"hoard")?(R.gold+=20,20):0);
   R.score+=Math.round((kind==="boss"?200:(kind==="elite"?80:30))*(1+0.5*(R.diff||0)));
   if(has("kit"))heal(4);
+  if(cid()==="acct")heal(2);
   if(!endless()){M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,R.floor)}saveM();
   if(kind==="boss"&&R.floor>=3&&!endless()){R.lastBoss=e.name;R.score+=Math.round((500)*(1+0.5*(R.diff||0)));endRun(true);return}
   reward(kind,e.name,g);
