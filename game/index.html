@@ -103,6 +103,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pulse{animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{stroke-width:7;stroke-opacity:.55}}
 @media (prefers-reduced-motion: reduce){.pulse{animation:none}}
+.bhud{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;margin-top:-14px}
+.who{flex:none;width:5.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}
+.hpn{flex:none;min-width:64px;text-align:right;font-size:14px}
 </style>
 </head>
 <body>
@@ -437,10 +440,11 @@ function nextQ(){
   const q=B.q;let secs=q.secs+(has("coffee")?3:0)-(e.trait==="quick"?2:0);secs=Math.max(4,secs);
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(o)+'</button>'});
-  app.innerHTML=hud(true)
-   +'<div class="card tight"><div class="row"><b>'+esc(e.name)+'</b><span class="sub num">下一擊 '+e.atk+'</span></div>'
-   +(e.trait?'<p class="sub">'+TRAITS[e.trait][0]+'：'+TRAITS[e.trait][1]+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'')+'</p>':((B.combo>=2||B.shield)?'<p class="sub">'+(B.combo>=2?'連擊 '+B.combo+'　':'')+(B.shield?'盾牌可用':'')+'</p>':''))
-   +'<div class="row"><div class="bar"><i style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
+  const info=(e.trait?TRAITS[e.trait][0]+'：'+TRAITS[e.trait][1]:'')+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'');
+  app.innerHTML='<div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
+   +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
+   +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div></div>'
+   +'<div class="card tight">'+(info?'<p class="sub">'+esc(info)+'</p>':'')
    +'<div class="stage"><div class="actor" id="hero">'+heroSvg(R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monSvg(e.look,e.kind==="boss",e.kind==="boss"?150:118)+'<span class="fx" id="fx"></span></div></div>'
    +'</div>'
    +'<div class="card tight" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><p class="sub">'+q.label+'</p><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div>'
@@ -450,10 +454,14 @@ function nextQ(){
   on("pause",title);
   wire(true);
   const qc=document.getElementById("qcard");
-  if(qc&&qc.getBoundingClientRect){const r=qc.getBoundingClientRect(),vh=window.innerHeight||0;if(vh&&(r.bottom>vh||r.top<0))window.scrollBy(0,r.bottom>vh?Math.min(r.top,r.bottom-vh+8):r.top)}
+  if(qc&&qc.getBoundingClientRect){const r=qc.getBoundingClientRect(),vh=window.innerHeight||0;if(vh&&(r.bottom>vh||r.top<104))window.scrollBy(0,r.bottom>vh?Math.min(r.top-104,r.bottom-vh+8):r.top-104)}
   const my=++tk,bar=document.getElementById("tb"),tn=document.getElementById("tn");B.t0=Date.now();
   stopT();
   tmr=setInterval(()=>{if(my!==tk){stopT();return}const left=secs-(Date.now()-B.t0)/1000;bar.style.width=Math.max(0,left/secs*100)+"%";tn.textContent=Math.max(0,Math.ceil(left));if(left<=3){tn.classList.add("low");bar.classList.add("low")}if(left<=0)answer(-1)},100);
+}
+function updBars(){
+  if(!B||!R)return;const e=B.e,set=(id,v)=>{const x=document.getElementById(id);if(x)x.textContent=v},w=(id,p)=>{const x=document.getElementById(id);if(x)x.style.width=Math.max(0,Math.round(p*100))+"%"};
+  w("phb",R.hp/R.maxhp);set("pht",Math.max(0,R.hp)+" / "+R.maxhp);w("ehb",e.hp/e.max);set("eht",Math.max(0,e.hp)+" / "+e.max);set("eatk","怪物下一擊 "+e.atk);
 }
 function fx(id,text,color){const f=document.getElementById(id);if(!f)return;f.textContent=text;f.style.color=color;f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
 function answer(k){
@@ -472,6 +480,7 @@ function answer(k){
     if(crit&&has("pen"))heal(2);
     fb.className="fb good";fb.textContent=(crit?"暴擊，":"命中，")+"造成 "+dmg+" 點傷害"+(B.combo>=2?"（連擊 "+B.combo+"）":"");
     const m=document.getElementById("mon"),hr=document.getElementById("hero");if(m)m.classList.add("hit");if(hr)hr.classList.add("atk");fx("fx",(crit?"暴擊 ":"")+"-"+dmg,"var(--gold)");
+    updBars();
     setTimeout(()=>{if(my!==tk||!B)return;if(e.hp<=0)winBattle();else nextQ()},700);
   }else{
     B.combo=0;noteWrong(q);
@@ -482,6 +491,7 @@ function answer(k){
     if(e.trait==="rage")e.atk++;
     if(has("thorn"))e.hp-=2;
     if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
+    updBars();
     fb.className="fb bad";fb.textContent=msg;
     document.getElementById("after").innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><button class="btn" id="cont" style="margin-top:8px">繼續</button>';
     const cb=document.getElementById("cont");if(cb&&cb.scrollIntoView)cb.scrollIntoView({block:"nearest"});
