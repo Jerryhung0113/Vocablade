@@ -91,6 +91,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .stage svg{height:104px;width:auto}
 /* art: real images when game/art/ has them, drawn SVG otherwise */
 .px{display:block;height:auto;width:auto;max-width:100%;user-select:none;-webkit-user-drag:none}
+.spk{display:inline-block;margin-left:8px;padding:2px 8px;font-size:15px;line-height:1.4;border:1px solid var(--line);border-radius:8px;background:var(--card2);vertical-align:middle}
 .stage .px{height:118px;max-width:180px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
 .stage .px.boss{height:134px;max-width:200px}
 .stage.fbg{height:150px;background-size:cover;background-position:center bottom;background-repeat:no-repeat}
@@ -370,6 +371,11 @@ function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("c
 let M={runs:0,best:0,bestFloor:0,wins:0,correct:0,wrong:{},endF:0,endS:0,endScore:0};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")M=Object.assign(M,o)}catch(e){}
 if(!M.wrong||typeof M.wrong!=="object")M.wrong={};
+/* Pronunciation uses the browser's built-in speech. Where it is missing (some in-app browsers) the buttons are hidden and nothing is spoken. */
+const TTS=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+function say(t,force){if(!TTS||!t||(M.mute&&!force))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang="en-US";u.rate=0.9;speechSynthesis.speak(u)}catch(e){}}
+function spk(t){return TTS?'<button class="spk" data-s="'+esc(t)+'" aria-label="聽發音">🔊</button>':''}
+function wireSpk(){app.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();say(b.dataset.s,true)}))}
 let DOC=null,syncNote="正在連線同步⋯";
 function setNote(t){syncNote=t;const e=document.getElementById("sync");if(e)e.textContent=t}
 function hhmm(){const d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
@@ -496,16 +502,16 @@ function makeQ(types,f){
   if(long)type="spell";if(sim)type=type.slice(0,3);
   if(type==="gram"||type==="col"){
     const src=type==="gram"?GRAM:COL,it=draw(type,src),opts=shuf([it[1]].concat(it[2].split(",")));
-    q={type:type,label:type==="gram"?"文法：選出正確的字":"搭配詞：選出正確的字",big:it[0],en:true,opts:opts,ans:opts.indexOf(it[1]),exp:it[0].replace("___",it[1])+"\n"+it[3],key:it[0],secs:type==="gram"?16:14};
+    q={type:type,label:type==="gram"?"文法：選出正確的字":"搭配詞：選出正確的字",big:it[0],en:true,opts:opts,ans:opts.indexOf(it[1]),exp:it[0].replace("___",it[1])+"\n"+it[3],say:it[0].replace("___",it[1]),key:it[0],secs:type==="gram"?16:14};
   }else if(type==="spell"){
     const w=pickWord(f,long?8:6),opts=shuf([w[0]].concat(misspell(w[0])));
-    q={type:type,label:"拼字：哪一個拼對了？",big:w[1],en:false,opts:opts,ans:opts.indexOf(w[0]),exp:w[0]+"："+w[1],word:w,secs:10};
+    q={type:type,label:"拼字：哪一個拼對了？",big:w[1],en:false,opts:opts,ans:opts.indexOf(w[0]),exp:w[0]+"："+w[1],say:w[0],word:w,secs:10};
   }else{
     const w=pickWord(f,0),toZh=type==="e2z";
     let cand=ALLV.filter(b=>b[0]!==w[0]&&b[1]!==w[1]);
     if(sim){const a=w[0].toLowerCase(),near=cand.filter(b=>b[0].slice(0,2).toLowerCase()===a.slice(0,2)&&Math.abs(b[0].length-a.length)<=3);if(near.length>=3)cand=near;else{const n1=cand.filter(b=>b[0][0].toLowerCase()===a[0]&&Math.abs(b[0].length-a.length)<=2);if(n1.length>=3)cand=n1}}
     const others=shuf(cand).slice(0,3),all=shuf([w].concat(others));
-    q={type:type,label:toZh?"這個字的意思是？":"哪一個英文字是這個意思？",big:toZh?w[0]:w[1],en:toZh,opts:all.map(x=>toZh?x[1]:x[0]),ans:all.indexOf(w),exp:w[0]+"："+w[1],word:w,secs:9};
+    q={type:type,label:toZh?"這個字的意思是？":"哪一個英文字是這個意思？",big:toZh?w[0]:w[1],en:toZh,opts:all.map(x=>toZh?x[1]:x[0]),ans:all.indexOf(w),exp:w[0]+"："+w[1],say:w[0],word:w,secs:9};
   }
   if(q.word)markSeen(q.word[0]);
   return q;
@@ -553,8 +559,9 @@ function title(){fit(1);sceneFx();fixRun(M.run);
    +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+STEPS:'還沒挑戰')+'</span></div></div>'
    +'<div class="list">'+(M.run?'<button class="btn" id="res">繼續上一局（'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'）</button>':'')
    +'<div class="row" style="gap:8px"><button class="btn'+(M.run?' ghost':'')+'" id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost" id="end">無限迴廊</button></div>'
-   +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div></div><p class="sub" id="sync">'+esc(syncNote)+'</p>';
+   +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div></div><div class="row"><p class="sub" id="sync">'+esc(syncNote)+'</p>'+(TTS?'<button class="mini" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub">這個瀏覽器不支援發音</span>')+'</div>';
   on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
+  on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
   on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
 }
 /* Codex: every monster, boss, item and class with what it does. Built from the same tables the game uses, so it cannot go out of date. */
@@ -587,9 +594,9 @@ function wrongBook(){fit(1);sceneFx();
   const ks=Object.keys(M.wrong).reverse();
   let h='<h2>錯題本</h2><p class="sub">答錯的題目會記在這裡。單字之後會更常出現，在遊戲裡答對兩次就會移除。</p><div class="card wl">';
   if(!ks.length)h+='<p>目前沒有錯題。</p>';
-  ks.forEach(k=>{const e=M.wrong[k];h+=e.t==="w"?'<p><b>'+esc(k)+'</b>　'+esc(e.b)+'</p>':'<p style="white-space:pre-wrap">'+esc(e.b)+'</p>'});
+  ks.forEach(k=>{const e=M.wrong[k];h+=e.t==="w"?'<p><b>'+esc(k)+'</b>'+spk(k)+'　'+esc(e.b)+'</p>':'<p style="white-space:pre-wrap">'+esc(e.b)+spk(String(e.b).split("\n")[0])+'</p>'});
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
-  on("bk",title);window.scrollTo(0,0);
+  on("bk",title);wireSpk();window.scrollTo(0,0);
 }
 let MODE="normal";
 function classPick(mode){fit(1);sceneFx();if(typeof mode==="string")MODE=mode;
@@ -748,8 +755,9 @@ function nextQ(){fit(1);
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
   const info=(B.note?B.note+'　':'')+(shock?'厄運降臨！這題只有 4 秒　':'')+(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):'')+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(has("perfect")?'　完美卷軸 '+((R.pstreak||0)%6)+'/6':'')+(B.shield?'　盾牌可用':'');
   app.innerHTML=battleTop(e,info,"")
-   +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用手札跳過</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
+   +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用手札跳過</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+(q.type==="e2z"?spk(q.big):'')+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
+  wireSpk();
   on("skip",()=>{if(B.lock)return;B.skip=false;stopT();nextQ()});
   B.note="";
   on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;R.rr=B.reroll;stopT();nextQ()});
@@ -770,7 +778,7 @@ function answer(k){
   if(!B||B.lock)return;B.lock=true;stopT();
   const q=B.q,e=B.e,el=(Date.now()-B.t0)/1000,good=k===q.ans,fb=document.getElementById("fb"),my=tk;
   if(k<0&&B.hg){B.hg=false;B.lock=false;nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動：時間到不算錯，換一題。"}return}
-  R.asked++;B.turn++;
+  R.asked++;B.turn++;say(q.say);
   app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else if(!good)b.classList.add("gone")});
   const sk=document.getElementById("skip");if(sk)sk.remove();
   if(good){
@@ -893,7 +901,7 @@ function quiz(title,n,secs,cb){fit(1);
     let os="";q.opts.forEach((o,j)=>{os+='<button class="op" data-a="'+j+'">'+esc(o)+'</button>'});
     app.innerHTML=hud()+'<h2>'+esc(title)+'</h2><div class="card grow"><div class="row"><span class="sub">'+q.label+(n>1?'　第 '+(i+1)+' / '+n+' 題':'')+'</span><span class="num tn" id="qt">'+(secs?secs:'不限時')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="list">'+os+'</div></div>';
     const my=++tk;let left=secs;stopT();
-    const fin=k=>{if(my!==tk)return;tk++;stopT();R.asked++;const good=k===q.ans;if(good){ok++;noteRight(q)}else noteWrong(q);notes.push((good?"答對：":"答錯：")+q.exp);i++;if(i<n&&good)ask();else cb(ok,notes.join("\n\n"))};
+    const fin=k=>{if(my!==tk)return;tk++;stopT();R.asked++;say(q.say);const good=k===q.ans;if(good){ok++;noteRight(q)}else noteWrong(q);notes.push((good?"答對：":"答錯：")+q.exp);i++;if(i<n&&good)ask();else cb(ok,notes.join("\n\n"))};
     app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>fin(+b.dataset.a)));
     if(secs){const t0=Date.now();tmr=setInterval(()=>{if(my!==tk){stopT();return}left=secs-(Date.now()-t0)/1000;const x=document.getElementById("qt");if(x)x.textContent=Math.max(0,Math.ceil(left));if(left<=0)fin(-1)},100)}
     wire();
