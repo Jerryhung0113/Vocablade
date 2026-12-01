@@ -91,6 +91,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .stage svg{height:104px;width:auto}
 /* art: real images when game/art/ has them, drawn SVG otherwise */
 .px{display:block;height:auto;width:auto;max-width:100%;user-select:none;-webkit-user-drag:none}
+.btn.res2{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25}.btn.res2 small{font-size:12.5px;font-weight:500;opacity:.8;white-space:nowrap}
 .cu{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .spk{display:inline-block;margin-left:8px;padding:2px 8px;font-size:15px;line-height:1.4;border:1px solid var(--line);border-radius:8px;background:var(--card2);vertical-align:middle}
 .stage .px{height:118px;max-width:180px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
@@ -561,7 +562,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
   app.innerHTML='<h1>Vocablade</h1><p class="sub">用英文單字斬怪的 Roguelike。</p>'
    +'<div class="mon">'+(hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+"VOCABLADE".split("").map((c,i)=>'<i class="lt" style="--dx:'+(-34-((i*37)%46))+'px;--dy:'+(-46+((i*29)%62))+'px;--r:'+(((i*53)%70)-35)+'deg;animation-delay:'+(i*0.42).toFixed(2)+'s;color:'+["#ffd76a","#ff8fb0","#8fd0ff","#b7f08c"][i%4]+'">'+c+'</i>').join("")+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
    +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+STEPS:'還沒挑戰')+'</span></div></div>'
-   +'<div class="list">'+(M.run?'<button class="btn" id="res">繼續上一局（'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'）</button>':'')
+   +'<div class="list">'+(M.run?'<button class="btn res2" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn'+(M.run?' ghost':'')+'" id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost" id="end">無限迴廊</button></div>'
    +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div></div><div class="row"><p class="sub" id="sync">'+esc(syncNote)+'</p>'+(TTS?'<button class="mini" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub">這個瀏覽器不支援發音</span>')+'</div>';
   on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
@@ -783,7 +784,7 @@ function answer(k){
   const q=B.q,e=B.e,el=(Date.now()-B.t0)/1000,good=k===q.ans,fb=document.getElementById("fb"),my=tk;
   if(k<0&&B.hg){B.hg=false;B.lock=false;nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動：時間到不算錯，換一題。"}return}
   R.asked++;B.turn++;say(q.say);
-  app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else if(!good)b.classList.add("gone")});
+  app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
   const sk=document.getElementById("skip");if(sk)sk.remove();
   if(good){
     B.combo++;R.pstreak=(R.pstreak||0)+1;noteRight(q);
@@ -814,7 +815,12 @@ function answer(k){
     turnEnd(e,fb);
     if(e.hp<=0&&m)m.classList.add("dead");
     updBars();
-    setTimeout(()=>{if(my!==tk||!B)return;if(e.hp<=0)winBattle();else nextQ()},e.hp<=0?1150:750);
+    /* A right answer also shows the explanation, so a lucky guess still teaches something. It moves on by itself; a tap moves on at once. */
+    const af=document.getElementById("after");if(af)af.innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><p class="sub" style="text-align:center;font-size:12px;margin-top:4px">點一下繼續</p>';
+    let went=false;const goOn=()=>{if(went||my!==tk||!B)return;went=true;if(e.hp<=0)winBattle();else nextQ()};
+    const long=q.type==="gram"||q.type==="col";
+    setTimeout(goOn,Math.max(e.hp<=0?1150:0,long?2800:1800));
+    setTimeout(()=>{const c=document.getElementById("qcard");if(c&&my===tk)c.addEventListener("click",goOn)},250);
   }else{
     if(B.eraser){B.eraser=false}else{B.combo=0;R.pstreak=0}
     noteWrong(q);
