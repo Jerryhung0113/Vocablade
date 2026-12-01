@@ -105,7 +105,9 @@ img.ico{object-fit:contain;margin-right:6px;vertical-align:-6px}
 .title-art{height:150px;width:auto}
 /* fit mode: every screen except the map fills exactly one phone screen, so the page itself never scrolls.
    If a screen has more content than fits, only its list or card scrolls inside. */
-html.fit,html.fit body{height:100%;overflow:hidden;overscroll-behavior:none}
+/* No fixed height on html/body here: on phones, 100% is measured with the browser's address bar showing, which is shorter than the real screen once the bar hides, and would cut off the bottom. */
+html.fit{overflow:hidden;overscroll-behavior:none}
+html.fit body{overscroll-behavior:none}
 html.fit #app{height:100vh;height:100dvh;box-sizing:border-box;padding-bottom:14px;overflow:hidden;gap:10px}
 html.fit #app>*{flex-shrink:0}
 html.fit #app>.list,html.fit #app>.card.grow,html.fit #app>.card.wl,html.fit #app>.card.long{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
