@@ -328,7 +328,7 @@ const BOSSES=[["末日曆魔","四臂書魔","鐵面巨人"],["審判黑騎士",
 /* Second abilities a monster can pick up deep in the endless mode. Only ones that do not change the question type. */
 const EXTRA=["quick","armor","rage","steal","regen","staple","punch","tax","inflate","swing","spam","mud"];
 /* Scenes 1-10 use bg_floor1..10. Scene 3 (the vault) is kept for the last floor. A scene whose picture is missing is left out. */
-const FLOORNAME=["","台北｜商店街","辦公大樓","地下金庫","東京｜霓虹街頭","紐約｜地鐵站","倫敦｜雨天街角","巴黎｜咖啡街","首爾｜夜市巷弄","杜拜｜空中大廳","香港｜天台夜景"];
+const FLOORNAME=["","商店街","辦公大樓","地下金庫","霓虹街頭","地鐵站","雨天街角","咖啡街","夜市巷弄","空中大廳","天台夜景"];
 function pickScenes(mode){
   const ok=[1,2,4,5,6,7,8,9,10].filter(i=>hasArt("bg_floor"+i)),v=hasArt("bg_floor3");
   let a=shuf(ok);
