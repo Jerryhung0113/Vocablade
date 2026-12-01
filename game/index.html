@@ -601,7 +601,7 @@ function classPick(mode){fit(1);sceneFx();if(typeof mode==="string")MODE=mode;
   app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{const c=CLASSES[+b.dataset.c];if(MODE==="endless")startRun(c,0,"endless");else diffPick(c)}));
   on("bk",title);window.scrollTo(0,0);
 }
-const DIFFS=[["初級","第 1 到 3 級單字，基礎常用字。分數 1 倍。"],["中級","第 2 到 4 級單字，職場和旅遊的進階字。分數 1.5 倍。"],["高級","第 3 到 5 級單字，含少見字和專業用字。分數 2 倍。"]];
+const DIFFS=[["初級","第 1 到 3 級單字，基礎常用字。分數 1 倍。"],["中級","第 2 到 4 級單字，職場旅遊進階字。分數 1.5 倍。"],["高級","第 3 到 5 級單字，含少見字和專業用字。分數 2 倍。"]];
 function diffPick(c){fit(1);sceneFx();
   let h='<h2>選擇難度</h2><p class="sub">難度決定單字的等級。越往下層，單字越難。</p><div class="list">';
   DIFFS.forEach((d,i)=>{h+='<button class="pick" data-f="'+i+'">'+(M.diff===i?'<span class="tag">上次選的</span>':'')+'<span class="t">'+d[0]+'</span><span class="sub">'+d[1]+'</span></button>'});
