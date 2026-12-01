@@ -204,6 +204,13 @@ html.fit .btop .stage{--sh:clamp(92px,calc(100vh - 520px),190px);--sh:clamp(92px
 html.fit .btop .stage.big{--sh:clamp(140px,calc(100vh - 410px),300px);--sh:clamp(140px,calc(100dvh - 410px),300px)}
 html.fit .btop .stage.big .px{max-width:44vw}
 html.fit .btop .stage.big .px.boss{max-width:52vw}
+/* boss fights: the boss fills the scene and the hero stands small in front of it */
+html.fit .btop .stage.bossf{justify-content:flex-end}
+html.fit .btop .stage.bossf #hero{position:absolute;left:10px;bottom:10px;z-index:2}
+html.fit .btop .stage.bossf #hero .px{height:calc(var(--sh)*0.56);max-width:30vw}
+html.fit .btop .stage.bossf .px.boss{height:calc(var(--sh) - 6px);max-width:74vw}
+html.fit .btop .stage.big.bossf #hero .px{height:calc(var(--sh)*0.5)}
+html.fit .btop .stage.big.bossf .px.boss{height:calc(var(--sh) - 12px);max-width:86vw}
 html.fit .btop .stage .px{height:calc(var(--sh) - 28px)}
 html.fit .btop .stage .px.boss{height:calc(var(--sh) - 14px)}
 html.fit .btop .stage svg{height:calc(var(--sh) - 30px)}
@@ -699,7 +706,7 @@ function battleTop(e,info,big){
   return '<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
    +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
-   +'<div class="'+stageCls()+big+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
+   +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf":"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
    +'</div>';
 }
 /* Ready screen: shown when a battle begins. Nothing is timed until the player taps the button, so they can look at the scene first. */
