@@ -96,6 +96,54 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .stage.f1,.stage.f2,.stage.f3{height:150px;background-size:cover;background-position:center bottom;background-repeat:no-repeat}
 .stage.f1::before,.stage.f2::before,.stage.f3::before{display:none}
 .mon.hit .px,#hero.hurt .px{animation:hit .4s}
+/* --- battle effects --- */
+@keyframes bob{50%{transform:translateY(-3px)}}
+.stage .actor>.px,.stage .actor>svg{animation:bob 2.6s ease-in-out infinite}
+.stage .mon>.px,.stage .mon>svg{animation-duration:3.1s}
+.mon.hit .px,.mon.hit svg{animation:hitw .45s .12s both}
+@keyframes hitw{0%{filter:brightness(4) saturate(0)}18%{filter:brightness(4) saturate(0);transform:translateX(10px) rotate(5deg)}45%{filter:none;transform:translateX(-8px) rotate(-4deg)}70%{transform:translateX(4px)}100%{filter:none;transform:none}}
+#hero.hurt .px,#hero.hurt svg{animation:hurtr .45s .15s both}
+@keyframes hurtr{0%,25%{filter:brightness(1.3) sepia(1) saturate(7) hue-rotate(-35deg);transform:translateX(-10px) rotate(-6deg)}55%{transform:translateX(7px)}100%{filter:none;transform:none}}
+.slash{position:absolute;left:-6%;top:48%;width:112%;height:7px;border-radius:4px;background:linear-gradient(90deg,transparent,#fff 35%,#ffe9a8 65%,transparent);transform-origin:left center;transform:rotate(-32deg) scaleX(0);opacity:0;pointer-events:none;filter:drop-shadow(0 0 6px #fff);z-index:3}
+.slash.b{transform:rotate(32deg) scaleX(0);top:52%}
+.slash.go{animation:slash .32s .12s ease-out both}
+.slash.b.go{animation:slashb .32s .2s ease-out both}
+@keyframes slash{0%{opacity:1;transform:rotate(-32deg) scaleX(0)}45%{opacity:1;transform:rotate(-32deg) scaleX(1)}100%{opacity:0;transform:rotate(-32deg) scaleX(1.08)}}
+@keyframes slashb{0%{opacity:1;transform:rotate(32deg) scaleX(0)}45%{opacity:1;transform:rotate(32deg) scaleX(1)}100%{opacity:0;transform:rotate(32deg) scaleX(1.08)}}
+.stage .fx{font-size:26px;text-shadow:0 2px 0 #000,0 0 8px #000,0 0 2px #000;z-index:4}
+.stage .fx.crit{font-size:32px;line-height:1.05;top:-10px}
+.fx small{display:block;font-size:12px;letter-spacing:.25em;font-family:var(--body)}
+.fx.go{animation:fx .85s .1s ease-out both}
+@keyframes fx{0%{opacity:0;transform:translateY(14px) scale(.5)}18%{opacity:1;transform:translateY(-6px) scale(1.35)}35%{transform:translateY(-10px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+.stage.shake{animation:shake .4s .12s}
+@keyframes shake{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.stage.redf{animation:shake .4s .15s,redf .5s .15s}
+@keyframes redf{0%,30%{box-shadow:inset 0 0 0 200px rgba(239,60,50,.38)}100%{box-shadow:inset 0 0 0 200px rgba(239,60,50,0)}}
+.stage.critf{animation:shake .4s .12s,critf .45s .12s}
+@keyframes critf{0%,25%{box-shadow:inset 0 0 0 200px rgba(255,240,190,.45)}100%{box-shadow:inset 0 0 0 200px rgba(255,240,190,0)}}
+#mon.dead .px,#mon.dead svg{animation:dead .7s .35s both}
+@keyframes dead{0%{filter:brightness(4) saturate(0);opacity:1}35%{filter:brightness(2) saturate(0);opacity:.9;transform:translateY(0) scale(1)}100%{filter:brightness(.2) saturate(0);opacity:0;transform:translateY(18px) scale(.82)}}
+#hero.dead .px,#hero.dead svg{animation:dead .7s .45s both}
+#qcard>.row,#qcard>.big,#qcard>.ops{animation:qin .2s ease-out both}
+@keyframes qin{from{opacity:0;transform:translateY(6px)}}
+/* --- 13. transitions --- */
+#app.fadein>*{animation:fin .24s ease-out both}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.ov{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b1315;background-size:cover;background-position:center;animation:ovin .2s ease-out both;text-align:center;padding:24px;cursor:pointer}
+.ov.out{animation:ovout .28s ease-in both}
+@keyframes ovin{from{opacity:0}}
+@keyframes ovout{to{opacity:0}}
+.ov::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,19,21,.72),rgba(11,19,21,.9))}
+.ov>*{position:relative}
+.ov .k{font-size:14px;letter-spacing:.3em;color:var(--gold)}
+.ov .n{font-family:var(--display);font-size:34px;line-height:1.25;color:var(--ink);animation:ovn .45s .1s ease-out both}
+.ov .d{font-size:14px;color:var(--muted);max-width:300px;animation:ovn .45s .25s ease-out both}
+.ov img{height:min(38vh,230px);width:auto;max-width:86vw;object-fit:contain;filter:drop-shadow(0 6px 0 rgba(0,0,0,.4));animation:ovm .5s ease-out both}
+@keyframes ovn{from{opacity:0;transform:translateY(12px)}}
+@keyframes ovm{from{opacity:0;transform:translateX(70px) scale(.9)}}
+.ov .bar2{width:120px;height:3px;background:var(--gold);border-radius:2px;animation:ovbar .6s .15s ease-out both}
+@keyframes ovbar{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion: reduce){.stage .actor>.px,.stage .actor>svg,.mon.hit .px,#hero.hurt .px,.slash.go,.stage.shake,.stage.redf,.stage.critf,#app.fadein>*,#qcard>.row,#qcard>.big,#qcard>.ops{animation:none}}
 @media (prefers-reduced-motion: reduce){.mon.hit .px,#hero.hurt .px{animation:none}}
 img.ico{object-fit:contain;margin-right:6px;vertical-align:-6px}
 .chip img.ico{vertical-align:-5px;margin-right:4px}
@@ -217,7 +265,11 @@ function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz
 function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
 const NAMES=["錯字史萊姆","報表蟲","加班惡靈","會議泥沼怪","逾期帳款怪","匯損幽靈","預算超支獸","文法石像","對帳差異鬼","零用金小偷"];
 const BOSS=["月結魔王","稽核魔王","九百分巨龍"];
-const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],spell:["拼字","只出拼字題"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"]};
+const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],spell:["拼字","只出拼字題"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["超支","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"]};
+/* Each monster has its own fixed ability. FLOORS lists which monsters can appear on each floor, so harder question types only show up deeper. */
+const SIG={"錯字史萊姆":"spell","報表蟲":"armor","加班惡靈":"quick","會議泥沼怪":"mud","逾期帳款怪":"rage","匯損幽靈":"rev","預算超支獸":"fat","文法石像":"gram","對帳差異鬼":"col","零用金小偷":"steal","月結魔王":"quick","稽核魔王":"armor"};
+const FLOORS=[["錯字史萊姆","報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸"],["錯字史萊姆","報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸","匯損幽靈","會議泥沼怪","對帳差異鬼"],["報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸","匯損幽靈","會議泥沼怪","對帳差異鬼","文法石像","錯字史萊姆"]];
+const FLOORNAME=["","商店街","辦公大樓","地下金庫"];
 const MCOL=["#d9694f","#8a7fe0","#3fae8a","#d9628f","#4f97de","#c9a23f"];
 const STEPS=6,KEY="ledger-dungeon-v1";
 
@@ -226,6 +278,22 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;","
 function rnd(n){return Math.floor(Math.random()*n)}
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a}
 function fit(v){document.documentElement.classList.toggle('fit',!!v);if(v)window.scrollTo(0,0)}
+function sceneFx(){app.classList.remove("fadein");void app.offsetWidth;app.classList.add("fadein")}
+/* Full-screen card shown briefly between scenes (entering a battle, arriving on a new floor). Tap to skip. */
+function overlay(html,bg,ms,done){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){done();return}
+  const o=document.createElement("div");o.className="ov";if(bg)o.style.backgroundImage="url("+bg+")";o.innerHTML=html;document.body.appendChild(o);
+  let fin=false;const end=()=>{if(fin)return;fin=true;done();o.classList.add("out");setTimeout(()=>o.remove(),300)};
+  o.addEventListener("click",end);setTimeout(end,ms);
+}
+function floorIntro(done){
+  const f=R.floor,bg=hasArt("bg_floor"+f)?artUrl("bg_floor"+f):"";
+  overlay('<span class="k">第 '+f+' 層</span><span class="n">'+(FLOORNAME[f]||"")+'</span><span class="bar2"></span><span class="d">'+(f===1?"答對才能出手。先看好整條路線再出發。":(f===2?"從這一層開始，會出現搭配詞和拼字題。":"最後一層。文法題也會出現。"))+'</span>',bg,1500,done);
+}
+function battleIntro(e,done){
+  const f=ART_MON[String(e.name).replace(/^菁英/,"")],boss=e.kind==="boss";
+  overlay('<span class="k">'+(boss?"魔王":(e.kind==="elite"?"菁英怪":"遭遇"))+'</span>'+(hasArt(f)?'<img src="'+artUrl(f)+'" alt="">':'')+'<span class="n">'+esc(e.name)+'</span>'+(e.trait?'<span class="d">'+TRAITS[e.trait][0]+'：'+TRAITS[e.trait][1]+'</span>':''),hasArt("bg_floor"+R.floor)?artUrl("bg_floor"+R.floor):"",boss?1700:1150,done);
+}
 function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("click",f)}
 
 let M={runs:0,best:0,bestFloor:0,wins:0,correct:0,wrong:{}};
@@ -289,11 +357,11 @@ function monSvg(look,big,sz){
 function newLook(){return {c:MCOL[rnd(MCOL.length)],s:rnd(4),e:rnd(3)===0?1:2,h:rnd(2),m:rnd(2)}}
 function mkEnemy(kind,st){
   const f=R.floor;st=st||R.step;
-  if(kind==="boss")return {kind:kind,name:BOSS[f-1],hp:28+f*18,atk:4+f*3,trait:null,look:newLook()};
-  const tr=Object.keys(TRAITS).filter(t=>f>1||(t!=="col"&&t!=="spell"));
-  const e={kind:kind,name:NAMES[rnd(NAMES.length)],hp:Math.round(7+f*7+st*2),atk:3+f*3,trait:null,look:newLook()};
-  if(kind==="elite"){e.hp=Math.round(e.hp*1.6);e.atk+=2;e.trait=tr[rnd(tr.length)];e.name="菁英"+e.name}
-  else if(Math.random()<0.2+0.15*f)e.trait=tr[rnd(tr.length)];
+  if(kind==="boss")return {kind:kind,name:BOSS[f-1],hp:28+f*18,atk:4+f*3,trait:SIG[BOSS[f-1]]||null,look:newLook()};
+  const pool=FLOORS[Math.min(FLOORS.length,Math.max(1,f))-1],nm=pool[rnd(pool.length)];
+  const e={kind:kind,name:nm,hp:Math.round(7+f*7+st*2),atk:3+f*3,trait:SIG[nm]||null,look:newLook()};
+  if(e.trait==="fat")e.hp=Math.round(e.hp*1.3);
+  if(kind==="elite"){e.hp=Math.round(e.hp*1.6);e.atk+=2;e.name="菁英"+e.name}
   return e;
 }
 function misspell(w){
@@ -348,7 +416,8 @@ function qTypes(e){
   const f=R.floor;
   if(e.trait==="rev")return ["z2e"];
   if(e.trait==="col")return ["col"];
-  if(e.trait==="spell")return ["spell"];
+  if(e.trait==="spell")return f===1?["spell","e2z"]:["spell"];
+  if(e.trait==="gram")return ["gram"];
   if(e.kind==="boss")return f===1?["e2z","z2e","col"]:(f===2?["z2e","col","spell","gram"]:["gram","gram","col","spell","z2e"]);
   return f===1?["e2z","e2z","z2e"]:(f===2?["e2z","z2e","col","spell"]:["e2z","z2e","col","spell","gram"]);
 }
@@ -374,7 +443,7 @@ function wire(keep){
   if(!keep)window.scrollTo(0,0);
 }
 
-function title(){fit(1);
+function title(){fit(1);sceneFx();
   stopT();tk++;R=null;B=null;
   const wn=Object.keys(M.wrong).length;
   app.innerHTML='<h1>Vocablade</h1><p class="sub">用英文單字斬怪的 Roguelike。答對才能出手。每一局的路線、怪物和道具都不一樣，倒下就從頭來過。</p>'
@@ -384,15 +453,15 @@ function title(){fit(1);
   on("go",classPick);on("wb",wrongBook);on("how",howTo);
   on("res",()=>{try{R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
 }
-function howTo(){fit(1);
+function howTo(){fit(1);sceneFx();
   app.innerHTML='<h2>怎麼玩</h2><div class="card long"><h3>戰鬥</h3><p>每一回合出一題。答對，你攻擊怪物；答錯或超過時間，怪物攻擊你。</p><p>2.5 秒內答對是暴擊，傷害加倍。連續答對會累積連擊，每一層連擊多 1 點傷害。</p>'
    +'<h3>路線</h3><p>每一層有 6 步，最後一步是魔王。整層的地圖一開始就看得到，包含每個節點是什麼、怪物的數值和特性。每走一步只能前往跟目前位置相連的節點，所以要先看好整條路線。</p>'
-   +'<h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
+   +'<h3>怪物</h3><p>每種怪物有自己的能力，例如錯字史萊姆專出拼字題、零用金小偷會在你答錯時偷金幣。進入戰鬥前，在地圖上點節點就能先看到。越下層會出現越多種怪物。</p><h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
    +'<h3>題目</h3><p>開局選難度，決定單字等級（共 5 級）。第 1 層只考單字，第 2 層加入搭配詞和拼字，第 3 層加入文法。答錯的單字會記進錯題本，之後更常出現，答對兩次才會移除。</p>'
    +'<h3>存檔</h3><p>每次回到地圖畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
 }
-function wrongBook(){fit(1);
+function wrongBook(){fit(1);sceneFx();
   const ks=Object.keys(M.wrong).reverse();
   let h='<h2>錯題本</h2><p class="sub">答錯的題目會記在這裡。單字之後會更常出現，在遊戲裡答對兩次就會移除。</p><div class="card wl">';
   if(!ks.length)h+='<p>目前沒有錯題。</p>';
@@ -400,7 +469,7 @@ function wrongBook(){fit(1);
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
 }
-function classPick(){fit(1);
+function classPick(){fit(1);sceneFx();
   let h='<h2>選擇職業</h2><div class="list">';
   CLASSES.forEach((c,i)=>{
     const open=c.id==="acct"||(c.id==="trader"&&M.bestFloor>=2)||(c.id==="auditor"&&M.correct>=100);
@@ -411,7 +480,7 @@ function classPick(){fit(1);
   on("bk",title);window.scrollTo(0,0);
 }
 const DIFFS=[["初級","單字從第 1 級到第 3 級。分數 1 倍。"],["中級","單字從第 2 級到第 4 級，約多益 500 到 850 分的範圍。分數 1.5 倍。"],["高級","單字從第 3 級到第 5 級，包含財經專業用字。分數 2 倍。"]];
-function diffPick(c){fit(1);
+function diffPick(c){fit(1);sceneFx();
   let h='<h2>選擇難度</h2><p class="sub">難度決定單字的等級。越往下層，單字越難。</p><div class="list">';
   DIFFS.forEach((d,i)=>{h+='<button class="pick" data-f="'+i+'"><span class="tag">'+(M.diff===i?'上次選的':'　')+'</span><span class="t">'+d[0]+'</span><span class="sub">'+d[1]+'</span></button>'});
   app.innerHTML=h+'</div><button class="btn ghost" id="bk">重選職業</button>';
@@ -422,7 +491,7 @@ function startRun(c,diff){
   tk++;
   R={diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,col:c.col,hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
   c.relics.forEach(addRelic);
-  map();
+  floorIntro(()=>map());
 }
 function mkMap(){
   const rows=[];
@@ -455,7 +524,7 @@ function reach(){
   const p=R.map[R.step-2][R.path[R.step-2]];
   return p?p.to:all;
 }
-function map(sel){fit(0);
+function map(sel){fit(0);if(sel==null)sceneFx();
   stopT();B=null;
   if(!R.path)R.path=[];
   if(!R.map)R.map=mkMap();
@@ -505,14 +574,14 @@ function map(sel){fit(0);
 }
 function advance(){
   R.step++;R.shop=null;R.ev=null;
-  if(R.step>STEPS){R.floor++;R.step=1;R.map=null;R.path=[];heal(Math.round(R.maxhp*0.4))}
+  if(R.step>STEPS){R.floor++;R.step=1;R.map=null;R.path=[];heal(Math.round(R.maxhp*0.4));floorIntro(()=>map());return}
   map();
 }
 
 function startBattle(e){
   e.max=e.hp;
   B={e:e,combo:0,shield:has("shield"),skip:has("dict"),q:null,t0:0,lock:false};
-  nextQ();
+  const my=tk;battleIntro(e,()=>{if(my===tk&&B&&B.e===e)nextQ()});
 }
 function nextQ(){fit(1);
   if(!R||!B)return;
@@ -524,13 +593,14 @@ function nextQ(){fit(1);
   app.innerHTML='<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
    +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
-   +'<div class="'+stageCls()+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="fx" id="fx"></span></div></div>'
+   +'<div class="'+stageCls()+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
    +'</div>'
    +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+(B.skip?'<button class="mini" id="skip">用字典跳過</button>':'')+'</div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
   on("skip",()=>{if(B.lock)return;B.skip=false;stopT();nextQ()});
   on("pause",()=>{if(window.confirm("要暫停離開嗎？這場戰鬥下次會從頭重打。"))title()});
   wire(true);
+  app.querySelectorAll(".stage .actor>.px,.stage .actor>svg").forEach(x=>{x.style.animationDelay="-"+(Date.now()%6000)+"ms"});
   const my=++tk,bar=document.getElementById("tb"),tn=document.getElementById("tn");B.t0=Date.now();
   stopT();
   tmr=setInterval(()=>{if(my!==tk){stopT();return}const left=secs-(Date.now()-B.t0)/1000;bar.style.width=Math.max(0,left/secs*100)+"%";tn.textContent=Math.max(0,Math.ceil(left));if(left<=3){tn.classList.add("low");bar.classList.add("low")}if(left<=0)answer(-1)},100);
@@ -539,7 +609,8 @@ function updBars(){
   if(!B||!R)return;const e=B.e,set=(id,v)=>{const x=document.getElementById(id);if(x)x.textContent=v},w=(id,p)=>{const x=document.getElementById(id);if(x)x.style.width=Math.max(0,Math.round(p*100))+"%"};
   w("phb",R.hp/R.maxhp);set("pht",Math.max(0,R.hp)+" / "+R.maxhp);w("ehb",e.hp/e.max);set("eht",Math.max(0,e.hp)+" / "+e.max);set("eatk","怪物下一擊 "+e.atk);
 }
-function fx(id,text,color){const f=document.getElementById(id);if(!f)return;f.textContent=text;f.style.color=color;f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+function fx(id,text,color,big){const f=document.getElementById(id);if(!f)return;f.innerHTML=big?'<small>暴擊</small>'+esc(text):esc(text);f.style.color=color;f.classList.toggle("crit",!!big);f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+function cls(sel,c){const x=typeof sel==="string"?app.querySelector(sel):sel;if(x){x.classList.remove(c);void x.offsetWidth;x.classList.add(c)}}
 function answer(k){
   if(!B||B.lock)return;B.lock=true;stopT();
   const q=B.q,e=B.e,el=(Date.now()-B.t0)/1000,good=k===q.ans,fb=document.getElementById("fb"),my=tk;
@@ -548,25 +619,29 @@ function answer(k){
   const sk=document.getElementById("skip");if(sk)sk.remove();
   if(good){
     B.combo++;noteRight(q);
-    let dmg=R.atk+Math.min(B.combo-1,5)*(has("glove")?2:1);
+    let dmg=R.atk+(e.trait==="mud"?0:Math.min(B.combo-1,5)*(has("glove")?2:1));
     const crit=el<=(has("glasses")?4.5:2.5);
     if(crit)dmg*=has("hammer")?3:2;
     if(e.trait==="armor")dmg=Math.max(1,dmg-1);
     e.hp-=dmg;R.score+=Math.round((10*R.floor)*(1+0.5*(R.diff||0)));
     if(crit&&has("pen"))heal(2);
     fb.className="fb good";fb.textContent=(crit?"暴擊，":"命中，")+"造成 "+dmg+" 點傷害"+(B.combo>=2?"（連擊 "+B.combo+"）":"");
-    const m=document.getElementById("mon"),hr=document.getElementById("hero");if(m)m.classList.add("hit");if(hr)hr.classList.add("atk");fx("fx",(crit?"暴擊 ":"")+"-"+dmg,"var(--gold)");
+    const m=document.getElementById("mon"),hr=document.getElementById("hero");if(m)m.classList.add("hit");if(hr)hr.classList.add("atk");fx("fx","-"+dmg,crit?"#fff3c4":"var(--gold)",crit);
+    cls("#sl1","go");if(crit){cls("#sl2","go");cls(".stage","critf")}else cls(".stage","shake");
+    if(e.hp<=0&&m)m.classList.add("dead");
     updBars();
-    setTimeout(()=>{if(my!==tk||!B)return;if(e.hp<=0)winBattle();else nextQ()},700);
+    setTimeout(()=>{if(my!==tk||!B)return;if(e.hp<=0)winBattle();else nextQ()},e.hp<=0?1150:750);
   }else{
     B.combo=0;noteWrong(q);
     let msg=k<0?"時間到。":"答錯了。";
     const mo=document.getElementById("mon"),he=document.getElementById("hero");if(mo)mo.classList.add("atkL");
     if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
-    else{R.hp-=e.atk;msg+="受到 "+e.atk+" 點傷害。";fx("fxp","-"+e.atk,"var(--red)");if(he)he.classList.add("hurt")}
+    else{R.hp-=e.atk;msg+="受到 "+e.atk+" 點傷害。";fx("fxp","-"+e.atk,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
     if(e.trait==="rage")e.atk++;
     if(has("thorn"))e.hp-=2;
+    if(e.trait==="steal"&&R.gold>0){const st=Math.min(5,R.gold);R.gold-=st;msg+="被偷走 "+st+" 金幣。"}
     if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
+    if(R.hp<=0&&he)he.classList.add("dead");
     updBars();
     fb.className="fb bad";fb.textContent=msg;
     document.getElementById("after").innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><button class="btn" id="cont" style="margin-top:8px">繼續</button>';
@@ -576,14 +651,14 @@ function answer(k){
 function winBattle(){
   stopT();tk++;
   const e=B.e,kind=e.kind;B=null;
-  const g=gain((7+R.floor*4+rnd(6))*(kind==="boss"?3:(kind==="elite"?2:1)));
+  const g=gain((7+R.floor*4+rnd(6))*(kind==="boss"?3:(kind==="elite"?2:1))*(e.trait==="fat"?2:1));
   R.score+=Math.round((kind==="boss"?200:(kind==="elite"?80:30))*(1+0.5*(R.diff||0)));
   if(has("kit"))heal(4);
   M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,R.floor);saveM();
   if(kind==="boss"&&R.floor>=3){R.score+=Math.round((500)*(1+0.5*(R.diff||0)));endRun(true);return}
   reward(kind,e.name,g);
 }
-function reward(kind,name,g){fit(1);
+function reward(kind,name,g){fit(1);sceneFx();
   const opts=[];
   const boons=shuf([["回復 8 生命",()=>heal(8)],["獲得 15 金幣",()=>{gain(15)}],["生命上限 +4",()=>{R.maxhp+=4;heal(4)}]]);
   if(Math.random()<0.25)boons.unshift(["攻擊 +1",()=>{R.atk++}]);
@@ -596,7 +671,7 @@ function reward(kind,name,g){fit(1);
   app.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{opts[+b.dataset.o].f();advance()}));
   wire();
 }
-function shop(){fit(1);
+function shop(){fit(1);if(!R.shop)sceneFx();
   if(!R.shop)R.shop={items:[{t:"回復 10 生命",p:15,f:()=>heal(10),re:true},{t:"生命上限 +5",p:25,f:()=>{R.maxhp+=5;heal(5)},re:true}].concat(freeRelics(2).map(id=>({ic:id,t:RELICS[id][0],d:RELICS[id][1],p:45,f:()=>addRelic(id)})))};
   let h=hud()+'<h2>商店</h2><div class="list">';
   R.shop.items.forEach((it,i)=>{h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+esc(it.t)+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
@@ -604,12 +679,12 @@ function shop(){fit(1);
   app.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{const it=R.shop.items[+b.dataset.s];if(it.sold||R.gold<it.p)return;R.gold-=it.p;it.f();if(!it.re)it.sold=true;shop()}));
   on("lv",advance);wire();
 }
-function rest(){fit(1);
+function rest(){fit(1);sceneFx();
   const hv=Math.round(R.maxhp*0.35);
   app.innerHTML=hud()+'<h2>休息處</h2><p class="sub">茶水間的燈還亮著。只能選一件事做。</p><div class="list"><button class="pick" id="r1"><span class="tag">休息</span><span class="t">回復 '+hv+' 生命</span></button><button class="pick" id="r2"><span class="tag">鍛鍊</span><span class="t">攻擊 +1</span></button></div>';
   on("r1",()=>{heal(hv);advance()});on("r2",()=>{R.atk++;advance()});wire();
 }
-function eventScene(){fit(1);
+function eventScene(){fit(1);sceneFx();
   if(!R.ev)R.ev={id:rnd(4)};
   const id=R.ev.id;let t,d,ops;
   const done=msg=>{app.innerHTML=hud()+'<h2>'+esc(t)+'</h2><div class="card"><p style="white-space:pre-wrap">'+esc(msg)+'</p></div><button class="btn" id="ok">繼續前進</button>';on("ok",()=>{if(R.hp<=0)endRun(false);else advance()});wire()};
@@ -623,7 +698,7 @@ function eventScene(){fit(1);
   app.querySelectorAll("[data-e]").forEach(b=>b.addEventListener("click",()=>ops[+b.dataset.e][2]()));
   wire();
 }
-function exam(done){fit(1);
+function exam(done){fit(1);sceneFx();
   const q=makeQ(R.floor>=2?["gram","col"]:["col","z2e"],Math.min(3,R.floor+1));
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op" data-a="'+i+'">'+esc(o)+'</button>'});
   app.innerHTML=hud()+'<h2>神祕考官</h2><div class="card"><p class="sub">'+q.label+'（不限時）</p><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="list">'+os+'</div></div>';
@@ -634,7 +709,7 @@ function exam(done){fit(1);
   }));
   wire();
 }
-function endRun(win){fit(1);
+function endRun(win){fit(1);sceneFx();
   stopT();tk++;
   const fl=R.floor,newU=[];
   const hadT=R.hadT,hadA=M.correct-R.correct>=100;
