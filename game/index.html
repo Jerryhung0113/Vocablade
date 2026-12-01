@@ -211,6 +211,7 @@ html.fit .btop .stage.bossf #hero .px{height:calc(var(--sh)*0.38);max-width:24vw
 html.fit .btop .stage.bossf .px.boss{height:calc(var(--sh) - 6px);max-width:calc(100vw - 76px - var(--sh)*0.32)}
 html.fit .btop .stage.big.bossf #hero .px{height:calc(var(--sh)*0.32)}
 html.fit .btop .stage.big.bossf .px.boss{height:calc(var(--sh) - 12px);max-width:calc(100vw - 60px - var(--sh)*0.27)}
+html.fit .btop .stage.big.bossf.fly .px.boss{max-width:calc(100vw - 88px);object-position:right 15%}
 html.fit .btop .stage .px{height:calc(var(--sh) - 28px)}
 html.fit .btop .stage .px.boss{height:calc(var(--sh) - 14px)}
 html.fit .btop .stage svg{height:calc(var(--sh) - 30px)}
@@ -306,6 +307,7 @@ function stageCls(){const f=bgFloor();return hasArt("bg_floor"+f)?'stage f'+f:'s
 function stageBg(){const f=bgFloor();return hasArt("bg_floor"+f)?' style="background-image:url('+artUrl("bg_floor"+f)+')"':''}
 function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz||18)+8);return '<img class="ico" src="'+artUrl(af)+'" width="'+z+'" height="'+z+'" alt="">'}return '<svg class="ico" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[id]||'<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>')+'</svg>'}
 function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
+const FLY=["併購巨鯨","黑天鵝","九百分巨龍"]; /* wide bosses: float in the upper middle instead of standing on the ground */
 const BOSS=["月結魔王","季報魔王","國稅局巨人","稽核魔王","內控機器人","併購巨鯨","黑天鵝","九百分巨龍","董事會九頭蛇","年終考核官"];
 const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],spell:["拼字","只出拼字題"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["超支","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],
  retry:["黏人","答錯的那一題會馬上再考一次"],regen:["續杯","每 3 回合回復 4 生命"],slow:["慢吞吞","作答時間 +3 秒，但生命多三成五"],hoard:["囤積","開場偷走你 10 金幣，打倒牠還你 20"],staple:["釘住","你答錯後，下一次攻擊傷害減半"],undead:["打不死","生命多七成，但攻擊 -2"],
@@ -706,7 +708,7 @@ function battleTop(e,info,big){
   return '<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
    +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
-   +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf":"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
+   +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf"+(FLY.indexOf(e.name)>=0?" fly":""):"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
    +'</div>';
 }
 /* Ready screen: shown when a battle begins. Nothing is timed until the player taps the button, so they can look at the scene first. */
