@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WordSlash</title>
+<meta name="theme-color" content="#0f1a1c">
+<meta name="description" content="用英文單字斬怪的 Roguelike。答對才能出手。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -160,14 +167,14 @@ function saveM(){
   const ks=Object.keys(M.wrong);if(ks.length>150)ks.slice(0,ks.length-150).forEach(k=>{delete M.wrong[k]});
   let local=true;try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){local=false}
   if(DOC)DOC.set({json:JSON.stringify(M)}).then(()=>setNote("紀錄已同步到你的帳號（"+hhmm()+" 存檔）。")).catch(()=>setNote("同步失敗，這次的紀錄"+(local?"只存在這台裝置。":"沒有存到，請檢查網路後重新整理。")));
-  else if(syncNote.indexOf("連線")<0)setNote(local?"這個環境不能同步，紀錄只存在這台裝置，更新或清除瀏覽資料後可能消失。":"這個環境無法存檔，關掉頁面後紀錄會消失。");
+  else if(syncNote.indexOf("連線")<0)setNote(local?"紀錄存在這台裝置的瀏覽器裡。清除瀏覽資料或換裝置後不會保留。":"這個環境無法存檔，關掉頁面後紀錄會消失。");
 }
 async function initSync(){
   try{
-    if(!window.claude||typeof claude.use!=="function"){setNote("這個環境不能同步，紀錄只存在這台裝置，更新或清除瀏覽資料後可能消失。");return}
+    if(!window.claude||typeof claude.use!=="function"){setNote("紀錄存在這台裝置的瀏覽器裡。清除瀏覽資料或換裝置後不會保留。");return}
     const both=await Promise.all([claude.use("db"),claude.use("user")]);
     const uid=both[1]?await both[1].id():null;
-    if(!both[0]||!uid){setNote("這個環境不能同步，紀錄只存在這台裝置，更新或清除瀏覽資料後可能消失。");return}
+    if(!both[0]||!uid){setNote("紀錄存在這台裝置的瀏覽器裡。清除瀏覽資料或換裝置後不會保留。");return}
     const d=both[0].doc("data/users/"+uid+"/meta");
     const snap=await d.get();
     if(snap.exists){const v=snap.data();if(v&&typeof v.json==="string"){try{mergeM(JSON.parse(v.json))}catch(e){}}}
@@ -523,6 +530,7 @@ function boot(d){
   initSync();
 }
 try{if(window.claude&&claude.hot&&claude.hot.snapshot)claude.hot.snapshot(()=>{if(!R)return {};const c=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));return {R:c}})}catch(e){}
+if(!window.claude&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 if(window.claude&&claude.hot&&claude.hot.ready)claude.hot.ready(boot);else boot((window.claude&&claude.hot&&claude.hot.data)||{});
 </script>
 </body>
