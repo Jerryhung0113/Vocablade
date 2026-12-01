@@ -1,4 +1,4 @@
-// Offline support: serve from cache first, refresh the cache in the background.
+// Offline support. The page is fetched fresh when online; pictures and other files are served from cache first and refreshed in the background.
 const CACHE = "wordslash-v1";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
@@ -9,6 +9,16 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  // The game page itself: always try the network first so players get new versions right away; fall back to the saved copy when offline.
+  if (e.request.mode === "navigate" || e.request.url.endsWith(".html")) {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+        return res;
+      }).catch(() => caches.match(e.request))
+    );
+    return;
+  }
   e.respondWith(
     caches.open(CACHE).then(cache =>
       cache.match(e.request).then(hit => {
