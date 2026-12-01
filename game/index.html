@@ -272,7 +272,7 @@ const CLASSES=[
  {id:"auditor",col:"#4f97de",name:"鑑定師",hp:28,atk:4,relics:["lens"],desc:"每題先劃掉一個錯誤選項。"},
  {id:"mkt",col:"#e6c23a",name:"劍舞者",hp:30,atk:4,relics:[],desc:"連續答對的傷害加成加倍。"},
  {id:"eng",col:"#8a8f98",name:"機關師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次。"},
- {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店七折，休息回復多五成。"}
+ {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店七折、多賣一件，休息多回五成，每層送 15 金幣。"}
 ];
 const OLDCLS={"會計師": "守護者", "交易員": "狂戰士", "稽核員": "鑑定師", "行銷企劃": "劍舞者", "工程師": "機關師", "人資": "旅行商人"}; /* class names before the 2026-12 rename, for saved runs */
 function fixRun(r){if(!r)return;const c=CLASSES.find(x=>x.id===r.cid);if(c)r.cls=c.name;else if(OLDCLS[r.cls])r.cls=OLDCLS[r.cls]}
@@ -628,6 +628,7 @@ function startRun(c,diff,mode){
   tk++;
   R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
   R.scenes=pickScenes(R.mode);
+  if(c.id==="hr")R.gold+=15;
   c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
   floorIntro(()=>map());
 }
@@ -714,7 +715,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
 }
 function advance(){
   R.step++;R.shop=null;R.ev=null;
-  if(R.step>STEPS){R.floor++;R.step=1;R.map=null;R.path=[];if(cid()==="eng")R.rr=2;heal(Math.round(R.maxhp*0.4));floorIntro(()=>map());return}
+  if(R.step>STEPS){R.floor++;R.step=1;R.map=null;R.path=[];if(cid()==="eng")R.rr=2;if(cid()==="hr")gain(15);heal(Math.round(R.maxhp*0.4));floorIntro(()=>map());return}
   map();
 }
 
@@ -886,7 +887,7 @@ function reward(kind,name,g){fit(1);sceneFx();
 }
 function shop(){fit(1);if(!R.shop)sceneFx();
   const disc=(has("card")?0.8:1)*(cid()==="hr"?0.7:1)*(1+0.25*curse("shop")),pr=v=>Math.max(1,Math.round(v*disc));
-  if(!R.shop)R.shop={items:[{t:"回復 10 生命",p:pr(15),f:()=>heal(10),re:true},{t:"生命上限 +5",p:pr(25),f:()=>{R.maxhp+=5;heal(5)},re:true}].concat(freeRelics(2,[50,38,12]).map(id=>({ic:id,rid:id,t:RELICS[id][0],d:RELICS[id][1],p:pr(rar(id)[2])})))};
+  if(!R.shop)R.shop={items:[{t:"回復 10 生命",p:pr(15),f:()=>heal(10),re:true},{t:"生命上限 +5",p:pr(25),f:()=>{R.maxhp+=5;heal(5)},re:true}].concat(freeRelics(cid()==="hr"?3:2,[50,38,12]).map(id=>({ic:id,rid:id,t:RELICS[id][0],d:RELICS[id][1],p:pr(rar(id)[2])})))};
   R.shop.items.forEach(it=>{if(it.rid&&!it.f)it.f=()=>addRelic(it.rid)});
   let h=hud()+'<h2>商店</h2><div class="list">';
   R.shop.items.forEach((it,i)=>{const rc=it.rid?rar(it.rid):null;h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+(rc?' style="border-color:'+rc[1]+'"':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+(rc?'　<span style="color:'+rc[1]+'">'+rc[0]+'</span>':'')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+esc(it.t)+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
