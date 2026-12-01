@@ -1324,6 +1324,112 @@ worm,蟲,2
 wound,傷口,2
 yard,院子,2
 zoo,動物園,2
+check in,辦理入住、報到,2
+check out,退房、結帳,2
+take off,起飛、脫下,2
+get on,上（車、飛機）,2
+get off,下（車、飛機）,2
+pick up,接人、拿取,2
+drop off,送到、放下,2
+look for,尋找,2
+look after,照顧,2
+look forward to,期待,2
+run out of,用完,2
+turn on,打開（電器）,2
+turn off,關掉（電器）,2
+turn up,調大、出現,2
+turn down,調小、拒絕,2
+put on,穿上,2
+try on,試穿,2
+wake up,醒來,2
+get up,起床,2
+hurry up,趕快,2
+slow down,慢下來,2
+sit down,坐下,2
+stand up,站起來,2
+come back,回來,2
+go out,外出,2
+eat out,外食,2
+stay up,熬夜,2
+grow up,長大,2
+give up,放棄,2
+find out,查明,2
+fill out,填寫,2
+hang up,掛電話,2
+hold on,稍等,2
+call back,回電,2
+pay for,付⋯的錢,2
+wait for,等待,2
+ask for,要求,2
+line up,排隊,2
+work out,運動、解決,2
+hang out,消磨時間,2
+show up,出現,2
+set off,出發,2
+get lost,迷路,2
+by the way,順帶一提,2
+right away,馬上,2
+on time,準時,2
+in time,及時,2
+on foot,步行,2
+by bus,搭公車,2
+in advance,事先,2
+at least,至少,2
+at most,最多,2
+for free,免費,2
+on sale,特價中,2
+sold out,賣完了,2
+out of order,故障,2
+next to,在⋯旁邊,2
+in front of,在⋯前面,2
+across from,在⋯對面,2
+on the way,在路上,2
+on vacation,度假中,2
+a round-trip ticket,來回票,2
+a one-way ticket,單程票,2
+lost and found,失物招領處,2
+carry-on bag,隨身行李,2
+boarding gate,登機門,2
+tourist attraction,觀光景點,2
+night market,夜市,2
+convenience store,便利商店,2
+department store,百貨公司,2
+public transportation,大眾運輸,2
+rush hour,尖峰時間,2
+traffic jam,塞車,2
+parking lot,停車場,2
+gas station,加油站,2
+front desk,櫃台,2
+room service,客房服務,2
+single room,單人房,2
+double room,雙人房,2
+fitting room,試衣間,2
+cash register,收銀機,2
+credit card,信用卡,2
+exchange rate,匯率,2
+business hours,營業時間,2
+day off,休假日,2
+take a break,休息一下,2
+have a seat,請坐,2
+make a wish,許願,2
+take a nap,小睡,2
+do the dishes,洗碗,2
+take out the trash,倒垃圾,2
+go for a walk,去散步,2
+go shopping,去購物,2
+go sightseeing,去觀光,2
+take a shower,洗澡,2
+brush your teeth,刷牙,2
+catch a cold,感冒,2
+see a doctor,看醫生,2
+feel better,好一點,2
+take care,保重,2
+no problem,沒問題,2
+never mind,算了,2
+of course,當然,2
+help yourself,請自便,2
+excuse me,不好意思,2
+you're welcome,不客氣,2
 revenue,營收,3
 expense,費用、支出,3
 profit,利潤,3
@@ -2527,6 +2633,124 @@ yawn,打哈欠,3
 yell,大聲吼叫,3
 youth,青春、年輕人,3
 zone,地帶、區域,3
+come across,偶然遇見,3
+run into,巧遇、撞上,3
+get along with,與⋯相處,3
+put up with,忍受,3
+catch up with,趕上,3
+keep up with,跟上,3
+come up with,想出,3
+look up to,尊敬,3
+look down on,瞧不起,3
+cut down on,減少,3
+get rid of,擺脫,3
+make up for,彌補,3
+take after,長得像,3
+take up,開始從事、佔用,3
+put off,延後,3
+call off,取消,3
+break down,故障、崩潰,3
+break up,分手、解散,3
+figure out,弄清楚,3
+point out,指出,3
+turn out,結果是,3
+carry on,繼續,3
+carry out,執行,3
+drop by,順道拜訪,3
+stop by,順道停留,3
+see off,送行,3
+settle down,安頓下來,3
+show around,帶人參觀,3
+wear out,穿壞、使疲憊,3
+pass out,昏倒,3
+throw up,嘔吐,3
+come down with,染上（病）,3
+get over,康復、克服,3
+look into,調查,3
+bring up,提起、養育,3
+let down,使失望,3
+count on,依賴,3
+stick to,堅持,3
+sign up for,報名,3
+check out the view,看看風景,3
+stay over,過夜,3
+sleep in,睡到很晚,3
+doze off,打瞌睡,3
+eat in,在家吃,3
+pig out,大吃特吃,3
+split the bill,平分帳單,3
+foot the bill,買單,3
+shop around,貨比三家,3
+sell out,賣光,3
+rip off,敲竹槓,3
+pay off,還清、有回報,3
+save up,存錢,3
+splurge on,揮霍在,3
+be short of,缺少,3
+in a hurry,匆忙,3
+in the mood for,想要,3
+on a budget,預算有限,3
+on the house,店家招待,3
+off the beaten track,人跡罕至的,3
+once in a while,偶爾,3
+every now and then,不時,3
+sooner or later,遲早,3
+for the time being,暫時,3
+in the long run,長遠來看,3
+at the last minute,最後一刻,3
+ahead of schedule,提前,3
+behind schedule,進度落後,3
+around the clock,日以繼夜,3
+from scratch,從頭開始,3
+on second thought,再想一想,3
+to be honest,老實說,3
+as a matter of fact,事實上,3
+by all means,當然可以,3
+it depends,看情況,3
+no wonder,難怪,3
+so far so good,目前為止還不錯,3
+better late than never,遲做總比不做好,3
+make yourself at home,當自己家,3
+take your time,慢慢來,3
+keep an eye on,留意、看著,3
+give someone a hand,幫忙,3
+give someone a ride,載某人一程,3
+keep in touch,保持聯絡,3
+lose track of time,忘了時間,3
+make ends meet,收支平衡,3
+get some fresh air,透透氣,3
+hit the road,上路出發,3
+call it a day,今天到此為止,3
+a piece of cake,很簡單的事,3
+under the weather,身體不舒服,3
+feel at home,感到自在,3
+jet lag,時差,3
+motion sickness,暈車暈船,3
+food poisoning,食物中毒,3
+travel insurance,旅遊保險,3
+emergency exit,緊急出口,3
+window seat,靠窗座位,3
+aisle seat,靠走道座位,3
+connecting flight,轉機航班,3
+baggage allowance,行李限額,3
+duty-free shop,免稅店,3
+customs declaration,海關申報,3
+guided tour,導覽行程,3
+peak season,旺季,3
+off season,淡季,3
+bed and breakfast,民宿,3
+late checkout,延後退房,3
+set menu,套餐,3
+side dish,配菜,3
+main course,主菜,3
+takeout,外帶,3
+leftovers,剩菜,3
+best before date,賞味期限,3
+money back guarantee,退款保證,3
+lost property,遺失物,3
+pedestrian crossing,行人穿越道,3
+dead end,死路,3
+shortcut,捷徑,3
 reimburse,報銷費用,4
 audit,稽核,4
 merger,合併,4
