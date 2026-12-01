@@ -15,6 +15,7 @@ async ({runs,acc,mode,cls,diff})=>{
       drain();
       if($("#again")){ended=true;break}
       try{
+      if($('#fight')){$('#fight').click();continue}
       if(B){
         if($("#cont")){$("#cont").click();continue}
         if(B.lock){drain();continue}

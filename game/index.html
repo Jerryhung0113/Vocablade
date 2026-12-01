@@ -191,6 +191,9 @@ html.fit .btn{min-height:46px;padding:8px 16px}
 #qcard .exp{font-size:14px;padding:8px 10px}
 .mini{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--gold);background:transparent;color:var(--gold);min-height:26px;white-space:nowrap}
 html.fit .btop .stage{--sh:clamp(92px,calc(100vh - 520px),190px);--sh:clamp(92px,calc(100dvh - 520px),190px);height:var(--sh)}
+html.fit .btop .stage.big{--sh:clamp(140px,calc(100vh - 410px),300px);--sh:clamp(140px,calc(100dvh - 410px),300px)}
+html.fit .btop .stage.big .px{max-width:44vw}
+html.fit .btop .stage.big .px.boss{max-width:52vw}
 html.fit .btop .stage .px{height:calc(var(--sh) - 28px)}
 html.fit .btop .stage .px.boss{height:calc(var(--sh) - 14px)}
 html.fit .btop .stage svg{height:calc(var(--sh) - 30px)}
@@ -546,7 +549,7 @@ function codex(tab){fit(1);sceneFx();
 function howTo(){fit(1);sceneFx();
   app.innerHTML='<h2>怎麼玩</h2><div class="card long"><h3>戰鬥</h3><p>每一回合出一題。答對，你攻擊怪物；答錯或超過時間，怪物攻擊你。</p><p>2.5 秒內答對是暴擊，傷害加倍。連續答對會累積連擊，每一層連擊多 1 點傷害。</p>'
    +'<h3>路線</h3><p>每一層有 6 步，最後一步是魔王。整層的地圖一開始就看得到，包含每個節點是什麼、怪物的數值和特性。每走一步只能前往跟目前位置相連的節點，所以要先看好整條路線。</p>'
-   +'<h3>怪物</h3><p>每種怪物有自己的能力，例如錯字史萊姆專出拼字題、零用金小偷會在你答錯時偷金幣。進入戰鬥前，在地圖上點節點就能先看到。越下層會出現越多種怪物。</p><h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
+   +'<h3>怪物</h3><p>每種怪物有自己的能力，例如錯字史萊姆專出拼字題、零用金小偷會在你答錯時偷金幣。進入戰鬥前，在地圖上點節點就能先看到。越下層會出現越多種怪物。</p><h3>開始戰鬥</h3><p>進入戰鬥後會先停在準備畫面，可以慢慢看場景和怪物的能力。按「開始戰鬥」才會出第一題、開始倒數。</p><h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
    +'<h3>題目</h3><p>開局選難度，決定單字等級（共 5 級）。第 1 層只考單字，第 2 層加入搭配詞和拼字，第 3 層加入文法。答錯的單字會記進錯題本，之後更常出現，答對兩次才會移除。</p>'
    +'<h3>無限迴廊</h3><p>打倒魔王後繼續往下，沒有盡頭，比誰走得遠。所有怪物和魔王都會出現。第 4 層起怪物可能有兩種能力，每 3 層多一條整局有效的詛咒。</p><h3>存檔</h3><p>每次回到地圖畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
@@ -678,7 +681,26 @@ function startBattle(e){
   if(ht(e,"hoard")){const st=Math.min(10,R.gold);R.gold-=st;e.took=st;if(st)B.note="盤點倉鼠偷走了 "+st+" 金幣。"}
   if(ht(e,"audit2")){const st=Math.floor(R.gold*0.3);R.gold-=st;if(st)B.note="國稅局巨人先扣了你 "+st+" 金幣。"}
   if(ht(e,"wall"))e.block=3;
-  const my=tk;battleIntro(e,()=>{if(my===tk&&B&&B.e===e)nextQ()});
+  ready(e);
+}
+/* The top of the battle screen: HP bars and the scene with both characters. Used by the ready screen and by every question. */
+function battleTop(e,info,big){
+  return '<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
+   +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
+   +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
+   +'<div class="'+stageCls()+big+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
+   +'</div>';
+}
+/* Ready screen: shown when a battle begins. Nothing is timed until the player taps the button, so they can look at the scene first. */
+function ready(e){fit(1);sceneFx();
+  const boss=e.kind==="boss",lab=boss?"魔王":(e.kind==="elite"?"菁英怪":"遭遇");
+  app.innerHTML=battleTop(e,"",' big')
+   +'<div class="card tight" style="text-align:center;gap:4px"><p class="sub" style="letter-spacing:.3em;color:var(--gold)">'+lab+'</p><h2 style="margin:0">'+esc(e.name)+'</h2>'
+   +'<p class="sub">生命 '+e.hp+'　攻擊 '+e.atk+'</p>'+(e.trait?'<p style="font-size:14.5px">'+esc(traitText(e))+'</p>':'')+(B.note?'<p style="font-size:14px;color:var(--red)">'+esc(B.note)+'</p>':'')+'</div>'
+   +'<button class="btn" id="fight">開始戰鬥</button>';
+  on("fight",()=>{if(B&&B.e===e&&!B.q)nextQ()});
+  on("pause",()=>{if(window.confirm("要暫停離開嗎？這場戰鬥下次會從頭重打。"))title()});
+  wire(true);
 }
 function nextQ(){fit(1);
   if(!R||!B)return;
@@ -694,11 +716,7 @@ function nextQ(){fit(1);
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
   const info=(B.note?B.note+'　':'')+(shock?'突發事件！這題只有 4 秒　':'')+(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):'')+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'');
-  app.innerHTML='<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
-   +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
-   +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
-   +'<div class="'+stageCls()+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
-   +'</div>'
+  app.innerHTML=battleTop(e,info,"")
    +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用字典跳過</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
   on("skip",()=>{if(B.lock)return;B.skip=false;stopT();nextQ()});
@@ -871,6 +889,7 @@ function endRun(win){fit(1);sceneFx();
 }
 document.addEventListener("keydown",ev=>{
   if(!B)return;
+  const fg=document.getElementById("fight");if(fg){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();fg.click()}return}
   const c=document.getElementById("cont");
   if(c){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();c.click()}return}
   if(B.lock)return;
