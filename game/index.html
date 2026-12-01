@@ -863,8 +863,8 @@ function reward(kind,name,g){fit(1);sceneFx();
   const opts=[];
   const boons=shuf([["回復 8 生命",()=>heal(8)],["獲得 15 金幣",()=>{gain(15)}],["生命上限 +4",()=>{R.maxhp+=4;heal(4)}]]);
   if(Math.random()<0.25)boons.unshift(["攻擊 +1",()=>{R.atk++}]);
-  const nRel=kind==="battle"?(Math.random()<0.5?1:0):3;
-  freeRelics(nRel,kind==="battle"?[75,22,3]:(kind==="elite"?[40,45,15]:[30,45,25]),kind==="boss").forEach(id=>opts.push({tag:"道具・"+rar(id)[0],rc:rar(id)[1],ic:id,t:RELICS[id][0],d:RELICS[id][1],f:()=>addRelic(id)}));
+  const nRel=kind==="battle"?(Math.random()<0.5?1:0):(kind==="elite"?1:3);
+  freeRelics(nRel,kind==="battle"?[75,22,3]:(kind==="elite"?[50,35,15]:[30,45,25])).forEach(id=>opts.push({tag:"道具・"+rar(id)[0],rc:rar(id)[1],ic:id,t:RELICS[id][0],d:RELICS[id][1],f:()=>addRelic(id)}));
   let bi=0;while(opts.length<3&&bi<boons.length){const b=boons[bi++];opts.push({tag:"補給",t:b[0],d:"",f:b[1]})}
   let h=hud()+'<h2>打倒了'+esc(name)+'</h2><p class="sub">獲得 '+g+' 金幣。'+(kind==="boss"?'往下一層前會回復一部分生命。':'')+'選一個獎勵：</p><div class="list">';
   opts.forEach((o,i)=>{h+='<button class="pick" data-o="'+i+'"'+(o.rc?' style="border-color:'+o.rc+'"':'')+'><span class="tag"'+(o.rc?' style="color:'+o.rc+'"':'')+'>'+o.tag+'</span><span class="t">'+(o.ic?ico(o.ic,22):'')+esc(o.t)+'</span>'+(o.d?'<span class="sub">'+esc(o.d)+'</span>':'')+'</button>'});
