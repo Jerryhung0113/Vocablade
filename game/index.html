@@ -96,6 +96,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #qcard .big{font-size:24px;padding:0}
 #qcard .big.en{font-size:21px}
 .fb{min-height:22px}
+.mapsvg{width:100%;max-width:340px;height:auto;align-self:center;display:block}
+.nd{cursor:pointer}
+.nd text{font-family:var(--body);font-weight:700;font-size:17px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.nd:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{stroke-width:7;stroke-opacity:.55}}
+@media (prefers-reduced-motion: reduce){.pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -208,8 +215,8 @@ function monSvg(look,big,sz){
   return '<svg viewBox="0 0 120 104" width="'+s+'" height="'+Math.round(s*104/120)+'" role="img" aria-label="怪物">'+horns+body+crown+eyes+mouth+'</svg>';
 }
 function newLook(){return {c:MCOL[rnd(MCOL.length)],s:rnd(4),e:rnd(3)===0?1:2,h:rnd(2),m:rnd(2)}}
-function mkEnemy(kind){
-  const f=R.floor,st=R.step;
+function mkEnemy(kind,st){
+  const f=R.floor;st=st||R.step;
   if(kind==="boss")return {kind:kind,name:BOSS[f-1],hp:28+f*18,atk:4+f*3,trait:null,look:newLook()};
   const tr=Object.keys(TRAITS).filter(t=>f>1||(t!=="col"&&t!=="spell"));
   const e={kind:kind,name:NAMES[rnd(NAMES.length)],hp:Math.round(7+f*7+st*2),atk:3+f*3,trait:null,look:newLook()};
@@ -296,10 +303,10 @@ function title(){
 }
 function howTo(){
   app.innerHTML='<h2>怎麼玩</h2><div class="card"><h3>戰鬥</h3><p>每一回合出一題。答對，你攻擊怪物；答錯或超過時間，怪物攻擊你。</p><p>2.5 秒內答對是暴擊，傷害加倍。連續答對會累積連擊，每一層連擊多 1 點傷害。</p>'
-   +'<h3>路線</h3><p>每一層有 6 步，最後一步是魔王。每一步從幾扇門裡選一扇：戰鬥、菁英、商店、休息或事件。</p>'
+   +'<h3>路線</h3><p>每一層有 6 步，最後一步是魔王。整層的地圖一開始就看得到，包含每個節點是什麼、怪物的數值和特性。每走一步只能前往跟目前位置相連的節點，所以要先看好整條路線。</p>'
    +'<h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
    +'<h3>題目</h3><p>開局選難度，決定單字等級（共 5 級）。第 1 層只考單字，第 2 層加入搭配詞和拼字，第 3 層加入文法。答錯的單字會記進錯題本，之後更常出現，答對兩次才會移除。</p>'
-   +'<h3>存檔</h3><p>每到選門的畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
+   +'<h3>存檔</h3><p>每次回到地圖畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
 }
 function wrongBook(){
@@ -334,43 +341,88 @@ function startRun(c,diff){
   c.relics.forEach(addRelic);
   map();
 }
-function mkDoors(){
-  const f=R.floor,st=R.step;
-  if(st>=STEPS)return [{k:"boss",e:mkEnemy("boss")}];
-  let kinds;
-  if(st===1)kinds=["battle","battle"];
-  else if(st===STEPS-1)kinds=["rest",Math.random()<0.5?"elite":"battle","shop"];
-  else{
-    const pool=["battle","battle","battle","elite","event","event","shop","rest"];
-    kinds=["battle"];
-    while(kinds.length<3){const k=pool[rnd(pool.length)];if(k==="battle"||kinds.indexOf(k)<0)kinds.push(k)}
-    shuf(kinds);
+function mkMap(){
+  const rows=[];
+  for(let r=0;r<STEPS-1;r++){
+    const lanes=shuf([0,1,2]).slice(0,Math.random()<0.45?2:3).sort();
+    const row=lanes.map(l=>{
+      let k="battle";
+      if(r>0){const pool=["battle","battle","battle","event","event","shop","rest"];if(r>=2)pool.push("elite","elite");k=pool[rnd(pool.length)]}
+      return {l:l,k:k,to:[]};
+    });
+    if(r>0&&!row.some(n=>n.k==="battle"||n.k==="elite"))row[rnd(row.length)].k="battle";
+    if(r===STEPS-2&&!row.some(n=>n.k==="rest"))row[rnd(row.length)].k="rest";
+    row.forEach(n=>{if(n.k==="battle"||n.k==="elite")n.e=mkEnemy(n.k,r+1)});
+    rows.push(row);
   }
-  return kinds.map(k=>(k==="battle"||k==="elite")?{k:k,e:mkEnemy(k)}:{k:k});
+  rows.push([{l:1,k:"boss",e:mkEnemy("boss",STEPS),to:[]}]);
+  for(let r=0;r<rows.length-1;r++){
+    const a=rows[r],b=rows[r+1];
+    a.forEach(n=>{
+      b.forEach((m,j)=>{if(b.length===1||Math.abs(n.l-m.l)<=1)n.to.push(j)});
+      if(!n.to.length){let best=0;b.forEach((m,j)=>{if(Math.abs(m.l-n.l)<Math.abs(b[best].l-n.l))best=j});n.to.push(best)}
+    });
+    b.forEach((m,j)=>{if(!a.some(n=>n.to.indexOf(j)>=0)){let best=0;a.forEach((n,i)=>{if(Math.abs(n.l-m.l)<Math.abs(a[best].l-m.l))best=i});a[best].to.push(j)}});
+  }
+  return rows;
 }
-function map(){
+function reach(){
+  const all=R.map[R.step-1].map((n,i)=>i);
+  if(R.step===1)return all;
+  const p=R.map[R.step-2][R.path[R.step-2]];
+  return p?p.to:all;
+}
+function map(sel){
   stopT();B=null;
-  if(!R.doors)R.doors=mkDoors();
+  if(!R.path)R.path=[];
+  if(!R.map)R.map=mkMap();
   saveRun();
+  const can=reach(),cur=R.step-1;
+  if(sel==null&&can.length===1)sel=cur+"-"+can[0];
+  const X=[56,160,264],Y=r=>44+(STEPS-1-r)*66,H=44+(STEPS-1)*66+40;
+  const LB={battle:"戰",elite:"菁",boss:"王",shop:"商",rest:"休",event:"？"},CL={battle:"#7fb4e6",elite:"#ef6a5b",boss:"#ef6a5b",shop:"#e2b659",rest:"#7fd08c",event:"#b79cf0"};
   const T={battle:"戰鬥",elite:"菁英戰",boss:"魔王",shop:"商店",rest:"休息處",event:"事件"};
-  const D={shop:"用金幣買補給和道具。",rest:"回復生命，或鍛鍊攻擊。",event:"不知道會遇到什麼。"};
-  let h=hud()+'<h2>'+(R.step>=STEPS?'魔王的房間':'選一扇門')+'</h2><div class="list">';
-  R.doors.forEach((d,i)=>{
-    let sub=D[d.k]||"";
-    if(d.e)sub=d.e.name+"　生命 "+d.e.hp+"　攻擊 "+d.e.atk+(d.e.trait?"　"+TRAITS[d.e.trait][0]+"："+TRAITS[d.e.trait][1]:"")+(d.k==="elite"?"。獎勵是三選一的道具。":"");
-    h+='<button class="pick" data-d="'+i+'"><span class="tag">'+T[d.k]+'</span><span class="sub" style="color:var(--ink)">'+esc(sub)+'</span></button>';
-  });
-  app.innerHTML=h+'</div><button class="btn ghost" id="quit">存檔離開，下次再繼續</button>';
-  on("quit",title);
-  app.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{
-    const d=R.doors[+b.dataset.d];R.doors=null;
-    if(d.e)startBattle(d.e);else if(d.k==="shop")shop();else if(d.k==="rest")rest();else eventScene();
+  const D={shop:"用金幣買補給和道具。",rest:"回復生命，或鍛鍊攻擊。",event:"不知道會遇到什麼。可能有好處，也可能有風險。"};
+  const px=n=>n.k==="boss"?160:X[n.l];
+  let ed="",nd="";
+  R.map.forEach((row,r)=>row.forEach((n,i)=>{
+    const x=px(n),y=Y(r);
+    n.to.forEach(j=>{
+      const m=R.map[r+1][j];
+      const walked=r+1<cur&&R.path[r]===i&&R.path[r+1]===j,open=r===cur-1&&R.path[r]===i,first=false;
+      ed+='<line x1="'+x+'" y1="'+y+'" x2="'+px(m)+'" y2="'+Y(r+1)+'" stroke="'+(walked?"#e2b659":(open?"#e3efe6":"#2c4649"))+'" stroke-width="'+(walked||open?3:2)+'"'+(walked||open?'':' stroke-dasharray="4 5"')+'/>';
+    });
+    const done=r<cur&&R.path[r]===i,gone=r<cur&&R.path[r]!==i,av=r===cur&&can.indexOf(i)>=0,blocked=r===cur&&!av,isSel=sel===r+"-"+i,rad=n.k==="boss"?27:21;
+    nd+='<g class="nd'+(av?' can':'')+'" data-n="'+r+'-'+i+'" role="button" tabindex="0" aria-label="'+T[n.k]+'" opacity="'+(gone||blocked?0.3:1)+'">'
+      +(isSel?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad+7)+'" fill="none" stroke="#e3efe6" stroke-width="2"/>':'')
+      +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(done?CL[n.k]:"#17272a")+'" stroke="'+(av?"#e2b659":CL[n.k])+'" stroke-width="'+(av?4:2)+'"/>'
+      +'<text x="'+x+'" y="'+y+'" fill="'+(done?"#10201f":CL[n.k])+'">'+LB[n.k]+'</text></g>';
   }));
-  wire();
+  let info='<p class="sub">金框是現在可以前往的節點。點任何一個節點都能先看內容，再決定路線。</p>';
+  if(sel!=null){
+    const p=sel.split("-"),r=+p[0],i=+p[1],n=R.map[r]&&R.map[r][i];
+    if(n){
+      let t=D[n.k]||"";
+      if(n.e)t=n.e.name+"　生命 "+n.e.hp+"　攻擊 "+n.e.atk+(n.e.trait?"　"+TRAITS[n.e.trait][0]+"："+TRAITS[n.e.trait][1]:"")+(n.k==="elite"?"。獎勵是三選一的道具。":(n.k==="boss"?"。":"。"));
+      const ok=r===cur&&can.indexOf(i)>=0;
+      info='<p><b style="color:'+CL[n.k]+'">第 '+(r+1)+' 步　'+T[n.k]+'</b></p><p>'+esc(t)+'</p>'+(ok?'<button class="btn" id="gonode" data-i="'+i+'">前往</button>':'<p class="sub">'+(r<cur?'已經走過這一步了。':(r===cur?'從你現在的位置走不到這裡。':'還沒走到這一步，先看看就好。'))+'</p>');
+    }
+  }
+  app.innerHTML=hud()+'<h2>'+(R.step>=STEPS?'魔王的房間':'選擇路線')+'</h2>'
+   +'<div class="card tight"><svg class="mapsvg" viewBox="0 0 320 '+H+'" role="group" aria-label="這一層的地圖">'+ed+nd+'</svg>'
+   +'<p class="sub" style="text-align:center">戰 戰鬥　菁 菁英　商 商店　休 休息　？ 事件　王 魔王</p></div>'
+   +'<div class="card tight" id="ninfo">'+info+'</div><button class="btn ghost" id="quit">存檔離開，下次再繼續</button>';
+  app.querySelectorAll("[data-n]").forEach(g=>{const f=()=>map(g.dataset.n);g.addEventListener("click",f);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
+  on("gonode",()=>{
+    const i=+document.getElementById("gonode").dataset.i,n=R.map[cur][i];R.path[cur]=i;
+    if(n.e)startBattle(JSON.parse(JSON.stringify(n.e)));else if(n.k==="shop")shop();else if(n.k==="rest")rest();else eventScene();
+  });
+  on("quit",title);
+  wire(sel!=null);
 }
 function advance(){
-  R.step++;R.doors=null;R.shop=null;R.ev=null;
-  if(R.step>STEPS){R.floor++;R.step=1;heal(Math.round(R.maxhp*0.4))}
+  R.step++;R.shop=null;R.ev=null;
+  if(R.step>STEPS){R.floor++;R.step=1;R.map=null;R.path=[];heal(Math.round(R.maxhp*0.4))}
   map();
 }
 
