@@ -145,7 +145,6 @@ function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("c
 let M={runs:0,best:0,bestFloor:0,wins:0,correct:0,wrong:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")M=Object.assign(M,o)}catch(e){}
 if(!M.wrong||typeof M.wrong!=="object")M.wrong={};
-if(!M.fix1){M.wins=Math.max(M.wins,1);M.bestFloor=Math.max(M.bestFloor,3);M.fix1=1}
 let DOC=null,syncNote="正在連線同步⋯";
 function setNote(t){syncNote=t;const e=document.getElementById("sync");if(e)e.textContent=t}
 function hhmm(){const d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
