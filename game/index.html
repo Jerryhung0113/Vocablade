@@ -536,14 +536,18 @@ function qTypes(e){
   if(e.kind==="boss")return f===1?["e2z","z2e","col"]:(f===2?["z2e","col","spell","gram"]:["gram","gram","col","spell","z2e"]);
   return f===1?["e2z","e2z","z2e"]:(f===2?["e2z","z2e","col","spell"]:["e2z","z2e","col","spell","gram"]);
 }
-function noteWrong(q){
-  if(q.word)M.wrong[q.word[0]]={t:"w",b:q.word[1],n:2};
-  else M.wrong[q.key]={t:"n",b:q.exp,n:1};
-  R.missed.push(q.exp);
+/* Wrong answers, time-outs, skipped and swapped questions all go into the wrong book, and it is saved at once so leaving in the middle of a battle does not lose them. */
+function bookIt(q){
+  if(!q)return;
+  if(q.word){delete M.wrong[q.word[0]];M.wrong[q.word[0]]={t:"w",b:q.word[1],n:2}}
+  else{delete M.wrong[q.key];M.wrong[q.key]={t:"n",b:q.exp,n:1}}
+  saveM();
 }
+function noteWrong(q){bookIt(q);R.missed.push(q.exp)}
 function noteRight(q){
   M.correct++;R.correct++;
-  if(q.word&&M.wrong[q.word[0]]){const e=M.wrong[q.word[0]];e.n=(e.n||1)-1;if(e.n<=0)delete M.wrong[q.word[0]]}
+  const k=q.word?q.word[0]:q.key;
+  if(k&&M.wrong[k]){const e=M.wrong[k];e.n=(e.n||1)-1;if(e.n<=0)delete M.wrong[k]}
 }
 
 function hud(mini){
@@ -600,7 +604,7 @@ function howTo(){fit(1);sceneFx();
 }
 function wrongBook(){fit(1);sceneFx();
   const ks=Object.keys(M.wrong).reverse();
-  let h='<h2>錯題本</h2><p class="sub">答錯的題目會記在這裡。單字之後會更常出現，在遊戲裡答對兩次就會移除。</p><div class="card wl">';
+  let h='<h2>錯題本</h2><p class="sub">答錯、時間到、跳過和換掉的題目都會記在這裡。單字之後會更常出現，答對兩次移除；句子再遇到並答對一次就移除。</p><div class="card wl">';
   if(!ks.length)h+='<p>目前沒有錯題。</p>';
   ks.forEach(k=>{const e=M.wrong[k];h+=e.t==="w"?'<p><b>'+esc(k)+'</b>'+spk(k)+'　'+esc(e.b)+'</p>':'<p style="white-space:pre-wrap">'+esc(e.b)+spk(String(e.b).split("\n")[0])+'</p>'});
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
@@ -769,9 +773,9 @@ function nextQ(){fit(1);
    +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用手札跳過</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+(q.type==="e2z"?spk(q.big):'')+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
   wireSpk();
-  on("skip",()=>{if(B.lock)return;B.skip=false;stopT();nextQ()});
+  on("skip",()=>{if(B.lock)return;B.skip=false;stopT();bookIt(B.q);nextQ()});
   B.note="";
-  on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;R.rr=B.reroll;stopT();nextQ()});
+  on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;R.rr=B.reroll;stopT();bookIt(B.q);nextQ()});
   on("pause",()=>{if(window.confirm("要暫停離開嗎？這場戰鬥下次會從頭重打。"))title()});
   wire(true);
   app.querySelectorAll(".stage .actor>.px,.stage .actor>svg").forEach(x=>{x.style.animationDelay="-"+(Date.now()%6000)+"ms"});
@@ -788,7 +792,7 @@ function cls(sel,c){const x=typeof sel==="string"?app.querySelector(sel):sel;if(
 function answer(k){
   if(!B||B.lock)return;B.lock=true;stopT();
   const q=B.q,e=B.e,el=(Date.now()-B.t0)/1000,good=k===q.ans,fb=document.getElementById("fb"),my=tk;
-  if(k<0&&B.hg){B.hg=false;B.lock=false;nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動：時間到不算錯，換一題。"}return}
+  if(k<0&&B.hg){B.hg=false;B.lock=false;bookIt(q);nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動：時間到不算錯，換一題。"}return}
   R.asked++;B.turn++;say(q.say);
   app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
   const sk=document.getElementById("skip");if(sk)sk.remove();
