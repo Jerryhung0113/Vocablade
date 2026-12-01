@@ -267,12 +267,12 @@ const RELICS={
 const RAR={c:["普通","#9fb3b0",35],r:["稀有","#6fb1ff",55],l:["傳說","#f0b94a",90]};
 function rar(id){return RAR[(RELICS[id]&&RELICS[id][2])||"c"]}
 const CLASSES=[
- {id:"acct",col:"#3fae8a",name:"守護者",hp:30,atk:4,relics:[],desc:"每場戰鬥後回復 2 生命。"},
+ {id:"acct",col:"#3fae8a",name:"守護者",hp:30,atk:4,relics:[],desc:"每場戰鬥後回復生命上限的 10%。"},
  {id:"trader",col:"#c9a23f",name:"狂戰士",hp:28,atk:4,relics:["hammer"],desc:"起始道具：雷霆重槌（暴擊傷害 3 倍）。"},
  {id:"auditor",col:"#4f97de",name:"鑑定師",hp:28,atk:4,relics:["lens"],desc:"起始道具：真視之鏡（每題劃掉一個錯誤選項）。"},
  {id:"mkt",col:"#e6c23a",name:"劍舞者",hp:30,atk:4,relics:[],desc:"連續答對的傷害加成加倍。"},
  {id:"eng",col:"#8a8f98",name:"機關師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次。"},
- {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店七折、多賣一件，休息多回五成，每層送 15 金幣。"}
+ {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店7折且多一件商品，休息多恢復50%，每層送 15 金幣。"}
 ];
 const OLDCLS={"會計師": "守護者", "交易員": "狂戰士", "稽核員": "鑑定師", "行銷企劃": "劍舞者", "工程師": "機關師", "人資": "旅行商人"}; /* class names before the 2026-12 rename, for saved runs */
 function fixRun(r){if(!r)return;const c=CLASSES.find(x=>x.id===r.cid);if(c)r.cls=c.name;else if(OLDCLS[r.cls])r.cls=OLDCLS[r.cls]}
@@ -867,7 +867,7 @@ function winBattle(){
   const g=gain((7+R.floor*4+rnd(6))*(kind==="boss"?3:(kind==="elite"?2:1))*(ht(e,"fat")?2:1)+(has("purse")?5:0))+(ht(e,"hoard")?(R.gold+=20,20):0);
   R.score+=Math.round((kind==="boss"?200:(kind==="elite"?80:30))*(1+0.5*(R.diff||0)));
   if(has("kit"))heal(4);
-  if(cid()==="acct")heal(2);
+  if(cid()==="acct")heal(Math.max(2,Math.round(R.maxhp*0.1)));
   if(!endless()){M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,R.floor)}saveM();
   if(kind==="boss"&&R.floor>=3&&!endless()){R.lastBoss=e.name;R.score+=Math.round((500)*(1+0.5*(R.diff||0)));endRun(true);return}
   reward(kind,e.name,g);
