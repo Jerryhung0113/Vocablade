@@ -168,6 +168,10 @@ html.fit .title-art{height:clamp(84px,17vh,150px)}
 html.fit .btn{min-height:46px;padding:8px 16px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .stats .row{font-size:14px}
+.cdx{gap:0}
+.ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ci:first-child{border-top:0}
+.cimg{flex:none;width:56px;height:56px;object-fit:contain;display:flex;align-items:center;justify-content:center}
 /* battle */
 .btop{display:flex;flex-direction:column;gap:8px}
 .btop .stage{border-radius:12px}
@@ -265,9 +269,9 @@ function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz
 function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
 const NAMES=["錯字史萊姆","報表蟲","加班惡靈","會議泥沼怪","逾期帳款怪","匯損幽靈","預算超支獸","文法石像","對帳差異鬼","零用金小偷"];
 const BOSS=["月結魔王","稽核魔王","九百分巨龍"];
-const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],spell:["拼字","只出拼字題"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["超支","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"]};
+const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],spell:["拼字","只出拼字題"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["超支","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"]};
 /* Each monster has its own fixed ability. FLOORS lists which monsters can appear on each floor, so harder question types only show up deeper. */
-const SIG={"錯字史萊姆":"spell","報表蟲":"armor","加班惡靈":"quick","會議泥沼怪":"mud","逾期帳款怪":"rage","匯損幽靈":"rev","預算超支獸":"fat","文法石像":"gram","對帳差異鬼":"col","零用金小偷":"steal","月結魔王":"quick","稽核魔王":"armor"};
+const SIG={"錯字史萊姆":"spell","報表蟲":"armor","加班惡靈":"quick","會議泥沼怪":"mud","逾期帳款怪":"rage","匯損幽靈":"rev","預算超支獸":"fat","文法石像":"gram","對帳差異鬼":"col","零用金小偷":"steal","月結魔王":"quick","稽核魔王":"armor","九百分巨龍":"final"};
 const FLOORS=[["錯字史萊姆","報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸"],["錯字史萊姆","報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸","匯損幽靈","會議泥沼怪","對帳差異鬼"],["報表蟲","加班惡靈","逾期帳款怪","零用金小偷","預算超支獸","匯損幽靈","會議泥沼怪","對帳差異鬼","文法石像","錯字史萊姆"]];
 const FLOORNAME=["","商店街","辦公大樓","地下金庫"];
 const MCOL=["#d9694f","#8a7fe0","#3fae8a","#d9628f","#4f97de","#c9a23f"];
@@ -449,9 +453,27 @@ function title(){fit(1);sceneFx();
   app.innerHTML='<h1>Vocablade</h1><p class="sub">用英文單字斬怪的 Roguelike。答對才能出手。每一局的路線、怪物和道具都不一樣，倒下就從頭來過。</p>'
    +'<div class="mon">'+(hasArt("boss_dragon_900")?'<img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="九百分巨龍">':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
    +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div></div>'
-   +'<div class="list">'+(M.run?'<button class="btn" id="res">繼續上一局（'+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'）</button><button class="btn ghost" id="go">放棄上一局，開始新的一局</button>':'<button class="btn" id="go">開始新的一局</button>')+'<button class="btn ghost" id="wb">錯題本（'+wn+'）</button><button class="btn ghost" id="how">怎麼玩</button></div><p class="sub" id="sync">'+esc(syncNote)+'</p>';
-  on("go",classPick);on("wb",wrongBook);on("how",howTo);
+   +'<div class="list">'+(M.run?'<button class="btn" id="res">繼續上一局（'+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'）</button><button class="btn ghost" id="go">放棄上一局，開始新的一局</button>':'<button class="btn" id="go">開始新的一局</button>')+'<button class="btn ghost" id="wb">錯題本（'+wn+'）</button><button class="btn ghost" id="cdx">圖鑑</button><button class="btn ghost" id="how">怎麼玩</button></div><p class="sub" id="sync">'+esc(syncNote)+'</p>';
+  on("go",classPick);on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("res",()=>{try{R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
+}
+/* Codex: every monster, boss, item and class with what it does. Built from the same tables the game uses, so it cannot go out of date. */
+function codex(tab){fit(1);sceneFx();
+  const tabs=[["mon","怪物"],["relic","道具"],["cls","職業"]];
+  let h='<h2>圖鑑</h2><div class="row" style="gap:6px">'+tabs.map(t=>'<button class="btn'+(t[0]===tab?'':' ghost')+'" data-t="'+t[0]+'" style="min-height:40px;padding:6px 8px">'+t[1]+'</button>').join("")+'</div><div class="card long cdx">';
+  const item=(img,name,tag,desc)=>'<div class="ci">'+(img||'<span class="cimg"></span>')+'<div><p><b>'+esc(name)+'</b>'+(tag?'　<span class="sub">'+esc(tag)+'</span>':'')+'</p><p class="sub">'+esc(desc)+'</p></div></div>';
+  const pic=f=>hasArt(f)?'<img class="cimg" src="'+artUrl(f)+'" alt="">':'';
+  if(tab==="mon"){
+    NAMES.forEach(n=>{const fl=[1,2,3].filter(f=>FLOORS[f-1].indexOf(n)>=0),t=SIG[n];h+=item(pic(ART_MON[n]),n,"第 "+fl.join("、")+" 層",t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力")});
+    BOSS.forEach((n,i)=>{const t=SIG[n];h+=item(pic(ART_MON[n]),n,"第 "+(i+1)+" 層魔王",t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力")});
+  }else if(tab==="relic"){
+    Object.keys(RELICS).forEach(id=>{h+=item(hasArt(ART_ICON[id])?'<img class="cimg" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg">'+ico(id,28)+'</span>',RELICS[id][0],"",RELICS[id][1])});
+  }else{
+    CLASSES.forEach(c=>{h+=item(pic(ART_HERO[c.name]),c.name,"生命 "+c.hp+"　攻擊 "+c.atk,c.desc+(c.relics.length?"　起始道具："+c.relics.map(id=>RELICS[id][0]).join("、"):"")+(c.lock?"　（"+c.lock+"）":""))});
+  }
+  app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
+  app.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>codex(b.dataset.t)));
+  on("bk",title);
 }
 function howTo(){fit(1);sceneFx();
   app.innerHTML='<h2>怎麼玩</h2><div class="card long"><h3>戰鬥</h3><p>每一回合出一題。答對，你攻擊怪物；答錯或超過時間，怪物攻擊你。</p><p>2.5 秒內答對是暴擊，傷害加倍。連續答對會累積連擊，每一層連擊多 1 點傷害。</p>'
@@ -586,10 +608,12 @@ function startBattle(e){
 function nextQ(){fit(1);
   if(!R||!B)return;
   const e=B.e;B.q=makeQ(qTypes(e),R.floor);B.lock=false;
-  const q=B.q;let secs=q.secs+(has("coffee")?3:0)-(e.trait==="quick"?2:0);secs=Math.max(4,secs);
+  const q=B.q;let secs=q.secs+(has("coffee")?3:0)-(e.trait==="quick"?2:0);
+  if(e.trait==="final"&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2}}
+  secs=Math.max(4,secs);
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(o)+'</button>'});
-  const info=(e.trait?TRAITS[e.trait][0]+'：'+TRAITS[e.trait][1]:'')+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'');
+  const info=(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':TRAITS[e.trait][0]+'：'+TRAITS[e.trait][1]):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(B.shield?'　盾牌可用':'');
   app.innerHTML='<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
    +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,STEPS)+'/'+STEPS+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
