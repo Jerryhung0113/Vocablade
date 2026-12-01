@@ -169,10 +169,11 @@ html.fit .btn{min-height:46px;padding:8px 16px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .stats .row{font-size:14px}
 .btn.b3{padding:8px 4px;font-size:14px}
-.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pick.cc{align-items:center;text-align:center;padding:8px 8px 10px;min-height:0;gap:1px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:max-content;align-content:start}
+.pick.cc{align-items:center;text-align:center;padding:8px 6px 10px;min-height:auto;gap:1px}
+html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .pick.cc .sub{font-size:12px;line-height:1.4}
-.cport{height:clamp(56px,11vh,96px);width:auto;display:flex;align-items:flex-end;justify-content:center;margin-bottom:2px}
+.cport{height:clamp(44px,10vh,96px);width:auto;display:flex;align-items:flex-end;justify-content:center;margin-bottom:2px}
 .cport svg{height:100%;width:auto}
 .cdx{gap:0}
 .ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -245,12 +246,12 @@ const RELICS={
 const RAR={c:["普通","#9fb3b0",35],r:["稀有","#6fb1ff",55],l:["傳說","#f0b94a",90]};
 function rar(id){return RAR[(RELICS[id]&&RELICS[id][2])||"c"]}
 const CLASSES=[
- {id:"acct",col:"#3fae8a",name:"會計師",hp:30,atk:4,relics:[],desc:"每場戰鬥後回復 2 生命，打持久戰最穩。"},
- {id:"trader",col:"#c9a23f",name:"交易員",hp:28,atk:4,relics:["hammer"],desc:"生命少，但暴擊傷害 3 倍。"},
- {id:"auditor",col:"#4f97de",name:"稽核員",hp:28,atk:4,relics:["lens"],desc:"每題先幫你劃掉一個錯誤選項。"},
+ {id:"acct",col:"#3fae8a",name:"會計師",hp:30,atk:4,relics:[],desc:"每場戰鬥後回復 2 生命。"},
+ {id:"trader",col:"#c9a23f",name:"交易員",hp:28,atk:4,relics:["hammer"],desc:"暴擊傷害 3 倍。"},
+ {id:"auditor",col:"#4f97de",name:"稽核員",hp:28,atk:4,relics:["lens"],desc:"每題先劃掉一個錯誤選項。"},
  {id:"mkt",col:"#e6c23a",name:"行銷企劃",hp:30,atk:4,relics:[],desc:"連擊每層多 1 點傷害。"},
- {id:"eng",col:"#8a8f98",name:"工程師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次，不受罰。"},
- {id:"hr",col:"#a77fd6",name:"人資",hp:28,atk:4,relics:[],desc:"商店打七折，休息處回復量多五成。"}
+ {id:"eng",col:"#8a8f98",name:"工程師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次。"},
+ {id:"hr",col:"#a77fd6",name:"人資",hp:28,atk:4,relics:[],desc:"商店七折，休息回復多五成。"}
 ];
 function cid(){if(!R)return "";if(R.cid)return R.cid;const c=CLASSES.find(x=>x.name===R.cls);return c?c.id:""}
 const ICONS={
