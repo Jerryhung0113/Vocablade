@@ -93,8 +93,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .px{display:block;height:auto;width:auto;max-width:100%;user-select:none;-webkit-user-drag:none}
 .stage .px{height:118px;max-width:180px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
 .stage .px.boss{height:134px;max-width:200px}
-.stage.f1,.stage.f2,.stage.f3{height:150px;background-size:cover;background-position:center bottom;background-repeat:no-repeat}
-.stage.f1::before,.stage.f2::before,.stage.f3::before{display:none}
+.stage.fbg{height:150px;background-size:cover;background-position:center bottom;background-repeat:no-repeat}
+.stage.fbg::before{display:none}
 .mon.hit .px,#hero.hurt .px{animation:hit .4s}
 /* --- battle effects --- */
 @keyframes bob{50%{transform:translateY(-3px)}}
@@ -298,14 +298,14 @@ function artUrl(f){return ART_DIR+f+".webp"}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=[].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),["bg_floor1","bg_floor2","bg_floor3"]);
+  const all=[].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:10},(x,i)=>"bg_floor"+(i+1)));
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
   all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
 }
 function heroArt(cls,col){const f=ART_HERO[cls];return hasArt(f)?'<img class="px" src="'+artUrl(f)+'" alt="你的角色">':heroSvg(col)}
 function monArt(e,sz){const f=ART_MON[String(e.name).replace(/^菁英/,"")],big=e.kind==="boss";return hasArt(f)?'<img class="px'+(big?' boss':'')+'" src="'+artUrl(f)+'" alt="'+esc(e.name)+'">':monSvg(e.look,big,sz)}
-function stageCls(){const f=bgFloor();return hasArt("bg_floor"+f)?'stage f'+f:'stage'}
+function stageCls(){const f=bgFloor();return hasArt("bg_floor"+f)?'stage fbg':'stage'}
 function stageBg(){const f=bgFloor();return hasArt("bg_floor"+f)?' style="background-image:url('+artUrl("bg_floor"+f)+')"':''}
 function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz||18)+8);return '<img class="ico" src="'+artUrl(af)+'" width="'+z+'" height="'+z+'" alt="">'}return '<svg class="ico" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[id]||'<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>')+'</svg>'}
 function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
@@ -327,7 +327,15 @@ const FLOORS=[F1,F2,F3];
 const BOSSES=[["末日曆魔","四臂書魔","鐵面巨人"],["審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝"],["黃金智龍","三首魔蛇","紅筆死神"]];
 /* Second abilities a monster can pick up deep in the endless mode. Only ones that do not change the question type. */
 const EXTRA=["quick","armor","rage","steal","regen","staple","punch","tax","inflate","swing","spam","mud"];
-const FLOORNAME=["","商店街","辦公大樓","地下金庫"];
+/* Scenes 1-10 use bg_floor1..10. Scene 3 (the vault) is kept for the last floor. A scene whose picture is missing is left out. */
+const FLOORNAME=["","台北｜商店街","辦公大樓","地下金庫","東京｜霓虹街頭","紐約｜地鐵站","倫敦｜雨天街角","巴黎｜咖啡街","首爾｜夜市巷弄","杜拜｜空中大廳","香港｜天台夜景"];
+function pickScenes(mode){
+  const ok=[1,2,4,5,6,7,8,9,10].filter(i=>hasArt("bg_floor"+i)),v=hasArt("bg_floor3");
+  let a=shuf(ok);
+  if(mode==="endless"){if(v)a.push(3);return a.length?a:null}
+  a=a.slice(0,v?2:3);if(v)a.push(3);
+  return a.length===3?a:null;
+}
 const MCOL=["#d9694f","#8a7fe0","#3fae8a","#d9628f","#4f97de","#c9a23f"];
 const STEPS=6,KEY="ledger-dungeon-v1";
 
@@ -398,7 +406,7 @@ let R=null,B=null,tk=0,tmr=null;
 /* Endless record: deeper floor wins, then further step, then higher score. */
 function endBetter(f,st,sc){const a=M.endF||0,b=M.endS||0,c=M.endScore||0;return f>a||(f===a&&(st>b||(st===b&&sc>c)))}
 const CURSES={time:["倒數加快","所有題目作答時間 -1 秒"],shop:["物價飛漲","商店價格 +25%"],rest:["淺眠","休息處回復量減半"],atk:["狂暴之月","怪物攻擊 +1"],hp:["怪物增生","怪物生命 +15%"],gold:["貧困","金幣收入 -25%"]};
-function bgFloor(){return R?((R.floor-1)%3)+1:0}
+function bgFloor(){if(!R)return 0;const a=R.scenes;return a&&a.length?a[(R.floor-1)%a.length]:((R.floor-1)%3)+1}
 function saveRun(){try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
 function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
 function has(id){return R.relics.indexOf(id)>=0&&!(B&&B.off&&B.off.indexOf(id)>=0)}
@@ -604,6 +612,7 @@ function diffPick(c){fit(1);sceneFx();
 function startRun(c,diff,mode){
   tk++;
   R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
+  R.scenes=pickScenes(R.mode);
   c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
   floorIntro(()=>map());
 }

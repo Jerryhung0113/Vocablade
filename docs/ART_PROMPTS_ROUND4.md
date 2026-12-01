@@ -1,6 +1,6 @@
-# Vocablade 生圖提示詞（第四輪，共 11 張）
+# Vocablade 生圖提示詞（第四輪，共 18 張）
 
-職業、道具改成奇幻風的名字之後，這 11 張圖和新名字對不上，所以重畫。每一段都是組好的完整提示詞，整段複製貼上就能用。
+職業、道具改成奇幻風的名字之後，這 11 張圖和新名字對不上，所以重畫。另外新增 7 張不同國家城市風格的場景。每一段都是組好的完整提示詞，整段複製貼上就能用。
 
 ## 先看這五點
 
@@ -86,5 +86,51 @@ Detailed 16-bit style pixel art for a 2D game. Rich, saturated colors with a war
 
 ```
 Detailed 16-bit style pixel art for a 2D game. Rich, saturated colors with a warm retro fantasy adventure mood. Clean pixel clusters, soft dithering for shading, a dark outline around characters, clear light source from the upper left. Consistent pixel size across the whole image, no blur, no anti-aliasing, no gradients, no text. A game item icon: an old thread-bound martial arts manual with a soft dark-blue cover, a blank white vertical title strip on the front, slightly worn corners, bound with white string along the right edge. Single object, centered, three-quarter view, bold readable silhouette. No glow, no smoke and no drop shadow on the background. Plain flat solid bright green (#00FF00) background, one uniform color with no gradient and no texture, for easy removal. Square image. No text, no frame. Output the final image as a PNG file, not JPG, with no compression artifacts.
+```
+
+## 場景（7 張）
+
+橫幅的背景圖，不用去背，所以沒有綠色背景。生圖時比例請選 16:9（橫的）。生好一張，那個城市就會自動出現在遊戲裡；還沒生的城市遊戲會先跳過。
+
+### 12. 東京｜霓虹街頭（bg_floor4.png）
+
+```
+Detailed 16-bit style pixel art for a 2D game. Rich, saturated colors with a warm retro city mood. Clean pixel clusters, soft dithering for shading, a dark outline around objects, clear light source from the upper left. Consistent pixel size across the whole image, no blur, no anti-aliasing, no gradients, no text. A narrow modern Tokyo back street at night. Tall vertical neon signboards in pink, blue and yellow, a row of glowing vending machines, utility poles with tangled overhead wires, small restaurant fronts with fabric door curtains and paper lanterns, a parked bicycle, wet asphalt reflecting the lights. Wide landscape scene, 16:9, with no people and no characters. The bottom quarter is an empty flat ground where characters will stand, seen straight from the side. All signs are blank colored shapes with no letters. No real landmark buildings. No text, no readable letters in any language, no logos, no watermark. Output the final image as a PNG file, not JPG, with no compression artifacts.
+```
+
+### 13. 紐約｜地鐵站（bg_floor5.png）
+
+```
+Detailed 16-bit style pixel art for a 2D game. Rich, saturated colors with a warm retro city mood. Clean pixel clusters, soft dithering for shading, a dark outline around objects, clear light source from the upper left. Consistent pixel size across the whole image, no blur, no anti-aliasing, no gradients, no text. A New York style subway station platform. White rectangular wall tiles with a colored tile stripe, dark green riveted steel columns, a yellow safety line along the platform edge, a wooden bench, a trash can, colorful abstract graffiti shapes on one wall, warm ceiling lamps, the dark tunnel opening on one side. Wide landscape scene, 16:9, with no people and no characters. The bottom quarter is an empty flat ground where characters will stand, seen straight from the side. All signs are blank colored shapes with no letters. No real landmark buildings. No text, no readable letters in any language, no logos, no watermark. Output the final image as a PNG file, not JPG, with no compression artifacts.
+```
+
+### 14. 倫敦｜雨天街角（bg_floor6.png）
+
+```
+Detailed 16-bit style pixel art for a 2D game. Rich, saturated colors with a warm retro city mood. Clean pixel clusters, soft dithering for shading, a dark outline around objects, clear light source from the upper left. Consistent pixel size across the whole image, no blur, no anti-aliasing, no gradients, no text. A London style street corner on a rainy evening. Red-brick terraced buildings with white window frames, a classic red telephone box, black iron street lamps glowing warmly, a black iron fence, a pub-style shop front with a blank hanging sign, grey cloudy sky, shiny wet cobblestones with puddles. Wide landscape scene, 16:9, with no people and no characters. The bottom quarter is an empty flat ground where characters will stand, seen straight from the side. All signs are blank colored shapes with no letters. No real landmark buildings. No text, no readable letters in any language, no logos, no watermark. Output the final image as a PNG file, not JPG, with no compression artifacts.
+```
+
+### 15. 巴黎｜咖啡街（bg_floor7.png）
+
+```
+Detailed 16-bit style pixel art for a 2D game. Rich, saturated colors with a warm retro city mood. Clean pixel clusters, soft dithering for shading, a dark outline around objects, clear light source from the upper left. Consistent pixel size across the whole image, no blur, no anti-aliasing, no gradients, no text. A Parisian style cafe street on a sunny afternoon. Cream-colored apartment buildings with grey mansard roofs and black wrought-iron balconies with flower boxes, a cafe with a red awning, small round tables and wicker chairs on the sidewalk, a green newspaper kiosk, a tree with light green leaves, soft blue sky. Wide landscape scene, 16:9, with no people and no characters. The bottom quarter is an empty flat ground where characters will stand, seen straight from the side. All signs are blank colored shapes with no letters. No real landmark buildings. No text, no readable letters in any language, no logos, no watermark. Output the final image as a PNG file, not JPG, with no compression artifacts.
+```
+
+### 16. 首爾｜夜市巷弄（bg_floor8.png）
+
+```
+Detailed 16-bit style pixel art for a 2D game. Rich, saturated colors with a warm retro city mood. Clean pixel clusters, soft dithering for shading, a dark outline around objects, clear light source from the upper left. Consistent pixel size across the whole image, no blur, no anti-aliasing, no gradients, no text. A Seoul style night market alley. Orange and red tent food stalls with steaming pots and skewers on the counters, strings of warm light bulbs overhead, stacked plastic stools, blank colorful signboards crowded above the shops, apartment blocks and a hill with a slim tower shape far in the background, dark blue night sky. Wide landscape scene, 16:9, with no people and no characters. The bottom quarter is an empty flat ground where characters will stand, seen straight from the side. All signs are blank colored shapes with no letters. No real landmark buildings. No text, no readable letters in any language, no logos, no watermark. Output the final image as a PNG file, not JPG, with no compression artifacts.
+```
+
+### 17. 杜拜｜空中大廳（bg_floor9.png）
+
+```
+Detailed 16-bit style pixel art for a 2D game. Rich, saturated colors with a warm retro city mood. Clean pixel clusters, soft dithering for shading, a dark outline around objects, clear light source from the upper left. Consistent pixel size across the whole image, no blur, no anti-aliasing, no gradients, no text. A luxurious sky lobby high up in a Dubai style skyscraper at sunset. Floor-to-ceiling windows showing glass towers and golden desert dunes far below, polished marble floor, golden columns, potted palm trees, a low modern sofa, a large geometric chandelier, warm gold and teal color scheme. Wide landscape scene, 16:9, with no people and no characters. The bottom quarter is an empty flat ground where characters will stand, seen straight from the side. All signs are blank colored shapes with no letters. No real landmark buildings. No text, no readable letters in any language, no logos, no watermark. Output the final image as a PNG file, not JPG, with no compression artifacts.
+```
+
+### 18. 香港｜天台夜景（bg_floor10.png）
+
+```
+Detailed 16-bit style pixel art for a 2D game. Rich, saturated colors with a warm retro city mood. Clean pixel clusters, soft dithering for shading, a dark outline around objects, clear light source from the upper left. Consistent pixel size across the whole image, no blur, no anti-aliasing, no gradients, no text. A Hong Kong style rooftop at night. Dense old apartment towers packed closely together with many small lit windows and air-conditioner units, water tanks and antennas on the roof, laundry on bamboo poles, blank neon sign shapes glowing red and green, a harbor with glittering skyscraper lights and dark hills in the far background. Wide landscape scene, 16:9, with no people and no characters. The bottom quarter is an empty flat ground where characters will stand, seen straight from the side. All signs are blank colored shapes with no letters. No real landmark buildings. No text, no readable letters in any language, no logos, no watermark. Output the final image as a PNG file, not JPG, with no compression artifacts.
 ```
 
