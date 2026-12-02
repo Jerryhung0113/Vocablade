@@ -371,9 +371,9 @@ html.fit #app>.list>*{flex-shrink:0}
 <script>
 /* ===== 道具掉落機率（想調整就改這裡的數字）=====
    每一行的四個數字是「每個道具欄位」抽到各稀有度的百分比，四個加起來是 100：
-   普通、稀有、傳說、究極傳說。
+   普通、稀有、傳說、至寶。
    欄位數：一般戰鬥 1 格（但只有 50% 會給道具）、菁英 1 格、魔王 3 格、商店 2 格（旅行商人 3 格）。
-   一般模式打倒第 3 層魔王就通關，所以那一隻不給獎勵。事件拿不到究極傳說。 */
+   一般模式打倒第 3 層魔王就通關，所以那一隻不給獎勵。事件拿不到至寶。 */
 const DROP={
   // 每格道具的機率（%）：[普通, 稀有, 傳說, 米寶的呼喚]，四個加起來是 100
   battle:[74,22,3,1],     // 一般戰鬥
@@ -405,8 +405,11 @@ const RELICS={
 };
 /* Flavor lines for items, shown in the codex under the effect. */
 const RELICLORE={mibao:"米寶呼叫遊戲開發者爸比救援。"};
-const RAR={c:["普通","#9fb3b0",35],r:["稀有","#6fb1ff",55],l:["傳說","#f0b94a",90],u:["究極傳說","#ff6fae",150]};
+const RAR={c:["普通","#9fb3b0",35],r:["稀有","#6fb1ff",55],l:["傳說","#f0b94a",90],u:["至寶","#ff6fae",150]};
 function rar(id){return RAR[(RELICS[id]&&RELICS[id][2])||"c"]}
+/* Colour of an item's name by tier: common white, rare blue, legendary gold, 至寶 pink. Borders and tags keep RAR's own colours. */
+function rcol(id){const k=(RELICS[id]&&RELICS[id][2])||"c";return k==="c"?"#fff":RAR[k][1]}
+function rnm(id){return '<span style="color:'+rcol(id)+'">'+esc(RELICS[id][0])+'</span>'}
 const CLASSES=[
  {id:"acct",col:"#3fae8a",name:"守護者",hp:30,atk:4,relics:[],desc:"每場戰鬥後回復生命上限的 10%。"},
  {id:"trader",col:"#c9a23f",name:"狂戰士",hp:28,atk:4,relics:["hammer"],desc:"起始道具：雷霆重槌（暴擊傷害 3 倍）。"},
@@ -895,7 +898,7 @@ function noteRight(q){
 
 function hud(mini){
   if(mini)return '<div class="hud"><div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,S())+'/'+S()+'</span><div class="bar"><i style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span><span class="sub num">攻 '+R.atk+'</span></div></div>';
-  let chips="";R.relics.forEach(id=>{chips+=R.relics.length>4?'<button class="chip io" style="border-color:'+rar(id)[1]+'" data-r="'+id+'" aria-label="'+esc(RELICS[id][0])+'">'+ico(id,16)+'</button>':'<button class="chip" style="border-color:'+rar(id)[1]+'" data-r="'+id+'">'+ico(id,16)+esc(RELICS[id][0])+'</button>'});
+  let chips="";R.relics.forEach(id=>{chips+=R.relics.length>4?'<button class="chip io" style="border-color:'+rar(id)[1]+'" data-r="'+id+'" aria-label="'+esc(RELICS[id][0])+'">'+ico(id,16)+'</button>':'<button class="chip" style="border-color:'+rar(id)[1]+'" data-r="'+id+'">'+ico(id,16)+rnm(id)+'</button>'});
   return '<div class="hud"><div class="row"><span class="sub">'+(endless()?'無限迴廊':DIFFS[R.diff||0][0])+'　第 '+R.floor+' 層　'+Math.min(R.step,S())+' / '+S()+'</span><span class="sub num">攻擊 '+R.atk+'　金幣 '+R.gold+'</span></div>'
    +'<div class="row"><span class="sub">生命</span><div class="bar"><i style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +(R.curses&&R.curses.length?'<p class="sub" id="cline" style="font-size:12.5px;color:var(--red)">詛咒：'+R.curses.filter((k,i,a)=>a.indexOf(k)===i).map(k=>'<u class="cu" data-cu="'+k+'">'+CURSES[k][0]+(curse(k)>1?' ×'+curse(k):'')+'</u>').join("、")+(chips?'':'　<span class="sub">點詛咒看效果</span>')+'</p>':'')+(chips?'<div class="chips">'+chips+'</div><p class="sub" id="rnote">'+(R.curses&&R.curses.length?'點道具或詛咒看效果。':'點道具看效果。')+'</p>':(R.curses&&R.curses.length?'<p class="sub" id="rnote"></p>':''))+'</div>';
@@ -929,7 +932,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
 function codex(tab){fit(1);sceneFx();
   const tabs=[["mon","怪物"],["relic","道具"],["cls","職業"],["scene","場景"]];
   let h='<h2>圖鑑</h2><div class="row" style="gap:6px">'+tabs.map(t=>'<button class="btn'+(t[0]===tab?'':' ghost')+'" data-t="'+t[0]+'" style="min-height:40px;padding:6px 8px">'+t[1]+'</button>').join("")+'</div><div class="card long cdx">';
-  const item=(img,name,tag,desc)=>'<div class="ci">'+(img||'<span class="cimg"></span>')+'<div><p><b>'+esc(name)+'</b>'+(tag?'　<span class="sub">'+esc(tag)+'</span>':'')+'</p><p class="sub">'+esc(desc)+'</p></div></div>';
+  const item=(img,name,tag,desc,col)=>'<div class="ci">'+(img||'<span class="cimg"></span>')+'<div><p><b'+(col?' style="color:'+col+'"':'')+'>'+esc(name)+'</b>'+(tag?'　<span class="sub">'+esc(tag)+'</span>':'')+'</p><p class="sub">'+esc(desc)+'</p></div></div>';
   const pic=(f,ok)=>hasArt(f)?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(f)+'" alt="">':'';
   const cnt=(a,b)=>'<p class="sub cnt">已收集 '+a+' / '+b+'</p>';
   if(tab==="mon"){
@@ -941,7 +944,7 @@ function codex(tab){fit(1);sceneFx();
   }else if(tab==="relic"){
     const ids=Object.keys(RELICS).sort((a,b)=>"crlu".indexOf(RELICS[a][2])-"crlu".indexOf(RELICS[b][2]));
     h=h.replace('<div class="card long cdx">',cnt(ids.filter(id=>DEV||M.seenR[id]).length,ids.length)+'<div class="card long cdx">');
-    ids.forEach(id=>{const ok=DEV||!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???").replace(/<\/div><\/div>$/,(ok&&RELICLORE[id]?'<p class="sub lore">'+esc(RELICLORE[id])+'</p>':'')+'</div></div>')});
+    ids.forEach(id=>{const ok=DEV||!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???",ok?rcol(id):"").replace(/<\/div><\/div>$/,(ok&&RELICLORE[id]?'<p class="sub lore">'+esc(RELICLORE[id])+'</p>':'')+'</div></div>')});
   }else if(tab==="scene"){
     const ids=Array.from({length:NSCENE},(x,i)=>i+1);
     h=h.replace('<div class="card long cdx">',cnt(ids.filter(i=>DEV||M.seenS[i]).length,NSCENE)+'<div class="card long cdx">');
@@ -976,7 +979,8 @@ const CHANGELOG=[
   "調整多件道具：荊棘之書、鬧鐘、清醒藥水、旅人便當、烈性藥劑、惡魔契約、龍心寶石。",
   "新的攻擊、暴擊和打倒魔王的特效。地圖上會顯示你目前的位置。",
   "拿掉拼字題；修正 20 多題有兩個正確答案的題目。",
-  "題庫擴充到 5021 個單字，加入旅遊和生活情境題。答對後也會顯示解說。"
+  "題庫擴充到 5021 個單字，加入旅遊和生活情境題。答對後也會顯示解說。",
+  "道具名字依等級分色：普通白色、稀有藍色、傳說金黃色、至寶粉紅色。最高等級改名為「至寶」。"
  ]}
 ];
 function changelog(){fit(1);sceneFx();
@@ -1021,7 +1025,7 @@ function devPanel(msg){fit(0);sceneFx();stopT();tk++;R=null;B=null;
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="dg"'+(d.god?' checked':'')+'>無敵（生命不會減少）</label>'
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="dk"'+(d.kill?' checked':'')+'>一擊必殺（答對直接打倒）</label>'
    +'<details><summary class="sub">道具（已選 '+d.rel.length+' 件）</summary>'+Object.keys(RELICS).map(id=>'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-r="'+id+'"'+(d.rel.indexOf(id)>=0?' checked':'')+'>'+esc(RELICS[id][0])+'<span class="sub">'+esc(RELICS[id][1])+'</span></label>').join("")+'</details></div>'
-   +'<details class="card"><summary class="sub">目前的道具掉落機率</summary>'+[["一般戰鬥","battle","1 格（"+DROP.battleChance+"% 會給）"],["菁英怪","elite","1 格"],["魔王","boss","3 格"],["商店","shop","2 格"]].map(x=>{const w=DROP[x[1]];return '<p class="sub" style="margin:6px 0"><b>'+x[0]+'</b>（'+x[2]+'）<br>普通 '+w[0]+'%　稀有 '+w[1]+'%　傳說 '+w[2]+'%　究極傳說 '+(w[3]||0)+'%</p>'}).join('')+'<p class="sub" style="margin:6px 0">要修改：到 GitHub 打開 game/index.html，最上面的 DROP 就是這些數字。</p></details>'
+   +'<details class="card"><summary class="sub">目前的道具掉落機率</summary>'+[["一般戰鬥","battle","1 格（"+DROP.battleChance+"% 會給）"],["菁英怪","elite","1 格"],["魔王","boss","3 格"],["商店","shop","2 格"]].map(x=>{const w=DROP[x[1]];return '<p class="sub" style="margin:6px 0"><b>'+x[0]+'</b>（'+x[2]+'）<br>普通 '+w[0]+'%　稀有 '+w[1]+'%　傳說 '+w[2]+'%　至寶 '+(w[3]||0)+'%</p>'}).join('')+'<p class="sub" style="margin:6px 0">要修改：到 GitHub 打開 game/index.html，最上面的 DROP 就是這些數字。</p></details>'
    +'<div class="list"><button class="btn" id="dgo">開始戰鬥</button><button class="btn ghost" id="bk">回到首頁</button></div>';
   app.innerHTML=h;
   const v=id=>document.getElementById(id);
@@ -1408,7 +1412,7 @@ function reward(kind,name,g){fit(1);sceneFx();
   freeRelics(nRel,DROP[kind]||DROP.battle).forEach(id=>opts.push({tag:"道具・"+rar(id)[0],rc:rar(id)[1],ic:id,t:RELICS[id][0],d:RELICS[id][1],f:()=>addRelic(id)}));
   let bi=0;while(opts.length<3&&bi<boons.length){const b=boons[bi++];opts.push({tag:"補給",t:b[0],d:"",f:b[1]})}
   let h=hud()+'<h2>打倒了'+esc(name)+'</h2><p class="sub">獲得 '+g+' 金幣。'+(kind==="boss"?'往下一層前會回復一部分生命。':'')+'選一個獎勵：</p><div class="list">';
-  opts.forEach((o,i)=>{h+='<button class="pick" data-o="'+i+'"'+(o.rc?' style="border-color:'+o.rc+'"':'')+'><span class="tag"'+(o.rc?' style="color:'+o.rc+'"':'')+'>'+o.tag+'</span><span class="t">'+(o.ic?ico(o.ic,22):'')+esc(o.t)+'</span>'+(o.d?'<span class="sub">'+esc(o.d)+'</span>':'')+'</button>'});
+  opts.forEach((o,i)=>{h+='<button class="pick" data-o="'+i+'"'+(o.rc?' style="border-color:'+o.rc+'"':'')+'><span class="tag"'+(o.rc?' style="color:'+o.rc+'"':'')+'>'+o.tag+'</span><span class="t">'+(o.ic?ico(o.ic,22):'')+(o.ic&&RELICS[o.ic]?rnm(o.ic):esc(o.t))+'</span>'+(o.d?'<span class="sub">'+esc(o.d)+'</span>':'')+'</button>'});
   app.innerHTML=h+'</div>';
   app.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{opts[+b.dataset.o].f();advance()}));
   wire();
@@ -1422,7 +1426,7 @@ function shop(){fit(1);if(!R.shop)sceneFx();
     R.shop={items:sup.concat(freeRelics(cid()==="hr"?3:2,DROP.shop).map(id=>({ic:id,rid:id,t:RELICS[id][0],d:RELICS[id][1],p:pr(rar(id)[2])})))};}
   R.shop.items.forEach(it=>{if(it.rid&&!it.f)it.f=()=>addRelic(it.rid)});
   let h=hud()+'<h2>商店</h2><div class="list">';
-  R.shop.items.forEach((it,i)=>{const rc=it.rid?rar(it.rid):null;h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+(rc?' style="border-color:'+rc[1]+'"':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+(rc?'　<span style="color:'+rc[1]+'">'+rc[0]+'</span>':'')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+esc(it.t)+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
+  R.shop.items.forEach((it,i)=>{const rc=it.rid?rar(it.rid):null;h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+(rc?' style="border-color:'+rc[1]+'"':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+(rc?'　<span style="color:'+rc[1]+'">'+rc[0]+'</span>':'')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+(it.rid&&RELICS[it.rid]?rnm(it.rid):esc(it.t))+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
   app.innerHTML=h+'</div><button class="btn" id="lv">離開商店</button>';
   app.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{const it=R.shop.items[+b.dataset.s];if(it.sold||R.gold<it.p)return;R.gold-=it.p;it.f();if(!it.re)it.sold=true;shop()}));
   on("lv",advance);wire();
@@ -1440,7 +1444,7 @@ function relicSwap(pick){fit(1);
   const newest=R.relics[R.relics.length-1],over=R.relics.length-RCAP;
   let h='<h2>道具滿了</h2><p class="sub">最多只能帶 '+RCAP+' 個道具，現在有 '+R.relics.length+' 個。選一個放棄'+(over>1?'（還要放棄 '+over+' 個）':'')+'，也可以放棄剛拿到的。</p><div class="card wl" style="gap:6px">';
   R.relics.slice().reverse().forEach(id=>{const lock=false;
-    h+='<button class="pick sw'+(pick===id?' on':'')+'" data-x="'+id+'"'+(lock?' disabled':'')+' style="border-color:'+(pick===id?'var(--gold)':rar(id)[1])+'"><span class="t" style="font-size:15px">'+ico(id,20)+esc(RELICS[id][0])+'<small style="font-weight:400;color:'+rar(id)[1]+'">　'+rar(id)[0]+(id===newest?'・剛拿到':'')+(lock?'・不能放棄':'')+'</small></span><span class="sub" style="font-size:12.5px">'+esc(RELICS[id][1])+'</span></button>'});
+    h+='<button class="pick sw'+(pick===id?' on':'')+'" data-x="'+id+'"'+(lock?' disabled':'')+' style="border-color:'+(pick===id?'var(--gold)':rar(id)[1])+'"><span class="t" style="font-size:15px">'+ico(id,20)+rnm(id)+'<small style="font-weight:400;color:'+rar(id)[1]+'">　'+rar(id)[0]+(id===newest?'・剛拿到':'')+(lock?'・不能放棄':'')+'</small></span><span class="sub" style="font-size:12.5px">'+esc(RELICS[id][1])+'</span></button>'});
   app.innerHTML=h+'</div><button class="btn" id="dropok"'+(pick?'':' disabled')+'>'+(pick?'放棄「'+esc(RELICS[pick][0])+'」':'先點選要放棄的道具')+'</button>';
   app.querySelectorAll("[data-x]").forEach(b=>b.addEventListener("click",()=>{const y=app.querySelector(".wl").scrollTop;relicSwap(b.dataset.x);const w=app.querySelector(".wl");if(w)w.scrollTop=y}));
   on("dropok",()=>{if(!pick)return;removeRelic(pick);map()});
