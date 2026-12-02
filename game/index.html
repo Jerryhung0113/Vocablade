@@ -654,7 +654,7 @@ function codex(tab){fit(1);sceneFx();
   }else if(tab==="scene"){
     const ids=Array.from({length:NSCENE},(x,i)=>i+1);
     h=h.replace('<div class="card long cdx">',cnt(ids.filter(i=>DEV||M.seenS[i]).length,NSCENE)+'<div class="card long cdx">');
-    ids.forEach(i=>{const ok=DEV||!!M.seenS[i],f="bg_floor"+i;h+=item(hasArt(f)?'<img class="cimg wide'+(ok?'':' shadow')+'" src="'+artUrl(f)+'" alt="">':'',ok?FLOORNAME[i]:"???","",ok?"":"還沒去過").replace(/<\/div><\/div>$/,(ok&&SCENESRC[i]?'<p class="sub zonly">靈感來源：'+esc(SCENESRC[i])+'</p>':'')+'</div></div>')});
+    ids.forEach(i=>{const ok=DEV||!!M.seenS[i],f="bg_floor"+i;h+=item(hasArt(f)?'<img class="cimg wide'+(ok?'':' shadow')+'" src="'+artUrl(f)+'" alt="">':'',ok?FLOORNAME[i]:"???","",ok?"":"還沒去過").replace(/<\/div><\/div>$/,(ok&&SCENESRC[i]?'<p class="sub zonly">'+esc(SCENESRC[i])+'</p>':'')+'</div></div>')});
   }else{
     classOrder().forEach(([c])=>{const ok=DEV||unlocked(c),l=LOCK[c.id];h+=item(pic(ART_HERO[c.name],ok),c.name,ok?"生命 "+c.hp+"　攻擊 "+c.atk:"未解鎖",ok?c.desc:"解鎖條件："+l.t+"（"+l.p()+"）")});
   }
