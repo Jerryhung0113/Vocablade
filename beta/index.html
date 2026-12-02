@@ -421,7 +421,7 @@ const RELICS={
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
  mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，一場遊戲只能使用一次。","u"],
- granny:["阿粉的守護","受到致命傷時，阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。每層只能觸發一次。","u"]
+ granny:["阿粉的守護","受到致命傷時，阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。每層只能觸發一次，同一場戰鬥不會和鳳凰羽毛都發動。","u"]
 };
 /* Flavor lines for items, shown in the codex under the effect. */
 const RELICLORE={mibao:"米寶呼叫遊戲開發者爸比救援。"};
@@ -676,7 +676,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="6d40041dc5cc";
+const BUILD="8c10a608f408";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1428,9 +1428,10 @@ function answer(k){
     if(ht(e,"soul")&&R.atk-(B.drain||0)>1){B.drain=(B.drain||0)+1;msg+="攻擊被吸走 1。"}
     if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
     if(R.dev&&R.dev.god)R.hp=R.maxhp;
-    if(R.hp<=0&&has("granny")&&R.grannyF!==R.floor){R.grannyF=R.floor;R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx()}
+    /* 阿粉的守護 and 鳳凰羽毛: only one of the two can fire in the same battle (B.saved). 阿粉 goes first when it is still available on this floor. */
+    if(R.hp<=0&&has("granny")&&R.grannyF!==R.floor&&!B.saved){B.saved=true;R.grannyF=R.floor;R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx()}
     if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
-    if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
+    if(R.hp<=0&&has("phoenix")&&!R.phoenix&&!B.saved){B.saved=true;R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
     if(R.hp<=0&&he)he.classList.add("dead");
     fb.className="fb bad";fb.textContent=msg;
     turnEnd(e,fb);
