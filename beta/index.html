@@ -395,7 +395,7 @@ const RELICS={
  bento:["旅人便當","每場戰鬥開始回復 3 生命","c"],purse:["幸運錢袋","每場戰鬥多得 5 金幣","c"],eraser:["遺忘石","每場戰鬥第一次答錯，連擊不中斷","c"],
  alarm:["鬧鐘","每場戰鬥前 3 題作答時間 +3 秒","c"],stone:["磨刀石","每場戰鬥第一次攻擊傷害 +3","c"],card:["商會徽章","商店打八折","c"],
  glove:["疾風手套","連擊的額外傷害加倍","r"],shield:["皮革盾","每場戰鬥第一次答錯不受傷","r"],lens:["真視之鏡","每題先劃掉一個錯誤選項","r"],
- pen:["吸血之筆","暴擊時回復 2 生命","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
+ pen:["吸血之筆","暴擊時回復 5% 生命上限","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
  carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%，但每題作答時間 -2 秒","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣 5 生命","r"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
@@ -449,7 +449,7 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261202g";
+const ART_V="20261202h";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
@@ -1327,7 +1327,7 @@ function answer(k){
     if(ht(e,"tax")&&R.gold>0){R.gold--;extra+="被吸走 1 金幣。"}
     if(R.dev&&R.dev.kill&&dmg>0)dmg=Math.max(dmg,e.hp);
     e.hp-=dmg;R.score+=Math.round((10*R.floor)*(1+0.5*(R.diff||0)));
-    if(crit&&has("pen"))heal(2);
+    if(crit&&has("pen"))heal(Math.max(1,Math.round(R.maxhp*0.05)));
     if(crit&&has("goldpen"))heal(Math.ceil(R.maxhp*0.05));
     fb.className="fb good";fb.textContent=(crit?"暴擊，":"命中，")+"造成 "+dmg+" 點傷害"+(B.combo>=2?"（連擊 "+B.combo+"）":"")+(extra?"　"+extra:"");
     const m=document.getElementById("mon"),hr=document.getElementById("hero");if(m)m.classList.add("hit");if(hr)hr.classList.add("atk");fx("fx","-"+dmg,crit?"#fff3c4":"var(--gold)",crit);
