@@ -257,6 +257,9 @@ html.fit #app>.list>*{flex-shrink:0}
 .fb{min-height:22px}
 .mapsvg{width:100%;max-width:340px;height:auto;align-self:center;display:block}
 .nd{cursor:pointer}
+.me{animation:mebob 1.6s ease-in-out infinite}
+@keyframes mebob{50%{transform:translateY(-2px)}}
+.mefig{image-rendering:pixelated;filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}
 .nd text{font-family:var(--body);font-weight:700;font-size:17px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .nd:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pulse{animation:pulse 1.4s ease-in-out infinite}
@@ -799,7 +802,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
   saveRun();
   const can=reach(),cur=R.step-1;
   if(sel==null&&can.length===1)sel=cur+"-"+can[0];
-  const X=[56,160,264],Y=r=>44+(STEPS-1-r)*66,H=44+(STEPS-1)*66+40;
+  const X=[56,160,264],Y=r=>44+(STEPS-1-r)*66,H=44+(STEPS-1)*66+40+(R.step===1?44:0);
   const LB={battle:"戰",elite:"菁",boss:"王",shop:"商",rest:"休",event:"？"},CL={battle:"#7fb4e6",elite:"#ef6a5b",boss:"#ef6a5b",shop:"#e2b659",rest:"#7fd08c",event:"#b79cf0"};
   const T={battle:"戰鬥",elite:"菁英戰",boss:"魔王",shop:"商店",rest:"休息處",event:"事件"};
   const D={shop:"用金幣買補給和道具。",rest:"回復生命，或鍛鍊攻擊。",event:"不知道會遇到什麼。可能有好處，也可能有風險。"};
@@ -818,6 +821,14 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
       +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(done?CL[n.k]:"#17272a")+'" stroke="'+(av?"#e2b659":CL[n.k])+'" stroke-width="'+(av?4:2)+'"/>'
       +(hasArt(ART_NODE[n.k])?'<image href="'+artUrl(ART_NODE[n.k])+'" x="'+(x-rad*0.74)+'" y="'+(y-rad*0.74)+'" width="'+(rad*1.48)+'" height="'+(rad*1.48)+'" style="pointer-events:none"/>':'<text x="'+x+'" y="'+y+'" fill="'+(done?"#10201f":CL[n.k])+'">'+LB[n.k]+'</text>')+'</g>';
   }));
+  function meTok(){
+    /* A small full-body hero standing beside the node you are on (before the first step: at the start, below the bottom row). */
+    let tx,ty,rad=21;
+    if(cur>0&&R.path[cur-1]!=null){const n=R.map[cur-1][R.path[cur-1]];tx=px(n);ty=Y(cur-1);rad=n.k==="boss"?27:21}else{tx=160;ty=Y(0)+44;rad=0}
+    const f=ART_HERO[R.cls],h=46,w=46,fx=tx-rad-w*0.62,fy=ty+Math.min(rad,14)-h;
+    return '<g class="me" style="pointer-events:none"><ellipse cx="'+(fx+w/2)+'" cy="'+(fy+h-1)+'" rx="12" ry="3.5" fill="rgba(0,0,0,.45)"/>'
+     +(hasArt(f)?'<image class="mefig" href="'+artUrl(f)+'" x="'+fx+'" y="'+fy+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>':'<text x="'+(fx+w/2)+'" y="'+(fy+h/2)+'" fill="'+R.col+'">你</text>')+'</g>';
+  }
   let info='<p class="sub">金框是現在可以前往的節點。點任何一個節點都能先看內容，再決定路線。</p>';
   if(sel!=null){
     const p=sel.split("-"),r=+p[0],i=+p[1],n=R.map[r]&&R.map[r][i];
@@ -830,7 +841,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
     }
   }
   app.innerHTML=hud()+'<h2>'+(R.step>=STEPS?'魔王的房間':'選擇路線')+'</h2>'
-   +'<div class="card tight"><svg class="mapsvg" viewBox="0 0 320 '+H+'" role="group" aria-label="這一層的地圖">'+ed+nd+'</svg>'
+   +'<div class="card tight"><svg class="mapsvg" viewBox="0 0 320 '+H+'" role="group" aria-label="這一層的地圖">'+ed+nd+meTok()+'</svg>'
    +(hasArt("node_battle")?'<p class="sub" style="text-align:center;line-height:2">'+["battle","elite","shop","rest","event","boss"].map(k=>'<span style="white-space:nowrap;margin:0 5px"><img src="'+artUrl(ART_NODE[k])+'" width="20" height="20" alt="" style="vertical-align:-5px;object-fit:contain"> '+T[k]+'</span>').join(" ")+'</p>':'<p class="sub" style="text-align:center">戰 戰鬥　菁 菁英　商 商店　休 休息　？ 事件　王 魔王</p>')+'</div>'
    +'<div class="card tight" id="ninfo">'+info+'</div><button class="btn ghost" id="quit">存檔離開，下次再繼續</button>';
   app.querySelectorAll("[data-n]").forEach(g=>{const f=()=>map(g.dataset.n);g.addEventListener("click",f);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
