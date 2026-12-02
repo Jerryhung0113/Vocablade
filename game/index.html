@@ -220,6 +220,9 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .mbflash{position:absolute;inset:0;background:#fff;opacity:0;animation:mbfl .5s ease-out 1.85s forwards;z-index:4}
 @keyframes mbfl{0%{opacity:.9}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.mbfx *{animation-duration:.01s!important;animation-delay:0s!important}}
+.delst{position:absolute;left:0;right:0;top:50%;z-index:6;transform:translateY(-50%) skewY(-6deg);padding:6px 0;background:linear-gradient(90deg,transparent,rgba(4,8,12,.85) 15%,rgba(4,8,12,.85) 85%,transparent);border-top:2px solid #00e5ff;border-bottom:2px solid #00e5ff;box-shadow:0 0 16px rgba(0,229,255,.55);text-align:center;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-style:italic;font-size:clamp(36px,12vw,60px);letter-spacing:4px;color:#fff;text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9);animation:delin .35s cubic-bezier(.2,1.6,.5,1) both,delgl 1.2s steps(1) .35s infinite;pointer-events:none;white-space:nowrap}
+@keyframes delin{0%{opacity:0;transform:translateY(-50%) skewY(-6deg) scaleX(2.4)}100%{opacity:1;transform:translateY(-50%) skewY(-6deg) scaleX(1)}}
+@keyframes delgl{0%,100%{text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9)}48%{text-shadow:-6px 1px #ff2d55,5px -1px #00e5ff,0 0 26px rgba(0,229,255,1)}52%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 14px rgba(0,229,255,.7)}}
 .mini.mibao{border-color:#ff6fae;color:#ffb3d4;display:inline-flex;align-items:center;gap:4px;animation:mbg 1.6s ease-in-out infinite}
 @keyframes mbg{50%{box-shadow:0 0 10px rgba(255,111,174,.6)}}
 .ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -947,7 +950,7 @@ function nextQ(){fit(1);
     app.querySelectorAll("[data-a]").forEach(b=>{b.disabled=true;b.classList.add("gone")});const mb=document.getElementById("mibao");if(mb)mb.remove();
     mibaoFx(()=>{if(my2!==tk||!B)return;
       e.hp=0;updBars();
-      const m=document.getElementById("mon");if(m)m.classList.add("hit","dead");cls(".stage","critf");fx("fx","斬殺","#ff9fcb",true);
+      const m=document.getElementById("mon");if(m)m.classList.add("hit","dead");cls(".stage","critf");{const st=app.querySelector(".stage");if(st){const d=document.createElement("div");d.className="delst";d.textContent="DELETE!";st.appendChild(d)}}
       const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="米寶呼叫遊戲開發者爸比救援！"+e.name+"被一擊斬殺。「米寶的呼喚」用掉了。"}
       setTimeout(()=>{if(my2===tk&&B)winBattle()},1500)})});
   on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;R.rr=B.reroll;stopT();bookIt(B.q);nextQ()});
