@@ -342,21 +342,28 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 @keyframes delin{0%{opacity:0;transform:translateY(-50%) skewY(-6deg) scaleX(2.4)}100%{opacity:1;transform:translateY(-50%) skewY(-6deg) scaleX(1)}}
 @keyframes delgl{0%,100%{text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9)}48%{text-shadow:-6px 1px #ff2d55,5px -1px #00e5ff,0 0 26px rgba(0,229,255,1)}52%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 14px rgba(0,229,255,.7)}}
 .mini.pgn{border-color:#7fd0ff;color:#c9ecff;display:inline-flex;align-items:center;gap:4px}
-.pgfx{position:fixed;inset:0;z-index:60;overflow:hidden;background:rgba(8,22,40,.72);animation:pgbg 2.6s ease forwards}
+.pgfx{position:fixed;inset:0;z-index:60;overflow:hidden;background:rgba(8,22,40,.72);animation:pgbg 2.8s ease forwards}
 @keyframes pgbg{0%{opacity:0}7%{opacity:1}90%{opacity:1}100%{opacity:0}}
-.pgi{position:absolute;bottom:26%;left:50%;height:min(46vh,300px);width:auto;image-rendering:pixelated;transform-origin:50% 100%;animation:pgwalk 2.6s ease-out forwards}
-@keyframes pgwalk{0%{transform:translateX(-130vw) rotate(-7deg)}6%{transform:translateX(-105vw) rotate(7deg)}12%{transform:translateX(-85vw) rotate(-7deg)}18%{transform:translateX(-70vw) rotate(7deg)}24%{transform:translateX(-60vw) rotate(-7deg)}30%{transform:translateX(-50%) rotate(0)}38%{transform:translateX(-50%) rotate(-12deg) scale(.96,1.04)}44%{transform:translateX(-50%) rotate(9deg) scale(1.05,.95)}50%,100%{transform:translateX(-50%)}}
-.pgc{position:absolute;left:50%;bottom:calc(26% + min(15vh,98px));width:44px;height:70px;margin-left:-22px;opacity:0;animation:pgthrow 2.6s linear forwards}
-@keyframes pgthrow{0%,42%{opacity:0;transform:scale(1) rotate(0)}43%{opacity:1;transform:scale(1) rotate(0)}52%{opacity:1;transform:translateY(-60px) scale(3) rotate(200deg)}60%{opacity:1;transform:translateY(-30px) scale(13) rotate(400deg)}61%,100%{opacity:0;transform:translateY(-30px) scale(13) rotate(400deg)}}
-.pgsp{position:absolute;left:50%;top:50%;width:10px;height:10px;animation:pgsplat 2.6s ease-in forwards;transform:scale(0)}
+.pgw{position:absolute;bottom:26%;left:50%;width:0;height:min(46vh,300px);transform-origin:50% 100%;animation:pgwalk 2.8s ease-out forwards}
+.pgw img{position:absolute;bottom:0;left:0;height:100%;width:auto;max-width:none;image-rendering:pixelated;transform:translateX(-50%);opacity:0}
+.pgw .pg1{animation:pgf1 2.8s linear forwards}
+.pgw .pg2{height:103%;animation:pgf2 2.8s linear forwards}
+.pgw .pg3{animation:pgf3 2.8s linear forwards}
+@keyframes pgf1{0%,30%{opacity:1}30.1%,100%{opacity:0}}
+@keyframes pgf2{0%,30%{opacity:0}30.1%,43%{opacity:1}43.1%,100%{opacity:0}}
+@keyframes pgf3{0%,43%{opacity:0}43.1%,100%{opacity:1}}
+@keyframes pgwalk{0%{transform:translateX(-80vw) rotate(-7deg)}6%{transform:translateX(-64vw) rotate(7deg)}12%{transform:translateX(-48vw) rotate(-7deg)}18%{transform:translateX(-32vw) rotate(7deg)}24%{transform:translateX(-16vw) rotate(-7deg)}30%{transform:translateX(0) rotate(0)}36%,42%{transform:rotate(-5deg)}46%{transform:rotate(5deg) scale(1.04)}52%,100%{transform:none}}
+.pgc{position:absolute;left:50%;bottom:calc(26% + min(30vh,196px));height:min(11vh,72px);width:auto;image-rendering:pixelated;opacity:0;transform:translate(-110%,0);animation:pgthrow 2.8s linear forwards}
+@keyframes pgthrow{0%,43%{opacity:0;transform:translate(-110%,0) scale(1) rotate(-30deg)}43.1%{opacity:1;transform:translate(-110%,0) scale(1) rotate(-30deg)}51%{opacity:1;transform:translate(-50%,10vh) scale(3.2) rotate(170deg)}58%{opacity:1;transform:translate(-50%,16vh) scale(11) rotate(350deg)}58.1%,100%{opacity:0;transform:translate(-50%,16vh) scale(11) rotate(350deg)}}
+.pgsp{position:absolute;left:50%;top:50%;width:10px;height:10px;animation:pgsplat 2.8s ease-in forwards;transform:scale(0)}
 .pgsp i{position:absolute;border-radius:50%;background:radial-gradient(circle at 38% 34%,#b9dc85,#8fbf5a 45%,#6fa043 100%)}
 .pgsp i:nth-child(1){left:-70px;top:-70px;width:140px;height:140px}
 .pgsp i:nth-child(2){left:-100px;top:-20px;width:80px;height:70px}
 .pgsp i:nth-child(3){left:30px;top:-95px;width:75px;height:80px}
 .pgsp i:nth-child(4){left:25px;top:25px;width:80px;height:95px;border-radius:45% 45% 50% 50%}
 .pgsp i:nth-child(5){left:-60px;top:35px;width:60px;height:90px;border-radius:45% 45% 50% 50%}
-@keyframes pgsplat{0%,59%{transform:scale(0)}63%{transform:scale(4.5)}68%{transform:scale(14)}86%{transform:scale(14);opacity:1}100%{transform:translateY(60vh) scale(14,18);opacity:0}}
-.pgt{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #3f6b22,0 0 14px #3f6b22;opacity:0;animation:pgtx 2.6s ease forwards;padding:0 16px}
+@keyframes pgsplat{0%,57%{transform:scale(0)}61%{transform:scale(4.5)}66%{transform:scale(14)}86%{transform:scale(14);opacity:1}100%{transform:translateY(60vh) scale(14,18);opacity:0}}
+.pgt{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #3f6b22,0 0 14px #3f6b22;opacity:0;animation:pgtx 2.8s ease forwards;padding:0 16px}
 @keyframes pgtx{0%,64%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.12)}75%,88%{opacity:1;transform:scale(1)}100%{opacity:0}}
 .mon.frz>.px,.mon.frz>svg,.mon.frz>img{animation-play-state:paused!important;filter:brightness(1.12) saturate(.45) hue-rotate(165deg)}
 .mon .ice{position:absolute;inset:-6% -8% -2%;border-radius:10px;pointer-events:none;background:linear-gradient(135deg,rgba(210,242,255,.55),rgba(120,200,255,.28) 45%,rgba(230,250,255,.5));border:2px solid rgba(220,245,255,.85);box-shadow:inset 0 0 18px rgba(255,255,255,.6),0 0 16px rgba(110,200,255,.6);animation:icein .45s ease-out}
@@ -532,12 +539,12 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261203a";
+const ART_V="20261203b";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fx_granny_cheer1","fx_granny_cheer2","fog_band","fx_dad_1","fx_dad_2","fx_penguin"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
+  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fx_granny_cheer1","fx_granny_cheer2","fog_band","fx_dad_1","fx_dad_2","fx_penguin","fx_penguin_up","fx_penguin_throw","fx_icecream"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
   all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(fin&&f.indexOf("title_td_")===0&&ART.title_td_body&&ART.title_td_wing_l&&ART.title_td_wing_r&&!R&&document.querySelector(".dragon:not(.td)"))title();if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
@@ -737,7 +744,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="5d93b7cba269";
+const BUILD="f6d257745f37";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1415,13 +1422,13 @@ function nextQ(){fit(1);
 /* After 阿粉的守護 fires, she stands behind the hero for the rest of that battle holding pom-poms. She stands still; only her arms move (two pictures swapped). */
 function cheerHtml(){return hasArt("fx_granny_cheer1")&&hasArt("fx_granny_cheer2")?'<img class="gcheer gc1" src="'+artUrl("fx_granny_cheer1")+'" alt="阿粉"><img class="gcheer gc2" src="'+artUrl("fx_granny_cheer2")+'" alt="">':''}
 function addCheer(){const h=document.getElementById("hero");if(!h||h.querySelector(".gcheer")||!cheerHtml())return;h.classList.add("cheer");h.insertAdjacentHTML("afterbegin",cheerHtml())}
-/* 小君企鵝: she waddles in, throws her matcha ice cream at the screen, and a green splat covers everything, then drips away (2.6s; tap to skip). */
+/* 小君企鵝: she waddles in, winds up, throws her matcha ice cream at the screen, and a green splat covers everything, then drips away (2.8s; tap to skip).
+   Three frames: fx_penguin (standing), fx_penguin_up (arm raised), fx_penguin_throw (arm swung forward, hand empty). */
 function penguinFx(){
-  if(!hasArt("fx_penguin"))return;
+  if(!hasArt("fx_penguin")||!hasArt("fx_penguin_up")||!hasArt("fx_penguin_throw")||!hasArt("fx_icecream"))return;
   const z=document.createElement("div");z.className="pgfx";
-  const cone='<svg class="pgc" viewBox="0 0 40 64" shape-rendering="crispEdges"><path d="M11 30h18l-9 32z" fill="#d9a55b"/><path d="M13 34h14M15 40h10M17 46h6" stroke="#a8742f" stroke-width="2"/><path d="M8 30h24v-6h-3v-6h-3v-6h-3V6h-6v6h-3v6h-3v6H8z" fill="#8fbf5a"/><path d="M11 24h18M14 18h12M17 12h6" stroke="#5f8f38" stroke-width="2"/></svg>';
-  z.innerHTML='<img class="pgi" src="'+artUrl("fx_penguin")+'" alt="小君企鵝">'+cone+'<div class="pgsp"><i></i><i></i><i></i><i></i><i></i></div><p class="pgt">你有被冰淇淋丟過嗎？</p>';
-  document.body.appendChild(z);const t=setTimeout(()=>z.remove(),2600);
+  z.innerHTML='<div class="pgw"><img class="pg1" src="'+artUrl("fx_penguin")+'" alt="小君企鵝"><img class="pg2" src="'+artUrl("fx_penguin_up")+'" alt=""><img class="pg3" src="'+artUrl("fx_penguin_throw")+'" alt=""></div><img class="pgc" src="'+artUrl("fx_icecream")+'" alt=""><div class="pgsp"><i></i><i></i><i></i><i></i><i></i></div><p class="pgt">你有被冰淇淋丟過嗎？</p>';
+  document.body.appendChild(z);const t=setTimeout(()=>z.remove(),2800);
   z.addEventListener("click",()=>{clearTimeout(t);z.remove()});
 }
 /* Frozen look: ice block over the monster, its idle motion stops, and the timer shows it is stopped. */

@@ -572,3 +572,4 @@ Vocablade 的檢索結果：
 - 新圖：`game/art/icon_penguin.webp`、`fx_penguin.webp`。
 - 更新紀錄（CHANGELOG）沒有動，等 Jerry 確認文字。
 - 同日補充：三件家人道具的敘述改成 Jerry 給的版本（拿掉「不會消失」）；小君企鵝圖鑑粉紅字「你喜歡抹茶嗎？」；出場動畫改成對螢幕丟出抹茶冰淇淋、綠色蓋滿畫面再流掉，字樣「你有被冰淇淋丟過嗎？」（2.6 秒，可點掉）。
+- 同日再補充：小君企鵝動畫改用 Gemini 生的圖，共三格（`fx_penguin` 站著、`fx_penguin_up` 舉高、`fx_penguin_throw` 甩出去手空了）加一支 `fx_icecream`（抹茶霜淇淋、咖啡色甜筒），2.8 秒。原圖在 Jerry 的 Vocablade 資料夾。
