@@ -253,6 +253,11 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .gsay{position:absolute;left:-52px;bottom:82%;z-index:2;font-size:11px;font-weight:700;color:#1b1608;background:#f0b94a;padding:1px 6px;border-radius:8px;white-space:nowrap;animation:gsay 2.4s ease-in-out infinite}
 @keyframes gsay{0%,12%{opacity:0;transform:translateY(4px)}22%,62%{opacity:1;transform:none}74%,100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.gcheer,.gsay{animation:none}.gsay{opacity:1}}
+.fogband{pointer-events:none;image-rendering:pixelated;animation:fogdrift 5s ease-in-out infinite alternate}
+@keyframes fogdrift{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+.fogband.fogout{animation:fogout 1s ease forwards}
+@keyframes fogout{0%{opacity:1;transform:none}100%{opacity:0;transform:translateX(26px)}}
+@media (prefers-reduced-motion: reduce){.fogband{animation:none}.fogband.fogout{opacity:0}}
 .gmfx{position:fixed;inset:0;z-index:60;pointer-events:all;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 46%,#5a4520,#1c160c 55%,#07090c 100%);animation:gmbg 3s ease forwards;overflow:hidden}
 @keyframes gmbg{0%{opacity:0}7%{opacity:1}86%{opacity:1}100%{opacity:0}}
 .gmst{position:relative;width:min(88vw,340px);height:min(58vw,224px)}
@@ -479,12 +484,12 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261202i";
+const ART_V="20261202j";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
+  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fog_band"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
   all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(fin&&f.indexOf("title_td_")===0&&ART.title_td_body&&ART.title_td_wing_l&&ART.title_td_wing_r&&!R&&document.querySelector(".dragon:not(.td)"))title();if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
@@ -683,7 +688,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="93218614b9e6";
+const BUILD="d37e85ad8c01";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1164,7 +1169,8 @@ function mkFog(){
   const rows=shuf(Array.from({length:stepsOf(R.floor)-1},(x,i)=>i));
   return rows.slice(0,1+rnd(2));
 }
-function fogged(r){return !!(R.fog&&R.fog.indexOf(r)>=0&&r>=R.step-1)}
+let FOGOUT=-1;
+function fogged(r){return !!(R.fog&&R.fog.indexOf(r)>=0&&r>=R.step-1&&r!==FOGOUT)}
 function reach(){
   const all=R.map[R.step-1].map((n,i)=>i);
   if(R.step===1)return all;
@@ -1184,7 +1190,10 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
   const T={battle:"戰鬥",elite:"菁英戰",boss:"魔王",shop:"商店",rest:"休息處",event:"事件"};
   const D={shop:"用金幣買補給和道具。",rest:"回復生命，或鍛鍊攻擊。",event:"不知道會遇到什麼。可能有好處，也可能有風險。"};
   const px=n=>n.k==="boss"?160:X[n.l];
-  let ed="",nd="";
+  let ed="",nd="",top="",fogs="";
+  /* One strip of fog across each hidden row. FOGOUT is the row whose fog is clearing right now (the player has just walked in). */
+  const band=(r,out)=>{const y=Y(r);return hasArt("fog_band")?'<image class="fogband'+(out?' fogout':'')+'" href="'+artUrl("fog_band")+'" x="-8" y="'+(y-31)+'" width="336" height="62" preserveAspectRatio="none"/>':'<rect class="fogband'+(out?' fogout':'')+'" x="-8" y="'+(y-27)+'" width="336" height="54" rx="27" fill="#c9d6d4" opacity=".95"/>'};
+  R.map.forEach((row,r)=>{if(fogged(r))fogs+=band(r,false);else if(r===FOGOUT)fogs+=band(r,true)});
   R.map.forEach((row,r)=>row.forEach((n,i)=>{
     const x=px(n),y=Y(r);
     n.to.forEach(j=>{
@@ -1193,10 +1202,10 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
       ed+='<line x1="'+x+'" y1="'+y+'" x2="'+px(m)+'" y2="'+Y(r+1)+'" stroke="'+(walked?"#e2b659":(open?"#e3efe6":"#2c4649"))+'" stroke-width="'+(walked||open?3:2)+'"'+(walked||open?'':' stroke-dasharray="4 5"')+'/>';
     });
     const done=r<cur&&R.path[r]===i,gone=r<cur&&R.path[r]!==i,av=r===cur&&can.indexOf(i)>=0,blocked=r===cur&&!av,isSel=sel===r+"-"+i,rad=n.k==="boss"?27:21,fog=fogged(r);
-    if(fog){nd+='<g class="nd'+(av?' can':'')+'" data-n="'+r+'-'+i+'" role="button" tabindex="0" aria-label="迷霧" opacity="'+(blocked?0.3:1)+'">'
+    /* A fogged row: the nodes themselves are not drawn. Only a tap target stays, drawn above the fog strip, with a gold ring when it can be picked. */
+    if(fog){top+='<g class="nd'+(av?' can':'')+'" data-n="'+r+'-'+i+'" role="button" tabindex="0" aria-label="迷霧">'
       +(isSel?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad+7)+'" fill="none" stroke="#e3efe6" stroke-width="2"/>':'')
-      +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#26363a" stroke="'+(av?"#e2b659":"#9fb3b0")+'" stroke-width="'+(av?4:2)+'" stroke-dasharray="'+(av?'':'3 4')+'"/>'
-      +'<g style="pointer-events:none" fill="#c9d6d4" opacity=".9"><ellipse cx="'+(x-5)+'" cy="'+(y+4)+'" rx="11" ry="6"/><ellipse cx="'+(x+6)+'" cy="'+(y+3)+'" rx="10" ry="6.5"/><ellipse cx="'+(x+1)+'" cy="'+(y-4)+'" rx="9" ry="6"/></g></g>';return}
+      +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="rgba(0,0,0,0)" stroke="'+(av?"#e2b659":"none")+'" stroke-width="4"/></g>';return}
     nd+='<g class="nd'+(av?' can':'')+'" data-n="'+r+'-'+i+'" role="button" tabindex="0" aria-label="'+T[n.k]+'" opacity="'+(gone||blocked?0.3:1)+'">'
       +(isSel?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad+7)+'" fill="none" stroke="#e3efe6" stroke-width="2"/>':'')
       +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(done?CL[n.k]:"#17272a")+'" stroke="'+(av?"#e2b659":CL[n.k])+'" stroke-width="'+(av?4:2)+'"/>'
@@ -1225,14 +1234,19 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
     }
   }
   app.innerHTML=hud()+'<h2>'+(R.step>=S()?'魔王的房間':'選擇路線')+'</h2>'
-   +'<div class="card tight"><svg class="mapsvg" viewBox="0 0 320 '+H+'" role="group" aria-label="這一層的地圖">'+ed+nd+meTok()+'</svg>'
+   +'<div class="card tight"><svg class="mapsvg" viewBox="0 0 320 '+H+'" role="group" aria-label="這一層的地圖">'+ed+nd+fogs+top+meTok()+'</svg>'
    +(hasArt("node_battle")?'<p class="sub" style="text-align:center;line-height:2">'+["battle","elite","shop","rest","event","boss"].map(k=>'<span style="white-space:nowrap;margin:0 5px"><img src="'+artUrl(ART_NODE[k])+'" width="20" height="20" alt="" style="vertical-align:-5px;object-fit:contain"> '+T[k]+'</span>').join(" ")+'</p>':'<p class="sub" style="text-align:center">戰 戰鬥　菁 菁英　商 商店　休 休息　？ 事件　王 魔王</p>')+'</div>'
    +(R.fog&&R.fog.some(fogged)?'<p class="sub" style="text-align:center;margin:6px 0 0">這一層有迷霧：被蓋住的那一列，要走進去才知道是什麼。</p>':'')
    +'<div class="card tight" id="ninfo">'+info+'</div><button class="btn ghost" id="quit">存檔離開，下次再繼續</button>';
   app.querySelectorAll("[data-n]").forEach(g=>{const f=()=>map(g.dataset.n);g.addEventListener("click",f);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
   on("gonode",()=>{
-    const i=+document.getElementById("gonode").dataset.i,n=R.map[cur][i];R.path[cur]=i;
-    if(n.e)startBattle(JSON.parse(JSON.stringify(n.e)));else if(n.k==="shop")shop();else if(n.k==="rest")rest();else eventScene();
+    if(FOGOUT>=0)return;
+    const i=+document.getElementById("gonode").dataset.i,n=R.map[cur][i];
+    const go=()=>{R.path[cur]=i;if(n.e)startBattle(JSON.parse(JSON.stringify(n.e)));else if(n.k==="shop")shop();else if(n.k==="rest")rest();else eventScene()};
+    /* Walking into a fogged row: the fog clears first, showing what the whole row was, then the node opens. */
+    if(fogged(cur)){FOGOUT=cur;const my=++tk;map(cur+"-"+i);const b=document.getElementById("gonode");if(b)b.disabled=true;
+      setTimeout(()=>{FOGOUT=-1;if(my!==tk||!R)return;R.fog=R.fog.filter(x=>x!==cur);go()},1000);return}
+    go();
   });
   on("quit",title);
   wire(sel!=null);
