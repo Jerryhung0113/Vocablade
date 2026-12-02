@@ -634,7 +634,7 @@ function account(msg,busy){fit(1);sceneFx();
   let h='<h2>帳號</h2><div class="card">';
   if(!SB)h+='<p><b>雲端同步沒有連上</b></p><p class="sub">紀錄目前只存在這台裝置。請確認網路後重新整理。</p>';
   else if(isGuest())h+='<p><b>目前是訪客</b></p><p class="sub">紀錄已經存到雲端，但只認得這個瀏覽器。換瀏覽器、換手機或清除瀏覽資料後，就找不回來了。</p><p class="sub">綁定 Google 之後，在任何裝置用同一個 Google 登入，紀錄都會回來。</p>';
-  else h+='<p><b>已綁定 Google</b></p><p class="sub">'+esc(gmail())+'</p><p class="sub">在其他裝置或瀏覽器按「用 Google 登入」，就能接著玩。</p>';
+  else h+='<p><b>已綁定 Google</b></p><p class="sub">'+esc(gmail())+'</p><p class="sub">在其他裝置或瀏覽器打開遊戲，到「帳號」按 Google 按鈕登入同一個帳號，就能接著玩。</p>';
   h+='</div>';
   if(msg)h+='<p class="sub" style="color:#ffd76a">'+esc(msg)+'</p>';
   h+='<div class="list">';
