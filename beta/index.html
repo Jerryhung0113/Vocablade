@@ -679,7 +679,7 @@ function account(msg,busy,editing){fit(1);sceneFx();
   }else if(SB){
     h+='<button class="btn ghost" id="lo">登出</button>';
   }
-  h+='<button class="btn ghost" id="bk">返回</button></div><p class="sub" style="font-size:12px">只會保存遊戲進度，以及 Google 提供的名字和信箱，不會拿來做別的用途。</p>';
+  h+='<button class="btn ghost" id="bk">返回</button></div><p class="sub" style="font-size:12px">只會保存遊戲進度，以及 Google 提供的名字和信箱，不會拿來做別的用途。<a href="../privacy.html" target="_blank" rel="noopener" style="color:var(--gold)">隱私權政策</a></p>';
   app.innerHTML=h;
   on("bk",title);on("li",()=>googleGo(false));on("nmed",()=>account("",false,true));
   const nm=document.getElementById("nm"),nmok=document.getElementById("nmok");
