@@ -554,11 +554,11 @@ const ART_ICON={mibao:"icon_mibao_call",granny:"icon_granny_guard",penguin:"icon
 const RENAMED={"鐵面巨人":"稅吏巨像","沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"};
 function baseMon(n){const b=String(n).replace(/^菁英/,"");return RENAMED[b]||b}
 function monName(n){n=String(n);return (n.indexOf("菁英")===0?"菁英":"")+baseMon(n)}
-const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_sleepy_mushroom","泡泡魚":"monster_bubble_fish","影子貓":"monster_shadow_cat","毒沼蛙":"monster_poison_frog","冰晶精靈":"monster_frost_sprite","魔術兔":"monster_magic_rabbit","石甲蠍":"monster_stone_scorpion","玻璃魔像":"monster_glass_golem","吸魂燈籠":"monster_soul_lantern","古樹精靈":"boss_ancient_treant","鏡之女王":"boss_mirror_queen","時之龍":"boss_time_dragon","墨水史萊姆":"monster_typo_slime","蛀書蟲":"monster_report_worm","不眠惡靈":"monster_overtime_ghost","泥沼怪":"monster_meeting_swamp","討債小鬼":"monster_overdue_imp","顛倒幽靈":"monster_fx_ghost","貪吃獸":"monster_budget_beast","符文石像":"monster_grammar_golem","雙生鬼":"monster_mismatch_ghost","金幣小偷":"monster_petty_thief","末日曆魔":"boss_month_end","審判黑騎士":"boss_audit","黃金智龍":"boss_dragon_900","紙片精靈":"monster_sticky_sprite","咖啡暴徒":"monster_coffee_machine","瞌睡樹懶":"monster_sloth","囤貨倉鼠":"monster_hamster","釘釘蟹":"monster_stapler_crab","不死殭屍":"monster_debt_zombie","吐紙怪":"monster_printer","時鐘怪":"monster_time_clock","鐵箱怪":"monster_elevator","索命幽靈":"monster_tax_ghost","膨脹氣球":"monster_inflation_balloon","吸血蝙蝠":"monster_fx_bat","封印鎖怪":"monster_lock","聒噪鳥":"monster_spam_bird","碎牙鱷":"monster_shredder_croc","紙符妖":"monster_invoice_wraith","分身怪":"monster_copy_clone","審問梟":"monster_interviewer","契約書妖":"monster_contract","暴跌看板":"monster_sales_board","四臂書魔":"boss_quarterly","稅吏巨像":"boss_tax_giant","三盾機兵":"boss_control_robot","吞天巨鯨":"boss_merger_whale","災厄黑天鵝":"boss_black_swan","三首魔龍":"boss_board_hydra","斷罪者":"boss_reviewer"};
+const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_sleepy_mushroom","泡泡魚":"monster_bubble_fish","影子貓":"monster_shadow_cat","毒沼蛙":"monster_poison_frog","冰晶精靈":"monster_frost_sprite","魔術兔":"monster_magic_rabbit","石甲蠍":"monster_stone_scorpion","玻璃魔像":"monster_glass_golem","吸魂燈籠":"monster_soul_lantern","古樹精靈":"boss_ancient_treant","鏡之女王":"boss_mirror_queen","毒霧水母":"boss_poison_jelly","時之龍":"boss_time_dragon","墨水史萊姆":"monster_typo_slime","蛀書蟲":"monster_report_worm","不眠惡靈":"monster_overtime_ghost","泥沼怪":"monster_meeting_swamp","討債小鬼":"monster_overdue_imp","顛倒幽靈":"monster_fx_ghost","貪吃獸":"monster_budget_beast","符文石像":"monster_grammar_golem","雙生鬼":"monster_mismatch_ghost","金幣小偷":"monster_petty_thief","末日曆魔":"boss_month_end","審判黑騎士":"boss_audit","黃金智龍":"boss_dragon_900","紙片精靈":"monster_sticky_sprite","咖啡暴徒":"monster_coffee_machine","瞌睡樹懶":"monster_sloth","囤貨倉鼠":"monster_hamster","釘釘蟹":"monster_stapler_crab","不死殭屍":"monster_debt_zombie","吐紙怪":"monster_printer","時鐘怪":"monster_time_clock","鐵箱怪":"monster_elevator","索命幽靈":"monster_tax_ghost","膨脹氣球":"monster_inflation_balloon","吸血蝙蝠":"monster_fx_bat","封印鎖怪":"monster_lock","聒噪鳥":"monster_spam_bird","碎牙鱷":"monster_shredder_croc","紙符妖":"monster_invoice_wraith","分身怪":"monster_copy_clone","審問梟":"monster_interviewer","契約書妖":"monster_contract","暴跌看板":"monster_sales_board","四臂書魔":"boss_quarterly","稅吏巨像":"boss_tax_giant","三盾機兵":"boss_control_robot","吞天巨鯨":"boss_merger_whale","災厄黑天鵝":"boss_black_swan","三首魔龍":"boss_board_hydra","斷罪者":"boss_reviewer"};
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261203c";
+const ART_V="20261203d";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
@@ -574,25 +574,25 @@ function stageCls(){const f=bgFloor();return hasArt("bg_floor"+f)?'stage fbg':'s
 function stageBg(){const f=bgFloor();return hasArt("bg_floor"+f)?' style="background-image:url('+artUrl("bg_floor"+f)+')"':''}
 function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz||18)+8);return '<img class="ico" src="'+artUrl(af)+'" width="'+z+'" height="'+z+'" alt="">'}return '<svg class="ico" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[id]||'<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>')+'</svg>'}
 function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
-const FLY=["吞天巨鯨","災厄黑天鵝","黃金智龍","時之龍"]; /* wide bosses: float in the upper middle instead of standing on the ground */
-const BOSS=["末日曆魔","四臂書魔","稅吏巨像","審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","黃金智龍","三首魔龍","斷罪者","古樹精靈","鏡之女王","時之龍"];
+const FLY=["吞天巨鯨","災厄黑天鵝","黃金智龍","時之龍","毒霧水母"]; /* wide bosses: float in the upper middle instead of standing on the ground */
+const BOSS=["末日曆魔","四臂書魔","稅吏巨像","審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","黃金智龍","三首魔龍","斷罪者","古樹精靈","鏡之女王","時之龍","毒霧水母"];
 const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],judge:["審判之劍","你每答錯一次，牠下一次攻擊的傷害 +50%；連續答錯會一直疊加，答對才恢復"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],ink:["墨跡","只出英翻中"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["貪婪","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],
  retry:["黏人","答錯的那一題會馬上再考一次"],regen:["再生","每 3 回合回復 4 生命"],slow:["慢吞吞","作答時間 +3 秒，但生命多三成五"],hoard:["囤積","開場偷走你 10 金幣，打倒牠還你 20"],staple:["釘住","你答錯後，下一次攻擊傷害減半"],undead:["打不死","生命多七成，但攻擊 -2"],
  jam:["迷霧","每題隨機遮住一個選項的後半段"],punch:["催促","超過一半時間才答對，傷害減半"],updown:["上上下下","攻擊力每回合在高、低之間切換"],tax:["吸金","你每攻擊一次，扣 1 金幣"],inflate:["膨脹","每過一回合攻擊 +1"],swing:["波動","你受到的傷害隨機變成一半或 1.5 倍"],lock:["封印","只出 8 個字母以上的長單字"],spam:["轟炸","你每連續答對一題，下一題時間再少 1 秒（最多 4 秒），答錯才重置"],
  shred:["粉碎","你答錯時，隨機一件道具在這場戰鬥失效"],revive:["復活","被打倒時復活一次，回復三成生命"],copy:["分身","生命剩一半時回復一半生命（一次）"],chain:["連環問","要連續答對 2 題才打得出傷害，第 2 題傷害 1.5 倍"],trap:["幻象","錯誤選項都是長得很像的字"],target:["倒數","5 回合內沒打倒，攻擊加倍"],
  season:["輪轉","每 3 題換一種題型：單字、搭配詞、文法"],audit2:["掠奪","開場扣你三成金幣，之後每答錯再扣 10"],wall:["三道防線","你的前 3 次攻擊會被擋下"],absorb:["吞噬","你每答錯一次，牠回復 6 生命"],shock:["厄運","每題有兩成機率只有 4 秒"],heads:["三個頭","三條血，依序要用單字、搭配詞、文法題打掉"],review:["審判","沒有暴擊的攻擊，傷害減半"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"],
- spike:["荊棘","你暴擊時，自己也受 2 點傷害"],sleepy:["貪睡","前 2 回合不攻擊，之後攻擊 +3"],dodge:["閃避","你的攻擊有兩成機率被躲開"],shadow:["暗影","題目出現 3 秒後就消失"],venom:["劇毒","答錯會中毒，每回合扣 2 生命，連續答對 2 題才解毒"],frost:["冰凍","答錯後，下一題時間少 3 秒"],shuffle:["洗牌","時間過一半時，選項會重新排列"],
+ spike:["荊棘","你暴擊時，自己也受 2 點傷害"],sleepy:["貪睡","前 2 回合不攻擊，之後攻擊 +3"],dodge:["閃避","你的攻擊有兩成機率被躲開"],shadow:["暗影","題目出現 3 秒後就消失"],venom:["劇毒","答錯會中毒，每回合扣 2 生命，連續答對 2 題才解毒"],miasma:["疊毒","每答錯一次，毒就多一層，每回合扣「層數 × 2」生命；連續答對 2 題，毒全部解掉"],frost:["冰凍","答錯後，下一題時間少 3 秒"],shuffle:["洗牌","時間過一半時，選項會重新排列"],
  shell:["護盾","每 3 回合張開護盾，擋下你下一次攻擊"],glass:["易碎","生命只有一半，但攻擊加倍"],soul:["吸魂","你每答錯一次，你的攻擊在這場 -1（最低 1）"],root:["扎根","每回合回復 2 生命；你連續答對 3 題就能拔起樹根，之後不再回復"],mirror:["反射","你的暴擊有一半傷害會反彈給你（不會致命）；生命剩一半以下時，只出中翻英"],warp:["時間加速","每答 3 題，作答時間少 1 秒，最少剩一半；生命剩一半時，攻擊 +3"]};
 /* Each monster has its own fixed ability. FLOORS lists which monsters can appear on each floor, so harder question types only show up deeper. */
 const SIG={"墨水史萊姆":"ink","蛀書蟲":"armor","不眠惡靈":"quick","泥沼怪":"mud","討債小鬼":"rage","顛倒幽靈":"rev","貪吃獸":"fat","符文石像":"gram","雙生鬼":"col","金幣小偷":"steal",
  "紙片精靈":"retry","咖啡暴徒":"regen","瞌睡樹懶":"slow","囤貨倉鼠":"hoard","釘釘蟹":"staple","不死殭屍":"undead","吐紙怪":"jam","時鐘怪":"punch","鐵箱怪":"updown","索命幽靈":"tax","膨脹氣球":"inflate","吸血蝙蝠":"swing","封印鎖怪":"lock","聒噪鳥":"spam","碎牙鱷":"shred","紙符妖":"revive","分身怪":"copy","審問梟":"chain","契約書妖":"trap","暴跌看板":"target",
  "末日曆魔":"quick","審判黑騎士":"judge","黃金智龍":"final","四臂書魔":"season","稅吏巨像":"audit2","三盾機兵":"wall","吞天巨鯨":"absorb","災厄黑天鵝":"shock","三首魔龍":"heads","斷罪者":"review",
- "刺蝟騎士":"spike","貪睡蘑菇":"sleepy","泡泡魚":"dodge","影子貓":"shadow","毒沼蛙":"venom","冰晶精靈":"frost","魔術兔":"shuffle","石甲蠍":"shell","玻璃魔像":"glass","吸魂燈籠":"soul","古樹精靈":"root","鏡之女王":"mirror","時之龍":"warp"};
+ "刺蝟騎士":"spike","貪睡蘑菇":"sleepy","泡泡魚":"dodge","影子貓":"shadow","毒沼蛙":"venom","毒霧水母":"miasma","冰晶精靈":"frost","魔術兔":"shuffle","石甲蠍":"shell","玻璃魔像":"glass","吸魂燈籠":"soul","古樹精靈":"root","鏡之女王":"mirror","時之龍":"warp"};
 const F1=["墨水史萊姆","蛀書蟲","不眠惡靈","討債小鬼","金幣小偷","貪吃獸","紙片精靈","咖啡暴徒","瞌睡樹懶","囤貨倉鼠","釘釘蟹","不死殭屍","刺蝟騎士","貪睡蘑菇","泡泡魚"];
 const F2=F1.concat(["顛倒幽靈","泥沼怪","雙生鬼","吐紙怪","時鐘怪","鐵箱怪","索命幽靈","膨脹氣球","吸血蝙蝠","封印鎖怪","聒噪鳥","影子貓","毒沼蛙","冰晶精靈","魔術兔"]);
 const F3=F2.concat(["符文石像","碎牙鱷","紙符妖","分身怪","審問梟","契約書妖","暴跌看板","石甲蠍","玻璃魔像","吸魂燈籠"]);
 const FLOORS=[F1,F2,F3];
-const BOSSES=[["末日曆魔","四臂書魔","稅吏巨像","古樹精靈"],["審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","鏡之女王"],["黃金智龍","三首魔龍","斷罪者","時之龍"]];
+const BOSSES=[["末日曆魔","四臂書魔","稅吏巨像","古樹精靈"],["審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","鏡之女王","毒霧水母"],["黃金智龍","三首魔龍","斷罪者","時之龍"]];
 /* Second abilities a monster can pick up deep in the endless mode. Only ones that do not change the question type. */
 const EXTRA=["quick","armor","rage","steal","regen","staple","punch","tax","inflate","swing","spam","mud"];
 /* Scenes 1-10 use bg_floor1..10. Scene 3 (the vault) is kept for the last floor. A scene whose picture is missing is left out. */
@@ -774,7 +774,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="52dde04b71f1";
+const BUILD="162637aea9ba";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1446,7 +1446,7 @@ function nextQ(){fit(1);
   const jam=ht(e,"jam")?rnd(q.opts.length):-1;
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
-  const info=(B.note?B.note+'　':'')+(shock?'厄運降臨！這題只有 4 秒　':'')+(frozen()?'小君企鵝：敵人凍住中，還有 '+B.freeze+' 題（不會攻擊、能力失效、時間不倒數）':(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):''))+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(R.tb?'　作答時間 +'+tbSecs().toFixed(1)+' 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(has("perfect")?'　完美卷軸 '+((R.pstreak||0)%6)+'/6':'')+(B.shield?'　盾牌可用':'')+(B.gx2?'　阿粉守護：攻擊 2 倍':'')+(B.venom?'　中毒中：每回合 -2 生命':'')+(B.drain?'　攻擊被吸走 '+B.drain:'')+(e.shell?'　護盾張開中':'')+(ht(e,"root")&&!e.uprooted?'　樹根回復中（連續答對 '+Math.min(B.combo,3)+'/3）':'');
+  const info=(B.note?B.note+'　':'')+(shock?'厄運降臨！這題只有 4 秒　':'')+(frozen()?'小君企鵝：敵人凍住中，還有 '+B.freeze+' 題（不會攻擊、能力失效、時間不倒數）':(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):''))+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(R.tb?'　作答時間 +'+tbSecs().toFixed(1)+' 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(has("perfect")?'　完美卷軸 '+((R.pstreak||0)%6)+'/6':'')+(B.shield?'　盾牌可用':'')+(B.gx2?'　阿粉守護：攻擊 2 倍':'')+(B.venom?'　中毒中'+(B.vs>1?'（'+B.vs+' 層）':'')+'：每回合 -'+2*Math.max(1,B.vs||1)+' 生命':'')+(B.drain?'　攻擊被吸走 '+B.drain:'')+(e.shell?'　護盾張開中':'')+(ht(e,"root")&&!e.uprooted?'　樹根回復中（連續答對 '+Math.min(B.combo,3)+'/3）':'');
   app.innerHTML=battleTop(e,info,"")
    +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用手札跳過</button>':'')+(e.kind==="boss"&&has("mibao")&&famReady("mibao")?'<button class="mini mibao fam" id="mibao" aria-label="米寶的呼喚" title="米寶的呼喚">'+ico("mibao",26)+'</button>':'')+(has("penguin")&&famReady("penguin")&&!frozen()?'<button class="mini pgn fam" id="pgn" aria-label="小君企鵝" title="小君企鵝">'+ico("penguin",26)+'</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+(q.type==="e2z"?spk(q.big):'')+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
@@ -1604,7 +1604,7 @@ function answer(k){
     else if(ht(e,"dodge")&&Math.random()<0.2){dmg=0;extra+=e.name+"躲開了。"}
     if(crit&&dmg>0&&ht(e,"spike")){R.hp=Math.max(1,R.hp-2);extra+="被荊棘刺到，你受到 2 點傷害。"}
     if(crit&&dmg>1&&ht(e,"mirror")){const rf=Math.floor(dmg/2);R.hp=Math.max(1,R.hp-rf);extra+="暴擊被反射，你受到 "+rf+" 點傷害。"}
-    if(B.venom){B.cure=(B.cure||0)+1;if(B.cure>=2){B.venom=false;B.cure=0;extra+="毒解了。"}}
+    if(B.venom){B.cure=(B.cure||0)+1;if(B.cure>=2){B.venom=false;B.vs=0;B.cure=0;extra+="毒解了。"}}
     if(ht(e,"root")&&!e.uprooted&&B.combo>=3){e.uprooted=true;extra+="樹根被拔起，"+e.name+"不再回復。"}
     if(ht(e,"tax")&&R.gold>0){R.gold--;extra+="被吸走 1 金幣。"}
     if(R.dev&&R.dev.kill&&dmg>0)dmg=Math.max(dmg,e.hp);
@@ -1644,6 +1644,7 @@ function answer(k){
     if(ht(e,"staple")){B.stapled=true;msg+="你被釘住了，下一次攻擊傷害減半。"}
     if(ht(e,"retry")){B.again=q;msg+="這一題會再考一次。"}
     if(ht(e,"venom")){B.cure=0;if(!B.venom){B.venom=true;msg+="你中毒了。"}}
+    if(ht(e,"miasma")){B.cure=0;B.venom=true;B.vs=(B.vs||0)+1;msg+=B.vs>1?"毒加深到 "+B.vs+" 層，每回合扣 "+B.vs*2+" 生命。":"你中毒了，每回合扣 2 生命。"}
     if(ht(e,"frost")){B.frost=true;msg+="你被凍住了，下一題時間少 3 秒。"}
     if(ht(e,"soul")&&R.atk-(B.drain||0)>1){B.drain=(B.drain||0)+1;msg+="攻擊被吸走 1。"}
     if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao","granny","penguin"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
@@ -1670,7 +1671,7 @@ function turnEnd(e,fb){
   if(ht(e,"sleepy")&&B.turn===2){e.atk+=3;e.atk0=e.atk;fb.textContent+="　"+e.name+"醒了，攻擊 +3。"}
   if(ht(e,"shell")&&B.turn%3===0&&!e.shell){e.shell=true;fb.textContent+="　"+e.name+"張開了護盾。"}
   if(ht(e,"root")&&!e.uprooted&&e.hp<e.max){e.hp=Math.min(e.max,e.hp+2);fb.textContent+="　"+e.name+"扎根回復 2 生命。"}
-  if(B.venom&&R.hp>1&&!frozen()){R.hp=Math.max(1,R.hp-2);fb.textContent+="　毒發，你受到 2 點傷害。"}
+  if(B.venom&&R.hp>1&&!frozen()){const vd=2*Math.max(1,B.vs||1);R.hp=Math.max(1,R.hp-vd);fb.textContent+="　毒發，你受到 "+vd+" 點傷害。"}
   if(ht(e,"target")&&B.turn===5&&!e.dbl){e.dbl=true;e.atk*=2;e.atk0=e.atk;fb.textContent+="　業績沒達標，"+e.name+"的攻擊加倍。"}
   updBars();
 }
