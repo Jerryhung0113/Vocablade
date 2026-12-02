@@ -300,7 +300,7 @@ const RELICS={
  glove:["疾風手套","連擊的額外傷害加倍","r"],shield:["皮革盾","每場戰鬥第一次答錯不受傷","r"],lens:["真視之鏡","每題先劃掉一個錯誤選項","r"],
  pen:["吸血之筆","暴擊時回復 2 生命","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
- carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣 5 生命","r"],
+ carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%，但每題作答時間 -2 秒","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣 5 生命","r"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 5% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，時間到不算答錯，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
@@ -905,7 +905,7 @@ function nextQ(){fit(1);
   if(B.again){B.q=B.again;B.again=null;const o=B.q.opts[B.q.ans];B.q.opts=shuf(B.q.opts.slice());B.q.ans=B.q.opts.indexOf(o)}else B.q=makeQ(qTypes(e),R.floor);
   B.lock=false;
   if(ht(e,"updown"))e.atk=Math.max(1,e.atk0+(B.turn%2===0?3:-2));
-  const q=B.q;let secs=(ht(e,"warp")?5+rnd(11):q.secs)+(has("coffee")?3:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
+  const q=B.q;let secs=(ht(e,"warp")?5+rnd(11):q.secs)+(has("coffee")?3:0)-(has("espresso")?2:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
   if(ht(e,"warp")&&e.hp<=e.max/2&&!e.warped){e.warped=true;e.atk+=3;e.atk0=e.atk}
   let shock=false;if(ht(e,"shock")&&Math.random()<0.2){secs=4;shock=true}
   if(ht(e,"final")&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2;e.atk0=e.atk}}
