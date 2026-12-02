@@ -1042,7 +1042,11 @@ function reward(kind,name,g){fit(1);sceneFx();
 }
 function shop(){fit(1);if(!R.shop)sceneFx();
   const disc=(has("card")?0.8:1)*(cid()==="hr"?0.7:1)*(1+0.25*curse("shop")),pr=v=>Math.max(1,Math.round(v*disc));
-  if(!R.shop)R.shop={items:[{t:"回復 10 生命",p:pr(15),f:()=>heal(10),re:true},{t:"生命上限 +5",p:pr(25),f:()=>{R.maxhp+=5;heal(5)},re:true}].concat(freeRelics(cid()==="hr"?3:2,DROP.shop).map(id=>({ic:id,rid:id,t:RELICS[id][0],d:RELICS[id][1],p:pr(rar(id)[2])})))};
+  if(!R.shop){
+    /* Two supply slots: healing always shows when hurt, the other slot is +max HP or +1 attack; at full HP both of those show. */
+    const HEAL={t:"回復 10 生命",p:pr(15),f:()=>heal(10),re:true},MAX={t:"生命上限 +5",p:pr(25),f:()=>{R.maxhp+=5;heal(5)},re:true},ATK={t:"攻擊 +1",d:"每次商店限買一次",p:pr(30),f:()=>{R.atk++}};
+    const sup=R.hp<R.maxhp?[HEAL,Math.random()<0.5?MAX:ATK]:[MAX,ATK];
+    R.shop={items:sup.concat(freeRelics(cid()==="hr"?3:2,DROP.shop).map(id=>({ic:id,rid:id,t:RELICS[id][0],d:RELICS[id][1],p:pr(rar(id)[2])})))};}
   R.shop.items.forEach(it=>{if(it.rid&&!it.f)it.f=()=>addRelic(it.rid)});
   let h=hud()+'<h2>商店</h2><div class="list">';
   R.shop.items.forEach((it,i)=>{const rc=it.rid?rar(it.rid):null;h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+(rc?' style="border-color:'+rc[1]+'"':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+(rc?'　<span style="color:'+rc[1]+'">'+rc[0]+'</span>':'')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+esc(it.t)+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
