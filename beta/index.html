@@ -341,6 +341,11 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .delst{position:absolute;left:0;right:0;top:50%;z-index:6;transform:translateY(-50%) skewY(-6deg);padding:6px 0;background:linear-gradient(90deg,transparent,rgba(4,8,12,.85) 15%,rgba(4,8,12,.85) 85%,transparent);border-top:2px solid #00e5ff;border-bottom:2px solid #00e5ff;box-shadow:0 0 16px rgba(0,229,255,.55);text-align:center;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-style:italic;font-size:clamp(36px,12vw,60px);letter-spacing:4px;color:#fff;text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9);animation:delin .35s cubic-bezier(.2,1.6,.5,1) both,delgl 1.2s steps(1) .35s infinite;pointer-events:none;white-space:nowrap}
 @keyframes delin{0%{opacity:0;transform:translateY(-50%) skewY(-6deg) scaleX(2.4)}100%{opacity:1;transform:translateY(-50%) skewY(-6deg) scaleX(1)}}
 @keyframes delgl{0%,100%{text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9)}48%{text-shadow:-6px 1px #ff2d55,5px -1px #00e5ff,0 0 26px rgba(0,229,255,1)}52%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 14px rgba(0,229,255,.7)}}
+.gem{display:inline-flex;align-items:center;gap:5px;color:#8fe3ff;font-weight:700}
+.gem i{width:11px;height:11px;background:linear-gradient(135deg,#e6fbff,#5fd0ff 55%,#2a8fd6);transform:rotate(45deg);box-shadow:0 0 6px rgba(95,208,255,.8);display:inline-block}
+.pick.bring.on{border-color:#8fe3ff;box-shadow:0 0 0 2px rgba(143,227,255,.5) inset}
+.pick.bring[disabled]{opacity:.45}
+.bringbar{position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px}
 .mini.pgn{border-color:#7fd0ff;color:#c9ecff;display:inline-flex;align-items:center;gap:4px}
 .pgfx{position:fixed;inset:0;z-index:60;overflow:hidden;background:rgba(8,22,40,.72);animation:pgbg 4s ease forwards}
 @keyframes pgbg{0%{opacity:0}7%{opacity:1}90%{opacity:1}100%{opacity:0}}
@@ -680,6 +685,16 @@ function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("c
 let M={runs:0,best:0,bestFloor:0,wins:0,correct:0,wrong:{},endF:0,endS:0,endScore:0};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")M=Object.assign(M,o)}catch(e){}
 if(!M.wrong||typeof M.wrong!=="object")M.wrong={};
+/* 刃晶 (blade crystals): the reward kept between runs. Two counters that only ever go up, so two devices merge cleanly:
+   M.gemE = total earned, M.gemS = total spent. What the player has = gemE - gemS.
+   Earned: 初級 +1 / 中級 +2 / 高級 +3 per clear; 無限迴廊 by floors cleared (none 0, 1-2 floors +1, 3 floors +3, then +1 per floor and +2 more on every 5th floor);
+   binding a Google account +30 once (M.gemG). Spent: before a run the player may bring ONE item already unlocked in the codex, for that run only (GEMCOST). */
+M.gemE=Math.max(0,Number(M.gemE)||0);M.gemS=Math.max(0,Number(M.gemS)||0);
+const GEMCOST={c:1,r:2,l:6,u:10},GEMGOOGLE=30;
+function gems(){return Math.max(0,(Number(M.gemE)||0)-(Number(M.gemS)||0))}
+function gemHtml(n){return '<span class="gem num"><i></i>'+n+'</span>'}
+function gemEndless(n){return n<=0?0:(n<3?1:3+(n-3)+2*Math.floor(n/5))}
+function gemGoogle(){if(typeof isGuest!=="function"||!SB||isGuest()||M.gemG)return false;M.gemG=1;M.gemE=(Number(M.gemE)||0)+GEMGOOGLE;return true}
 /* Codex: monsters met and items obtained light up; the rest are shown as silhouettes with ??? until then. */
 if(!M.seenM||typeof M.seenM!=="object")M.seenM={};
 if(!M.seenR||typeof M.seenR!=="object")M.seenR={};
@@ -713,6 +728,7 @@ function mergeM(o){
   if(!o||typeof o!=="object")return;
   ["runs","best","bestFloor","wins","correct"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});
   if(endBetter(Number(o.endF)||0,Number(o.endS)||0,Number(o.endScore)||0)){M.endF=Number(o.endF)||0;M.endS=Number(o.endS)||0;M.endScore=Number(o.endScore)||0}
+  ["gemE","gemS"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});if(o.gemG)M.gemG=1;
   if(o.fix1)M.fix1=1;
   if(M.diff==null&&o.diff!=null)M.diff=o.diff;
   if((Number(o.runT)||0)>(Number(M.runT)||0)){M.run=o.run||null;M.runT=o.runT}
@@ -750,7 +766,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="8c0ef9b593bc";
+const BUILD="619ae01741b7";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -796,6 +812,7 @@ async function cloudLoad(){
   const r=await SB.from(SB_TABLE).select("data").eq("user_id",SBU.id).maybeSingle();
   if(r.error)throw r.error;
   if(r.data&&r.data.data)mergeM(r.data.data);
+  GEMNEW=gemGoogle();
   const uid=SBU.id;
   DOC={set:o=>SB.from(SB_TABLE).upsert({user_id:uid,data:JSON.parse(o.json),updated_at:new Date().toISOString()}).then(x=>{if(x.error)throw x.error})};
   saveM();
@@ -815,7 +832,7 @@ async function saveName(n){
 /* Google's own sign-in button. The login happens on this site, so Google's screen names vocablade.github.io instead of the Supabase address.
    One button does both: a guest is bound to the Google account; if that Google account already has a save, the player is signed in to it and the two saves are merged. */
 const GID="507272913022-iq7nhe8a2rlir6kb09pv9iu78c849iia.apps.googleusercontent.com";
-let GSI=null;
+let GSI=null,GEMNEW=false;
 function gsiReady(){if(!GSI)GSI=loadJs("https://accounts.google.com/gsi/client").then(()=>{if(!(window.google&&google.accounts&&google.accounts.id))throw new Error("gsi")}).catch(e=>{GSI=null;throw e});return GSI}
 async function sha256hex(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function googleButton(box){
@@ -836,7 +853,7 @@ async function googleDone(token,raw){
     if(!r||r.error){merged=wasGuest;r=await SB.auth.signInWithIdToken({provider:"google",token:token,nonce:raw})}
     if(r.error)throw r.error;
     await cloudLoad();
-    account(merged?"登入完成。這個 Google 帳號之前就有紀錄，已經跟這台裝置的紀錄合併（每一項取比較好的）。":"完成！紀錄已經綁定你的 Google 帳號，換裝置也找得回來。");
+    account((merged?"登入完成。這個 Google 帳號之前就有紀錄，已經跟這台裝置的紀錄合併（每一項取比較好的）。":"完成！紀錄已經綁定你的 Google 帳號，換裝置也找得回來。")+(GEMNEW?"　綁定獎勵：刃晶 +"+GEMGOOGLE+"。":""));
   }catch(e){
     try{if(!(await SB.auth.getSession()).data.session){const a=await SB.auth.signInAnonymously();if(!a.error)await cloudLoad()}}catch(x){}
     account("Google 登入沒有完成，請再試一次。");
@@ -845,7 +862,7 @@ async function googleDone(token,raw){
 function account(msg,busy,editing){fit(1);sceneFx();
   let h='<h2>帳號</h2><div class="card">';
   if(!SB)h+='<p><b>雲端同步沒有連上</b></p><p class="sub">紀錄目前只存在這台裝置。請確認網路後重新整理。</p>';
-  else if(isGuest())h+='<p><b>目前是訪客</b></p><p class="sub">紀錄已經存到雲端，但只認得這個瀏覽器。換瀏覽器、換手機或清除瀏覽資料後，就找不回來了。</p><p class="sub">綁定 Google 之後，在任何裝置用同一個 Google 登入，紀錄都會回來。</p>';
+  else if(isGuest())h+='<p><b>目前是訪客</b></p><p class="sub">紀錄已經存到雲端，但只認得這個瀏覽器。換瀏覽器、換手機或清除瀏覽資料後，就找不回來了。</p><p class="sub">綁定 Google 之後，在任何裝置用同一個 Google 登入，紀錄都會回來。</p><p class="sub" style="color:#8fe3ff">第一次綁定送 '+GEMGOOGLE+' 刃晶。</p>';
   else h+='<p><b>已綁定 Google</b></p><p class="sub">'+esc(gmail())+'</p><p class="sub">在其他裝置或瀏覽器打開遊戲，到「帳號」按 Google 按鈕登入同一個帳號，就能接著玩。</p>';
   h+='</div>';
   if(SB&&!busy){
@@ -1050,7 +1067,7 @@ function title(){devRestore();fit(1);sceneFx();fixRun(M.run);
   app.innerHTML='<h1 class="ttl">Vocablade'+(BETA?'<span class="mini">測試版</span>':'')+'</h1><div class="row tsub" style="justify-content:center">'
    +(SB&&!DEV?'<p class="sub" id="pn" style="cursor:pointer;text-align:center">玩家：'+(PNAME?'<b style="color:var(--gold)">'+esc(PNAME)+'</b>':'點這裡取名')+'</p>':'')+(canInstall()?'<button class="mini" id="inst">加到桌面</button>':'')+'</div>'
    +'<div class="mon">'+(hasArt("title_td_body")&&hasArt("title_td_wing_l")&&hasArt("title_td_wing_r")?'<span class="dragon td"><span class="tdbox"><img class="px title-art tdw tdl" src="'+artUrl("title_td_wing_l")+'" alt=""><img class="px title-art tdw tdr" src="'+artUrl("title_td_wing_r")+'" alt=""><img class="px title-art tdb" src="'+artUrl("title_td_body")+'" alt="時之龍"></span>'+titleLetters()+'</span>':hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+titleLetters()+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
-   +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div></div>'
+   +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>刃晶</span>'+gemHtml(gems())+'</div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div></div>'
    +'<div class="list">'+(M.run?'<button class="btn res2 pxb fill" style="--c:#e2b659" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'/'+(M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn pxb'+(M.run?' ghost hc" style="--c:#e2b659"':' fill" style="--c:#e2b659"')+' id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost hc pxb" style="--c:#b48cff" id="end">無限迴廊</button></div>'
    +'<div class="row" style="gap:8px"><button class="btn ghost b3 hc pxb" style="--c:#ff8a80" id="wb">錯題本</button><button class="btn ghost b3 hc pxb" style="--c:#6fd3a8" id="cdx">圖鑑</button><button class="btn ghost b3 hc pxb" style="--c:#7fb8ff" id="how">怎麼玩</button></div>'
@@ -1194,7 +1211,7 @@ function classPick(mode){fit(1);sceneFx();if(typeof mode==="string")MODE=mode;
     h+='<button class="pick cc'+(ok?'':' lk')+'" data-c="'+i+'"'+(ok?'':' disabled')+'>'+(hasArt(ART_HERO[c.name])?'<img class="px cport" src="'+artUrl(ART_HERO[c.name])+'" alt="">':'<span class="cport">'+heroSvg(c.col)+'</span>')+'<span class="t">'+esc(c.name)+'</span><span class="tag">'+(ok?'生命 '+c.hp+'　攻擊 '+c.atk:'未解鎖')+'</span><span class="sub">'+esc(ok?c.desc:l.t+'（'+l.p()+'）')+'</span></button>';
   });
   app.innerHTML=h+'</div><button class="btn ghost" id="bk">回到首頁</button>';
-  app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{const c=CLASSES[+b.dataset.c];if(MODE==="endless")startRun(c,0,"endless");else diffPick(c)}));
+  app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{const c=CLASSES[+b.dataset.c];if(MODE==="endless")bringPick(c,0,"endless");else diffPick(c)}));
   on("bk",title);window.scrollTo(0,0);
 }
 const DIFFS=[["初級","第 1 到 3 級單字，基礎常用字。分數 1 倍。"],["中級","第 2 到 4 級單字，職場旅遊進階字。分數 1.5 倍。"],["高級","第 3 到 5 級單字，含少見字和專業用字。分數 2 倍。"]];
@@ -1202,15 +1219,33 @@ function diffPick(c){fit(1);sceneFx();
   let h='<h2>選擇難度</h2><p class="sub">難度決定單字的等級。越往下層，單字越難。</p><div class="list">';
   DIFFS.forEach((d,i)=>{h+='<button class="pick" data-f="'+i+'">'+(M.diff===i?'<span class="tag">上次選的</span>':'')+'<span class="t">'+d[0]+'</span><span class="sub">'+d[1]+'</span></button>'});
   app.innerHTML=h+'</div><button class="btn ghost" id="bk">重選職業</button>';
-  app.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{M.diff=+b.dataset.f;startRun(c,M.diff)}));
+  app.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{M.diff=+b.dataset.f;bringPick(c,M.diff)}));
   on("bk",()=>classPick());window.scrollTo(0,0);
 }
-function startRun(c,diff,mode){
+/* Before a run: spend 刃晶 to bring one item already unlocked in the codex. One item at most, for this run only. Skipped when nothing can be bought. */
+function bringPick(c,diff,mode){fit(1);sceneFx();
+  const own=c.relics||[],list=Object.keys(RELICS).filter(id=>M.seenR[id]&&own.indexOf(id)<0).sort((a,b)=>GEMCOST[RELICS[b][2]]-GEMCOST[RELICS[a][2]]);
+  if(!list.length||gems()<1){startRun(c,diff,mode);return}
+  let pick=null;
+  const draw=()=>{
+    let h='<h2>要帶一件道具出發嗎？</h2><p class="sub">用刃晶買一件圖鑑裡已經解鎖的道具，只在這一局有效，每局最多帶 1 件。</p><div class="card"><div class="row"><span>你的刃晶</span>'+gemHtml(gems())+'</div></div><div class="list">';
+    list.forEach(id=>{const k=RELICS[id][2],cost=GEMCOST[k],ok=gems()>=cost;
+      h+='<button class="pick bring'+(pick===id?' on':'')+'" data-b="'+id+'"'+(ok?'':' disabled')+'><span class="row"><span class="t" style="display:inline-flex;align-items:center;gap:6px">'+ico(id,20)+rnm(id)+'</span>'+gemHtml(cost)+'</span><span class="tag" style="color:'+rcol(id)+'">'+rar(id)[0]+(ok?'':'　刃晶不夠')+'</span><span class="sub">'+esc(RELICS[id][1])+'</span></button>'});
+    app.innerHTML=h+'</div><div class="list bringbar"><button class="btn" id="bgo"'+(pick?'':' disabled')+'>'+(pick?'帶「'+esc(RELICS[pick][0])+'」出發（花 '+GEMCOST[RELICS[pick][2]]+' 刃晶）':'先選一件道具')+'</button><button class="btn ghost" id="bno">不帶，直接出發</button><button class="btn ghost" id="bk">回上一步</button></div>';
+    app.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>{const y=window.scrollY;pick=pick===b.dataset.b?null:b.dataset.b;draw();window.scrollTo(0,y)}));
+    on("bgo",()=>{if(!pick)return;const cost=GEMCOST[RELICS[pick][2]];if(gems()<cost)return;M.gemS=(Number(M.gemS)||0)+cost;startRun(c,diff,mode,pick)});
+    on("bno",()=>startRun(c,diff,mode));
+    on("bk",()=>{if(mode==="endless")classPick();else diffPick(c)});
+  };
+  draw();window.scrollTo(0,0);
+}
+function startRun(c,diff,mode,bring){
   tk++;
   R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.filter(unlocked).map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
   R.scenes=pickScenes(R.mode);
   if(c.id==="hr")R.gold+=15;
   c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
+  if(bring){addRelic(bring);R.bring=bring;saveM()}
   floorIntro(()=>map());
 }
 function mkMap(){
@@ -1758,10 +1793,12 @@ function endRun(win){fit(1);sceneFx();
   if(en&&endBetter(fl,st,R.score)){endRec=true;M.endF=fl;M.endS=st;M.endScore=R.score}
   const rec=!en&&R.score>R.best0;if(!en){M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,win?3:fl)}
   CLASSES.forEach(c=>{if(unlocked(c)&&(R.unl0||[]).indexOf(c.id)<0)newU.push(c.name)});
+  const gemGot=en?gemEndless(fl-1):(win?(R.diff||0)+1:0);
+  if(gemGot>0)M.gemE=(Number(M.gemE)||0)+gemGot;
   saveM();
   const seen=[];R.missed.forEach(x=>{if(seen.indexOf(x)<0)seen.push(x)});
   let h='<h2>'+(win?'通關！你打倒了'+esc(R.lastBoss||"魔王"):(en?'無限迴廊：你走到第 '+fl+' 層 '+st+'/'+S():'你倒在第 '+fl+' 層'))+'</h2>'+(en?'<p class="sub">'+(endRec?'這是你的新紀錄。':'你的最遠紀錄是第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF)+'。')+'</p>':'')
-   +'<div class="card"><div class="row"><span>分數</span><span class="num">'+R.score+(rec&&R.score>0?'　新紀錄':'')+'</span></div><div class="row"><span>職業和難度</span><span>'+esc(R.cls)+'　'+(en?'無限迴廊':DIFFS[R.diff||0][0])+'</span></div><div class="row"><span>答對</span><span class="num">'+R.correct+' / '+R.asked+' 題</span></div><div class="row"><span>道具</span><span class="num">'+R.relics.length+' 件</span></div></div>';
+   +'<div class="card"><div class="row"><span>分數</span><span class="num">'+R.score+(rec&&R.score>0?'　新紀錄':'')+'</span></div><div class="row"><span>職業和難度</span><span>'+esc(R.cls)+'　'+(en?'無限迴廊':DIFFS[R.diff||0][0])+'</span></div><div class="row"><span>答對</span><span class="num">'+R.correct+' / '+R.asked+' 題</span></div><div class="row"><span>道具</span><span class="num">'+R.relics.length+' 件</span></div><div class="row"><span>刃晶</span><span>'+(gemGot>0?'<b style="color:#8fe3ff">+'+gemGot+'</b>　':(en?'<span class="sub">打倒第 1 層魔王才有　</span>':'<span class="sub">通關才有　</span>'))+'現有 '+gemHtml(gems())+'</span></div></div>';
   if(newU.length)h+='<div class="card"><h3 style="margin:0">解鎖新職業</h3><p>'+esc(newU.join("、"))+'</p></div>';
   if(seen.length){h+='<div class="card wl"><h3 style="margin:0">這一局答錯的題目</h3>';seen.forEach(x=>{h+='<p style="white-space:pre-wrap">'+esc(x)+'</p>'});h+='</div>'}
   app.innerHTML=h+'<div class="list"><button class="btn" id="again">再來一局</button><button class="btn ghost" id="bk">回到首頁</button></div>';
