@@ -28,7 +28,9 @@ Vocablade 是一款用答英文題來戰鬥的 Roguelike 遊戲。手機為主�
 - 每一關結束選下一關時，要看得到整張地圖的分支。
 - 美術走細緻的復古像素風。第一輪三張測試圖（會計師、錯字史萊姆、第 1 層背景）擁有者已確認滿意。
 
-## 擱置中，擁有者說開始才做
+## 帳號與雲端存檔（2026-12-02 開始做）
+
+（下面「擱置中」那段是當初的需求，帳號部分已經照這裡做了，排行榜還沒做。）
 
 擁有者的原話是先把遊戲改得差不多，再做後端和部署。不要主動開始。
 
@@ -386,3 +388,24 @@ Vocablade 的檢索結果：
 - 米寶的呼喚動畫結束後，戰鬥場景中央出現「DELETE!」科技故障風橫幅（`.delst`），取代原本往上飄的「斬殺」字樣。
 - 一般打倒魔王的特效（`bossKillFx`）：魔王閃白震動後，圖被切成 8×10 片不規則紙片，從右邊一排排剝落，隨風往左上飄走淡出；1.1 秒後出現金色「BOSS DEFEATED」橫幅。總長約 3.3 秒才進獎勵。用 SVG 備用圖的怪物只會淡出。
 - 攻擊特效（`atkFx`）：一般攻擊是一道金黃色斜向刀痕，暴擊是三道青藍色爪痕由上往下，邊緣俐落、不加光暈；取代原本的兩條白色斜線。原本的閃白、晃動和暴擊閃光保留。
+
+## 2026-12-02：帳號綁定（Supabase 訪客＋Google）
+- 擁有者選了 B 方案：訪客帳號＋綁定 Google。合併規則沒有另外指定，採用原本 `mergeM` 的「每一項取比較好的」，並補上圖鑑（seenM/seenR/seenS）、魔王擊殺數、發音設定。
+- Supabase：組織「Jerryhung0113's OrgVocablade」（免費方案），專案 `vocablade`，東京。專案網址和 publishable key 寫在 `game/index.html` 的 `SB_URL`、`SB_KEY`（設計上可以公開）。secret key 和資料庫密碼只有擁有者有，不要索取。
+- Supabase 設定：匿名登入開、手動連結開、Google 開；Site URL `https://jerryhung0113.github.io/Vocablade/game/`，Redirect 白名單 `https://jerryhung0113.github.io/Vocablade/**`。
+- 資料表 `public.saves`（一人一列，`data` 存整包 `M`），RLS 只允許讀寫自己那列。SQL 在 `docs/supabase.sql`。
+- Google Cloud：擁有者個人帳號下的專案 `vocablade`，OAuth 用戶端「Vocablade Supabase」（網頁應用程式），JS 來源 `https://jerryhung0113.github.io`，重新導向 URI 是 Supabase 的 `/auth/v1/callback`。同意畫面目前是「測試」狀態，測完要請擁有者按「發布應用程式」。
+- 目前只在測試版（beta/），正式版（game/）還沒有這個功能，等擁有者測過再用 `tools/promote.py` 上線。
+- 遊戲：首頁右下「帳號」按鈕 → 帳號畫面（綁定 Google／用 Google 登入／登出）。LINE、Threads 等 App 內瀏覽器會提示改用 Chrome／Safari（LINE 加 `?openExternalBrowser=1`）。
+- Supabase 程式庫放在 `game/vendor/supabase.js`（2.120.0，MIT），不靠 CDN。
+- `sw.js` 改成只快取同網域檔案，雲端存檔和登入不會被快取（快取版本 v3）。
+- Claude artifact 版本不受影響，仍走 `claude.use("db")`。
+- Supabase 建議日後幫匿名登入加 CAPTCHA，公開推廣前再做。
+
+## 測試版與正式版（2026-12-02 起的規則）
+- 擁有者的規則：**所有新增或修改都先放測試版，擁有者測過說可以，才動正式版。** 不要直接改 `game/index.html`。
+- 測試版：`beta/`，網址 `https://jerryhung0113.github.io/Vocablade/beta/`，標題旁有「測試版」標籤。
+- 正式版：`game/`，網址 `https://jerryhung0113.github.io/Vocablade/game/`（首頁會自動跳過去）。
+- 同一份程式在兩個地方都能跑，靠網址判斷（`BETA`）。測試版用自己的本機存檔（`ledger-dungeon-beta`）、自己的雲端資料表（`saves_beta`）、自己的離線快取，美術圖直接用 `game/art/`。
+- 上線：`python3 tools/promote.py`，把 beta/ 的程式檔複製到 game/，然後 commit、push。新的美術圖一律放 `game/art/`（兩邊共用，加圖不影響正式版）。
+- 題庫 `data/words.csv` 和 `LV` 常數的規則不變；改題庫時改的是 `beta/index.html`。
