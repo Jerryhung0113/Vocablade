@@ -395,7 +395,6 @@ Vocablade 的檢索結果：
 - Supabase 設定：匿名登入開、手動連結開、Google 開；Site URL `https://vocablade.github.io/game/`，Redirect 白名單 `https://vocablade.github.io/**`。
 - 資料表 `public.saves`（一人一列，`data` 存整包 `M`），RLS 只允許讀寫自己那列。SQL 在 `docs/supabase.sql`。
 - Google Cloud：擁有者個人帳號下的專案 `vocablade`，OAuth 用戶端「Vocablade Supabase」（網頁應用程式），JS 來源 `https://vocablade.github.io`，重新導向 URI 是 Supabase 的 `/auth/v1/callback`。同意畫面目前是「測試」狀態，測完要請擁有者按「發布應用程式」。
-- 目前只在測試版（beta/），正式版（game/）還沒有這個功能，等擁有者測過再用 `tools/promote.py` 上線。
 - 遊戲：首頁右下「帳號」按鈕 → 帳號畫面（綁定 Google／用 Google 登入／登出）。LINE、Threads 等 App 內瀏覽器會提示改用 Chrome／Safari（LINE 加 `?openExternalBrowser=1`）。
 - Supabase 程式庫放在 `game/vendor/supabase.js`（2.120.0，MIT），不靠 CDN。
 - `sw.js` 改成只快取同網域檔案，雲端存檔和登入不會被快取（快取版本 v3）。
@@ -426,6 +425,10 @@ Vocablade 的檢索結果：
 ## 2026-12-02：測試版的其他改動（還沒上正式版）
 - 首頁的龍換成時之龍，翅膀會拍（`game/art/title_td_body|wing_l|wing_r.webp`，三層，翅膀在身體後面）。
 - 米寶的呼喚：一場遊戲最多出現一次（`R.mibaoGot`、`canGet()`）。機率：一般戰鬥 1%、菁英 3%、魔王 5%、商店 2%（`DROP` 第四個數字）。實測一般模式約每 4～5 局出現一次。
-- 每層步數：第 1 層 6、第 2 層 8、第 3 層起（含無限迴廊）10（`stepsOf()`、`S()`）。怪物在同一層的成長依步數比例縮放，最後一步強度跟以前一樣。存檔中的舊地圖沿用原本長度。機器人實測一般模式通關率從約 50% 升到約 63%（擁有者還沒決定要不要調難）。
+- 每層步數：第 1 層 6、第 2 層 8、第 3 層起（含無限迴廊）10（`stepsOf()`、`S()`）。怪物在同一層的成長依步數比例縮放，最後一步強度跟以前一樣。存檔中的舊地圖沿用原本長度。擁有者要求維持原通關率：一般怪血量改成每步 +3（`7+f*7+st*3`），機器人實測一般模式通關率回到約 50%。
 - 玩家名字：`public.profiles`（1～12 字、不分大小寫不可重複、不能有 < > & " 和控制字元），大家都能讀、只能改自己的。測試版和正式版共用。帳號畫面可以取名、改名。為排行榜做準備。
 - 測試時留下兩個名為「測試xxxx」的匿名測試帳號（沒有 Google），不影響任何玩家。
+
+## 2026-12-02 上正式版
+- 擁有者說「修完就上正式版」，已用 `tools/promote.py` 把 beta/ 複製到 game/：帳號（訪客＋Google）、雲端存檔、時之龍首頁、米寶的呼喚改動、6/8/10 步、玩家名字（首頁顯示「玩家：名字」）、題庫 5021。
+- Google 登入同意畫面仍是「測試」狀態，只有測試名單（jerryhung0113@gmail.com）能用 Google 登入；其他玩家能用訪客雲端存檔，但綁 Google 會被 Google 擋。要「發布應用程式」才開放，發布前要在 Google Cloud「品牌」頁補首頁和隱私權政策網址。
