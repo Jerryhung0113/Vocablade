@@ -659,7 +659,7 @@ function account(msg,busy){fit(1);sceneFx();
 }
 async function initSync(){
   try{
-    if(!window.claude||typeof claude.use!=="function"){if(DEV)return;return initCloud()}
+    if(!window.claude||typeof claude.use!=="function"){if(DEV){setNote("測試模式：這次的遊玩不會存檔，也不會連到帳號。");return}return initCloud()}
     const both=await Promise.all([claude.use("db"),claude.use("user")]);
     const uid=both[1]?await both[1].id():null;
     if(!both[0]||!uid){setNote("紀錄存在這台裝置的瀏覽器裡。清除瀏覽資料或換裝置後不會保留。");return}
@@ -818,7 +818,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
    +'<div class="list">'+(M.run?'<button class="btn res2" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn'+(M.run?' ghost':'')+'" id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost" id="end">無限迴廊</button></div>'
    +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div>'
-   +'<div class="row" style="gap:8px">'+(window.claude?'':'<button class="btn ghost b3" id="acct">帳號</button>')+(TTS&&!NOSND?'<button class="btn ghost b3" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:center;flex:1">'+(NOSND?'LINE 裡沒有發音，請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div></div>'
+   +'<div class="row" style="gap:8px">'+(window.claude||DEV?'':'<button class="btn ghost b3" id="acct">帳號</button>')+(TTS&&!NOSND?'<button class="btn ghost b3" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:center;flex:1">'+(NOSND?'LINE 裡沒有發音，請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div></div>'
    +'<p class="sub" id="sync">'+esc(syncNote)+'</p>';
   if(DEV){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn" id="dev" style="background:#b04a6a">測試模式</button>')}
   on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
