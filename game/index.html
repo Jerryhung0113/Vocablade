@@ -739,7 +739,7 @@ function wrongBook(){fit(1);sceneFx();
   on("bk",title);wireSpk();window.scrollTo(0,0);
 }
 let DEVSEL={c:0,f:1,s:1,m:"墨水史萊姆",el:false,god:true,kill:false,d:0,rel:[]};
-function devPanel(msg){fit(1);sceneFx();stopT();tk++;R=null;B=null;
+function devPanel(msg){fit(0);sceneFx();stopT();tk++;R=null;B=null;
   const d=DEVSEL,opt=(v,t,sel)=>'<option value="'+esc(String(v))+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';
   const grp=(t,a)=>'<optgroup label="'+t+'">'+a.map(n=>opt(n,n+"（"+(SIG[n]?TRAITS[SIG[n]][0]:"無")+"）",n===d.m)).join("")+'</optgroup>';
   const lb=t=>'<span class="sub" style="min-width:56px">'+t+'</span>';
