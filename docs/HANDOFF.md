@@ -355,3 +355,4 @@ Vocablade 的檢索結果：
 - `mkEnemy(kind, step, force)` 多了第三個參數，可以指定怪物名字。
 - 守護者 2026-12-02 重新產圖（青綠盔甲、十字圓盾），沿用檔名 hero_accountant_idle，洋紅底去背。
 - 圖片快取：service worker 對圖片是「先用快取、背景更新」，GitHub Pages 也會讓瀏覽器快取 10 分鐘，所以同檔名換圖時手機會一直看到舊圖。現在圖片網址加上 `?v=ART_V`，**之後同檔名換圖要記得改 `ART_V`**。service worker 的快取名稱也改成 `vocablade-v2`，舊快取會被清掉。
+- 測試模式下圖鑑全部點亮（怪物、道具、職業），只影響顯示，不會寫進紀錄。

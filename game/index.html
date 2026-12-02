@@ -605,17 +605,17 @@ function codex(tab){fit(1);sceneFx();
   const pic=(f,ok)=>hasArt(f)?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(f)+'" alt="">':'';
   const cnt=(a,b)=>'<p class="sub cnt">已收集 '+a+' / '+b+'</p>';
   if(tab==="mon"){
-    const all=F3.concat(BOSSES.reduce((x,g)=>x.concat(g),[])),got=all.filter(n=>M.seenM[n]).length;
+    const all=F3.concat(BOSSES.reduce((x,g)=>x.concat(g),[])),got=all.filter(n=>DEV||M.seenM[n]).length;
     h=h.replace('<div class="card long cdx">',cnt(got,all.length)+'<div class="card long cdx">');
-    const mon=(n,tag)=>{const ok=!!M.seenM[n],t=SIG[n];h+=item(pic(ART_MON[n],ok),ok?n:"???",tag,ok?(t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力"):"???")};
+    const mon=(n,tag)=>{const ok=DEV||!!M.seenM[n],t=SIG[n];h+=item(pic(ART_MON[n],ok),ok?n:"???",tag,ok?(t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力"):"???")};
     F3.forEach(n=>{const fl=[1,2,3].filter(f=>FLOORS[f-1].indexOf(n)>=0);mon(n,"第 "+fl[0]+" 層起")});
     BOSSES.forEach((g,i)=>g.forEach(n=>mon(n,"第 "+(i+1)+" 層魔王")));
   }else if(tab==="relic"){
     const ids=Object.keys(RELICS).sort((a,b)=>"crl".indexOf(RELICS[a][2])-"crl".indexOf(RELICS[b][2]));
-    h=h.replace('<div class="card long cdx">',cnt(ids.filter(id=>M.seenR[id]).length,ids.length)+'<div class="card long cdx">');
-    ids.forEach(id=>{const ok=!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???")});
+    h=h.replace('<div class="card long cdx">',cnt(ids.filter(id=>DEV||M.seenR[id]).length,ids.length)+'<div class="card long cdx">');
+    ids.forEach(id=>{const ok=DEV||!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???")});
   }else{
-    classOrder().forEach(([c])=>{const ok=unlocked(c),l=LOCK[c.id];h+=item(pic(ART_HERO[c.name],ok),c.name,ok?"生命 "+c.hp+"　攻擊 "+c.atk:"未解鎖",ok?c.desc:"解鎖條件："+l.t+"（"+l.p()+"）")});
+    classOrder().forEach(([c])=>{const ok=DEV||unlocked(c),l=LOCK[c.id];h+=item(pic(ART_HERO[c.name],ok),c.name,ok?"生命 "+c.hp+"　攻擊 "+c.atk:"未解鎖",ok?c.desc:"解鎖條件："+l.t+"（"+l.p()+"）")});
   }
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
   app.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>codex(b.dataset.t)));
