@@ -33,17 +33,20 @@ h3{font-size:15px;font-weight:700;margin:8px 0 0;color:var(--gold)}
 p{margin:0}
 .sub{color:var(--muted);font-size:14px}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-/* Pixel font (Fusion Pixel 12px, Traditional Chinese, SIL OFL; vendor/pixel-tc.woff2, cut down to the characters this page uses) for titles, headings and buttons.
-   Questions, answer options and long text keep the regular font so they stay easy to read. Sizes are 12, 18, 24 or 36px so the pixels stay sharp. */
-@font-face{font-family:"VPixel";src:url(vendor/pixel-tc.woff2) format("woff2");font-display:swap}
+/* Pixel fonts (both SIL OFL, in vendor/):
+   - Cubic 11 (俐方體11號), cut down to the characters this page uses, for headings, buttons and labels. Drawn on an 11px grid, so sizes are 11 or 22px to stay sharp.
+   - Pixelify Sans Bold for the big English title, with a yellow and orange stacked shadow.
+   Questions, answer options and long text keep the regular font so they stay easy to read. */
+@font-face{font-family:"VPixel";src:url(vendor/cubic11.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"VTitle";src:url(vendor/pixelify-700.woff2) format("woff2");font-weight:700;font-display:swap}
 h1,h2,h3,.btn,.mini,.ov .n{font-family:"VPixel",var(--body);font-weight:400!important;letter-spacing:0}
-h1{font-size:36px!important}
-h2{font-size:24px}
-h3{font-size:18px}
-.btn{font-size:18px}
-.btn.b3{font-size:18px}
-.mini{font-size:12px}
-.btn.res2 small{font-family:"VPixel",var(--body);font-size:12px}
+h1{font-family:"VTitle","VPixel",var(--body);font-weight:700!important;font-size:38px!important;letter-spacing:2px;color:#fff6dc;text-shadow:2px 2px 0 #f0b43c,4px 4px 0 #c4472f}
+h1 .mini{text-shadow:none;letter-spacing:0;color:var(--gold)}
+h2{font-size:22px}
+h3{font-size:22px}
+.btn,.btn.b3{font-size:22px}
+.mini{font-size:11px}
+.btn.res2 small{font-family:"VPixel",var(--body);font-size:11px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
@@ -54,12 +57,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* Home screen: each menu button has its own color. */
 .btn.ghost.hc{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 /* Home screen buttons in the pixel-art style: square corners with notched pixel corners, a light top edge, a dark bottom edge and a solid drop shadow; they press down when tapped. */
-#app .btn.pxb{border:none;border-radius:0;margin:3px 3px 5px;width:calc(100% - 6px);color:color-mix(in srgb,var(--c) 85%,#fff);background:color-mix(in srgb,var(--c) 20%,#141a1d);font-weight:700;text-shadow:2px 2px 0 rgba(0,0,0,.55);
+#app .btn.pxb{border:none;border-radius:0;margin:3px 3px 5px;width:calc(100% - 6px);color:color-mix(in srgb,var(--c) 85%,#fff);background:color-mix(in srgb,var(--c) 20%,#141a1d);font-weight:400;text-shadow:none;
   box-shadow:0 -3px 0 var(--c),0 3px 0 var(--c),-3px 0 0 var(--c),3px 0 0 var(--c),0 6px 0 rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.16),inset 0 -4px 0 rgba(0,0,0,.32);transition:transform .05s}
-#app .btn.pxb.fill{background:var(--c);color:#1b1608;text-shadow:1px 1px 0 rgba(255,255,255,.35);box-shadow:0 -3px 0 color-mix(in srgb,var(--c) 60%,#000),0 3px 0 color-mix(in srgb,var(--c) 60%,#000),-3px 0 0 color-mix(in srgb,var(--c) 60%,#000),3px 0 0 color-mix(in srgb,var(--c) 60%,#000),0 6px 0 rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(0,0,0,.22)}
+#app .btn.pxb.fill{background:var(--c);color:#1b1608;text-shadow:none;box-shadow:0 -3px 0 color-mix(in srgb,var(--c) 60%,#000),0 3px 0 color-mix(in srgb,var(--c) 60%,#000),-3px 0 0 color-mix(in srgb,var(--c) 60%,#000),3px 0 0 color-mix(in srgb,var(--c) 60%,#000),0 6px 0 rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(0,0,0,.22)}
 #app .btn.pxb:active{transform:translateY(3px)}
 .btn.pxb.res2 small{text-shadow:none}
-.row>.btn.pxb{flex:1}
+.row>.btn.pxb{flex:1 1 0;min-width:0}
+#app .btn.pxb.b3{padding-left:2px;padding-right:2px}
 .pick{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;min-height:64px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
 .pick .t{font-weight:700;font-size:17px}
 .pick .tag{font-size:12px;color:var(--gold);font-weight:500}
@@ -219,12 +223,12 @@ html.fit .btn{min-height:46px;padding:8px 16px}
 .tsub{gap:8px;align-items:baseline}.tsub .sub{margin:0}
 html.fit .tsub{margin-top:2px}
 html.fit #app .list:has(.pxb){gap:6px}
-html.fit #app .btn.pxb{min-height:40px;padding:4px 8px;margin:2px 3px 4px}
+html.fit #app .btn.pxb{min-height:40px;padding:4px 8px;margin:2px 3px 4px;line-height:1.2}
 html.fit #app .btn.pxb.res2{min-height:44px;line-height:1.15}
 html.fit .stats{gap:0 16px;padding-top:8px;padding-bottom:8px}
 html.fit .stats .row{line-height:1.5}
 @media (max-height:700px){html.fit .title-art{height:clamp(56px,12vh,150px)}html.fit h1{margin-top:2px}}
-.btn.b3{padding:8px 4px;font-size:14px;white-space:nowrap}
+.btn.b3{padding:8px 4px;font-size:22px;white-space:nowrap}
 html.fit #sync{font-size:12.5px;line-height:1.5}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:max-content;align-content:start}
 .pick.cc{align-items:center;text-align:center;padding:8px 6px 10px;min-height:auto;gap:1px}
@@ -881,7 +885,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
    +'<div class="list">'+(M.run?'<button class="btn res2 pxb fill" style="--c:#e2b659" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'/'+(M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn pxb'+(M.run?' ghost hc" style="--c:#e2b659"':' fill" style="--c:#e2b659"')+' id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost hc pxb" style="--c:#b48cff" id="end">無限迴廊</button></div>'
    +'<div class="row" style="gap:8px"><button class="btn ghost b3 hc pxb" style="--c:#ff8a80" id="wb">錯題本</button><button class="btn ghost b3 hc pxb" style="--c:#6fd3a8" id="cdx">圖鑑</button><button class="btn ghost b3 hc pxb" style="--c:#7fb8ff" id="how">怎麼玩</button></div>'
-   +'<div class="row" style="gap:8px">'+(window.claude||DEV?'':'<button class="btn ghost b3 hc pxb" style="--c:#f28fcb" id="acct">帳號</button>')+'<button class="btn ghost b3 hc pxb" id="log" style="--c:#ffb86b;position:relative">更新紀錄'+(CHANGELOG.length&&M.seenLog!==CHANGELOG[0].d?'<i style="position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:#ff6f6f"></i>':'')+'</button>'+(TTS&&!NOSND?'<button class="btn ghost b3 hc pxb" style="--c:#a9b4b9" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:center;flex:1">'+(NOSND?'LINE 裡沒有發音，請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div></div>'
+   +'<div class="row" style="gap:8px">'+(window.claude||DEV?'':'<button class="btn ghost b3 hc pxb" style="--c:#f28fcb" id="acct">帳號</button>')+'<button class="btn ghost b3 hc pxb" id="log" style="--c:#ffb86b;position:relative">更新紀錄'+(CHANGELOG.length&&M.seenLog!==CHANGELOG[0].d?'<i style="position:absolute;top:2px;right:2px;width:8px;height:8px;background:#ff6f6f"></i>':'')+'</button>'+(TTS&&!NOSND?'<button class="btn ghost b3 hc pxb" style="--c:#a9b4b9" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:center;flex:1">'+(NOSND?'LINE 裡沒有發音，請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div></div>'
    +'<p class="sub" id="sync">'+esc(syncNote)+'</p>';
   if(DEV){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn" id="dev" style="background:#b04a6a">測試模式</button>')}
   on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
