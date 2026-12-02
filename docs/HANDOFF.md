@@ -436,3 +436,8 @@ Vocablade 的檢索結果：
 ## 更新紀錄（首頁按鈕，2026-12-02 加入）
 - 內容在 `beta/index.html` 的 `CHANGELOG` 陣列，新的日期放最前面。用玩家看得懂的話寫，不寫測試模式、文件、美術提示詞這類內部事項。
 - **每次上正式版前，把這次的改動加進 `CHANGELOG`**（日期用上線那天）。有新日期時，首頁按鈕會出現紅點，玩家打開看過就消失（`M.seenLog`，會跟帳號同步）。
+
+## 2026-12-02：Google 登入已發布
+- 隱私權政策：`privacy.html`（網址 https://vocablade.github.io/privacy.html），首頁 `index.html` 有連結；測試版帳號畫面也有連結（還沒上正式版）。
+- Google Cloud 品牌：首頁 https://vocablade.github.io/、隱私權政策如上、服務條款留空、授權網域 `vocablade.github.io` 和 `qzwmjcnqiivdtksekxju.supabase.co`，沒有上傳標誌（上傳會觸發品牌驗證）。
+- 發布狀態已改成「實際運作中」，所有 Google 帳號都能登入綁定。只用基本範圍（名字、信箱），不需要驗證。
