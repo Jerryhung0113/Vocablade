@@ -342,20 +342,20 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 @keyframes delin{0%{opacity:0;transform:translateY(-50%) skewY(-6deg) scaleX(2.4)}100%{opacity:1;transform:translateY(-50%) skewY(-6deg) scaleX(1)}}
 @keyframes delgl{0%,100%{text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9)}48%{text-shadow:-6px 1px #ff2d55,5px -1px #00e5ff,0 0 26px rgba(0,229,255,1)}52%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 14px rgba(0,229,255,.7)}}
 .mini.pgn{border-color:#7fd0ff;color:#c9ecff;display:inline-flex;align-items:center;gap:4px}
-.pgfx{position:fixed;inset:0;z-index:60;overflow:hidden;background:rgba(8,22,40,.72);animation:pgbg 3.6s ease forwards}
+.pgfx{position:fixed;inset:0;z-index:60;overflow:hidden;background:rgba(8,22,40,.72);animation:pgbg 4s ease forwards}
 @keyframes pgbg{0%{opacity:0}7%{opacity:1}90%{opacity:1}100%{opacity:0}}
-.pgw{position:absolute;bottom:26%;left:50%;width:0;height:min(46vh,300px);transform-origin:50% 100%;animation:pgwalk 3.6s ease-out forwards}
+.pgw{position:absolute;bottom:26%;left:50%;width:0;height:min(46vh,300px);transform-origin:50% 100%;animation:pgwalk 4s ease-out forwards}
 .pgw img{position:absolute;bottom:0;left:0;height:100%;width:auto;max-width:none;image-rendering:pixelated;transform:translateX(-50%);opacity:0}
-.pgw .pg1{animation:pgf1 3.6s linear forwards}
-.pgw .pg2{height:103%;animation:pgf2 3.6s linear forwards}
-.pgw .pg3{animation:pgf3 3.6s linear forwards}
+.pgw .pg1{animation:pgf1 4s linear forwards}
+.pgw .pg2{height:103%;animation:pgf2 4s linear forwards}
+.pgw .pg3{animation:pgf3 4s linear forwards}
 @keyframes pgf1{0%,30%{opacity:1}30.1%,100%{opacity:0}}
 @keyframes pgf2{0%,30%{opacity:0}30.1%,43%{opacity:1}43.1%,100%{opacity:0}}
 @keyframes pgf3{0%,43%{opacity:0}43.1%,100%{opacity:1}}
 @keyframes pgwalk{0%{transform:translateX(-80vw) rotate(-7deg)}6%{transform:translateX(-64vw) rotate(7deg)}12%{transform:translateX(-48vw) rotate(-7deg)}18%{transform:translateX(-32vw) rotate(7deg)}24%{transform:translateX(-16vw) rotate(-7deg)}30%{transform:translateX(0) rotate(0)}36%,42%{transform:rotate(-5deg)}46%{transform:rotate(5deg) scale(1.04)}52%,100%{transform:none}}
-.pgc{position:absolute;left:50%;bottom:calc(26% + min(30vh,196px));height:min(11vh,72px);width:auto;image-rendering:pixelated;opacity:0;transform:translate(-110%,0);animation:pgthrow 3.6s linear forwards}
+.pgc{position:absolute;left:50%;bottom:calc(26% + min(30vh,196px));height:min(11vh,72px);width:auto;image-rendering:pixelated;opacity:0;transform:translate(-110%,0);animation:pgthrow 4s linear forwards}
 @keyframes pgthrow{0%,43%{opacity:0;transform:translate(-110%,0) scale(1) rotate(-30deg)}43.1%{opacity:1;transform:translate(-110%,0) scale(1) rotate(-30deg)}51%{opacity:1;transform:translate(-50%,10vh) scale(3.2) rotate(170deg)}58%{opacity:1;transform:translate(-50%,16vh) scale(11) rotate(350deg)}58.1%,100%{opacity:0;transform:translate(-50%,16vh) scale(11) rotate(350deg)}}
-.pgsp{position:absolute;left:50%;top:50%;width:10px;height:10px;animation:pgsplat 3.6s ease-in forwards;transform:scale(0)}
+.pgsp{position:absolute;left:50%;top:50%;width:10px;height:10px;animation:pgsplat 4s ease-in forwards;transform:scale(0)}
 .pgsp i{position:absolute;border-radius:50%;background:radial-gradient(circle at 38% 34%,#b9dc85,#8fbf5a 45%,#6fa043 100%)}
 .pgsp i:nth-child(1){left:-70px;top:-70px;width:140px;height:140px}
 .pgsp i:nth-child(2){left:-100px;top:-20px;width:80px;height:70px}
@@ -363,9 +363,13 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .pgsp i:nth-child(4){left:25px;top:25px;width:80px;height:95px;border-radius:45% 45% 50% 50%}
 .pgsp i:nth-child(5){left:-60px;top:35px;width:60px;height:90px;border-radius:45% 45% 50% 50%}
 @keyframes pgsplat{0%,57%{transform:scale(0)}61%{transform:scale(4.5)}66%{transform:scale(14)}86%{transform:scale(14);opacity:1}100%{transform:translateY(60vh) scale(14,18);opacity:0}}
-.pgt{position:absolute;top:13%;left:0;right:0;margin:0;text-align:center;white-space:nowrap;font-size:min(44px,10vw);line-height:1.25;font-weight:900;color:#e8f8ff;text-shadow:0 0 18px #4fb8ff,0 3px 0 #1d4f7a;opacity:0;animation:pgtx 3.6s ease forwards}
-@keyframes pgtx{0%,6%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.1)}16%,46%{opacity:1;transform:scale(1)}52%,100%{opacity:0}}
-.pgs{position:absolute;left:50%;top:36%;height:min(30vh,210px);width:auto;margin-left:calc(min(30vh,210px)*-.47);image-rendering:pixelated;opacity:0;animation:pgface 3.6s ease forwards}
+.pgt{position:absolute;top:13%;left:0;right:0;margin:0;text-align:center;white-space:nowrap;font-size:min(44px,10vw);line-height:1.25;font-weight:900;color:#e8f8ff;text-shadow:0 0 18px #4fb8ff,0 3px 0 #1d4f7a}
+.pgt span{display:inline-block;opacity:0}
+.pga{animation:pgta 4s ease forwards}
+.pgb{animation:pgtb 4s ease forwards}
+@keyframes pgta{0%,5%{opacity:0;transform:scale(.5)}10%{opacity:1;transform:scale(1.25)}14%,46%{opacity:1;transform:scale(1)}52%,100%{opacity:0}}
+@keyframes pgtb{0%,19%{opacity:0;transform:scale(.6)}24%{opacity:1;transform:scale(1.1)}28%,46%{opacity:1;transform:scale(1)}52%,100%{opacity:0}}
+.pgs{position:absolute;left:50%;top:36%;height:min(30vh,210px);width:auto;margin-left:calc(min(30vh,210px)*-.47);image-rendering:pixelated;opacity:0;animation:pgface 4s ease forwards}
 @keyframes pgface{0%,62%{opacity:0;transform:scale(.4) rotate(-8deg)}68%{opacity:1;transform:scale(1.12) rotate(8deg)}74%{opacity:1;transform:scale(1) rotate(-8deg)}81%{opacity:1;transform:rotate(8deg)}87%{opacity:1;transform:rotate(-8deg)}94%,100%{opacity:0;transform:translateY(20vh) rotate(0)}}
 .mon.frz>.px,.mon.frz>svg,.mon.frz>img{animation-play-state:paused!important;filter:brightness(1.12) saturate(.45) hue-rotate(165deg)}
 .mon .ice{position:absolute;inset:-6% -8% -2%;border-radius:10px;pointer-events:none;background:linear-gradient(135deg,rgba(210,242,255,.55),rgba(120,200,255,.28) 45%,rgba(230,250,255,.5));border:2px solid rgba(220,245,255,.85);box-shadow:inset 0 0 18px rgba(255,255,255,.6),0 0 16px rgba(110,200,255,.6);animation:icein .45s ease-out}
@@ -746,7 +750,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="782bfd136de0";
+const BUILD="8c0ef9b593bc";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1424,13 +1428,13 @@ function nextQ(){fit(1);
 /* After 阿粉的守護 fires, she stands behind the hero for the rest of that battle holding pom-poms. She stands still; only her arms move (two pictures swapped). */
 function cheerHtml(){return hasArt("fx_granny_cheer1")&&hasArt("fx_granny_cheer2")?'<img class="gcheer gc1" src="'+artUrl("fx_granny_cheer1")+'" alt="阿粉"><img class="gcheer gc2" src="'+artUrl("fx_granny_cheer2")+'" alt="">':''}
 function addCheer(){const h=document.getElementById("hero");if(!h||h.querySelector(".gcheer")||!cheerHtml())return;h.classList.add("cheer");h.insertAdjacentHTML("afterbegin",cheerHtml())}
-/* 小君企鵝: she waddles in, winds up, throws her matcha ice cream at the screen, and a green splat covers everything, then drips away (3.6s; tap to skip). She asks the question before the throw; after the splat only the green and her cheeky face stay.
+/* 小君企鵝: she waddles in, winds up, throws her matcha ice cream at the screen, and a green splat covers everything, then drips away (4s; tap to skip). She asks the question before the throw; after the splat only the green and her cheeky face stay.
    Three frames: fx_penguin (standing), fx_penguin_up (arm raised), fx_penguin_throw (arm swung forward, hand empty). */
 function penguinFx(){
   if(!hasArt("fx_penguin")||!hasArt("fx_penguin_up")||!hasArt("fx_penguin_throw")||!hasArt("fx_icecream"))return;
   const z=document.createElement("div");z.className="pgfx";
-  z.innerHTML='<div class="pgw"><img class="pg1" src="'+artUrl("fx_penguin")+'" alt="小君企鵝"><img class="pg2" src="'+artUrl("fx_penguin_up")+'" alt=""><img class="pg3" src="'+artUrl("fx_penguin_throw")+'" alt=""></div><img class="pgc" src="'+artUrl("fx_icecream")+'" alt=""><div class="pgsp"><i></i><i></i><i></i><i></i><i></i></div><p class="pgt">你<br>有被冰淇淋丟過嗎？</p>'+(hasArt("fx_penguin_face")?'<img class="pgs" src="'+artUrl("fx_penguin_face")+'" alt="">':'');
-  document.body.appendChild(z);const t=setTimeout(()=>z.remove(),3600);
+  z.innerHTML='<div class="pgw"><img class="pg1" src="'+artUrl("fx_penguin")+'" alt="小君企鵝"><img class="pg2" src="'+artUrl("fx_penguin_up")+'" alt=""><img class="pg3" src="'+artUrl("fx_penguin_throw")+'" alt=""></div><img class="pgc" src="'+artUrl("fx_icecream")+'" alt=""><div class="pgsp"><i></i><i></i><i></i><i></i><i></i></div><p class="pgt"><span class="pga">你</span><br><span class="pgb">有被冰淇淋丟過嗎？</span></p>'+(hasArt("fx_penguin_face")?'<img class="pgs" src="'+artUrl("fx_penguin_face")+'" alt="">':'');
+  document.body.appendChild(z);const t=setTimeout(()=>z.remove(),4000);
   z.addEventListener("click",()=>{clearTimeout(t);z.remove()});
 }
 /* Frozen look: ice block over the monster, its idle motion stops, and the timer shows it is stopped. */
