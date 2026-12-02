@@ -570,31 +570,67 @@ async function initCloud(){
   /* Coming back from Google: read any error before the address bar is tidied. */
   const q=new URLSearchParams(location.search+"&"+location.hash.replace(/^#/,""));
   const ec=q.get("error_code")||q.get("error");
-  if(ec)AUTHMSG=/identity_already_exists|already/i.test(ec+" "+(q.get("error_description")||""))?"這個 Google 帳號之前已經綁定過一份紀錄。請改按「用 Google 登入」，兩邊的紀錄會自動合併（每一項取比較好的）。":(/access_denied/i.test(ec)?"你取消了 Google 登入，紀錄沒有變動。":"Google 登入沒有完成，請再試一次。");
+  if(ec)AUTHMSG=/identity_already_exists|already/i.test(ec+" "+(q.get("error_description")||""))?"這個 Google 帳號之前已經綁定過一份紀錄。按下面的「登入並合併紀錄」，兩邊的紀錄會合併（每一項取比較好的）。":(/access_denied/i.test(ec)?"你取消了 Google 登入，紀錄沒有變動。":"Google 登入沒有完成，請再試一次。");
   try{
     if(!window.supabase)await loadJs("vendor/supabase.js");
     SB=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     let s=(await SB.auth.getSession()).data.session;
     if(!s){const r=await SB.auth.signInAnonymously();if(r.error)throw r.error;s=r.data.session}
-    SBU=s.user;
     if(location.search||location.hash)history.replaceState(null,"",homeUrl());
-    const r=await SB.from(SB_TABLE).select("data").eq("user_id",SBU.id).maybeSingle();
-    if(r.error)throw r.error;
-    if(r.data&&r.data.data)mergeM(r.data.data);
-    const uid=SBU.id;
-    DOC={set:o=>SB.from(SB_TABLE).upsert({user_id:uid,data:JSON.parse(o.json),updated_at:new Date().toISOString()}).then(x=>{if(x.error)throw x.error})};
-    saveM();
+    await cloudLoad();
     if(AUTHMSG&&!R)account(AUTHMSG);else if(!R)title();
   }catch(e){SB=null;DOC=null;setNote("雲端同步連線失敗，紀錄先存在這台裝置。重新整理可以再試一次。");if(AUTHMSG&&!R)account(AUTHMSG)}
+}
+/* Load this account's cloud save, merge it into the local one (better of each record) and save the result back. */
+async function cloudLoad(){
+  const s=(await SB.auth.getSession()).data.session;
+  if(!s)throw new Error("no session");
+  SBU=s.user;
+  const r=await SB.from(SB_TABLE).select("data").eq("user_id",SBU.id).maybeSingle();
+  if(r.error)throw r.error;
+  if(r.data&&r.data.data)mergeM(r.data.data);
+  const uid=SBU.id;
+  DOC={set:o=>SB.from(SB_TABLE).upsert({user_id:uid,data:JSON.parse(o.json),updated_at:new Date().toISOString()}).then(x=>{if(x.error)throw x.error})};
+  saveM();
+}
+/* Google's own sign-in button. The login happens on this site, so Google's screen names vocablade.github.io instead of the Supabase address.
+   One button does both: a guest is bound to the Google account; if that Google account already has a save, the player is signed in to it and the two saves are merged. */
+const GID="507272913022-iq7nhe8a2rlir6kb09pv9iu78c849iia.apps.googleusercontent.com";
+let GSI=null;
+function gsiReady(){if(!GSI)GSI=loadJs("https://accounts.google.com/gsi/client").then(()=>{if(!(window.google&&google.accounts&&google.accounts.id))throw new Error("gsi")}).catch(e=>{GSI=null;throw e});return GSI}
+async function sha256hex(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function googleButton(box){
+  const raw=Array.from(crypto.getRandomValues(new Uint8Array(24))).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const hashed=await sha256hex(raw);
+  await gsiReady();
+  if(!document.body.contains(box))return;
+  google.accounts.id.initialize({client_id:GID,nonce:hashed,callback:r=>googleDone(r&&r.credential,raw),ux_mode:"popup",context:"signin",itp_support:true,use_fedcm_for_button:true});
+  google.accounts.id.renderButton(box,{type:"standard",theme:"filled_black",size:"large",text:"continue_with",shape:"pill",locale:"zh-TW",width:Math.max(200,Math.min(320,box.clientWidth||300))});
+}
+async function googleDone(token,raw){
+  if(!token||!SB)return;
+  account("正在登入 Google⋯",true);
+  try{
+    try{if(DOC)await DOC.set({json:JSON.stringify(M)})}catch(e){}
+    const wasGuest=isGuest();let r=null,merged=false;
+    if(wasGuest)r=await SB.auth.linkIdentity({provider:"google",token:token,nonce:raw});
+    if(!r||r.error){merged=wasGuest;r=await SB.auth.signInWithIdToken({provider:"google",token:token,nonce:raw})}
+    if(r.error)throw r.error;
+    await cloudLoad();
+    account(merged?"登入完成。這個 Google 帳號之前就有紀錄，已經跟這台裝置的紀錄合併（每一項取比較好的）。":"完成！紀錄已經綁定你的 Google 帳號，換裝置也找得回來。");
+  }catch(e){
+    try{if(!(await SB.auth.getSession()).data.session){const a=await SB.auth.signInAnonymously();if(!a.error)await cloudLoad()}}catch(x){}
+    account("Google 登入沒有完成，請再試一次。");
+  }
 }
 async function googleGo(link){
   if(!SB)return;
   try{if(DOC)await DOC.set({json:JSON.stringify(M)})}catch(e){}
   const o={provider:"google",options:{redirectTo:homeUrl()}};
   const r=link?await SB.auth.linkIdentity(o):await SB.auth.signInWithOAuth(o);
-  if(r&&r.error)account(link&&/already/i.test(r.error.message)?"這個 Google 帳號之前已經綁定過一份紀錄。請改按「用 Google 登入」。":"沒辦法連到 Google，請稍後再試。");
+  if(r&&r.error)account(link&&/already/i.test(r.error.message)?"這個 Google 帳號之前已經綁定過一份紀錄。按下面的「登入並合併紀錄」，兩邊的紀錄會合併（每一項取比較好的）。":"沒辦法連到 Google，請稍後再試。");
 }
-function account(msg){fit(1);sceneFx();
+function account(msg,busy){fit(1);sceneFx();
   let h='<h2>帳號</h2><div class="card">';
   if(!SB)h+='<p><b>雲端同步沒有連上</b></p><p class="sub">紀錄目前只存在這台裝置。請確認網路後重新整理。</p>';
   else if(isGuest())h+='<p><b>目前是訪客</b></p><p class="sub">紀錄已經存到雲端，但只認得這個瀏覽器。換瀏覽器、換手機或清除瀏覽資料後，就找不回來了。</p><p class="sub">綁定 Google 之後，在任何裝置用同一個 Google 登入，紀錄都會回來。</p>';
@@ -605,14 +641,17 @@ function account(msg){fit(1);sceneFx();
   if(SB&&INAPP){
     h+='<div class="card"><p class="sub">你現在是在 LINE、Threads 這類 App 裡開遊戲，Google 不允許在這裡登入。請改用 Chrome 或 Safari 開啟（右上角選單 →「用瀏覽器開啟」）。在這裡玩的訪客紀錄不會跟著過去。</p></div>';
     if(ISLINE)h+='<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(homeUrl())+'?openExternalBrowser=1">用手機瀏覽器開啟</a>';
+  }else if(SB&&busy){
   }else if(SB&&isGuest()){
-    h+='<button class="btn" id="lk">綁定 Google 帳號</button><button class="btn ghost" id="li">用 Google 登入（之前綁定過）</button>';
+    h+='<div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><p class="sub" style="text-align:center">之前在別的裝置綁定過？一樣按這顆，兩邊的紀錄會自動合併。</p>'+(msg&&msg.indexOf("登入並合併")>=0?'<button class="btn" id="li">登入並合併紀錄</button>':'')+'<p class="sub" style="text-align:center;font-size:12px">上面沒有出現 Google 按鈕？<a href="#" id="gfb" style="color:var(--gold)">改用這個方式登入</a></p>';
   }else if(SB){
     h+='<button class="btn ghost" id="lo">登出</button>';
   }
   h+='<button class="btn ghost" id="bk">返回</button></div><p class="sub" style="font-size:12px">只會保存遊戲進度，以及 Google 提供的名字和信箱，不會拿來做別的用途。</p>';
   app.innerHTML=h;
-  on("lk",()=>googleGo(true));on("li",()=>googleGo(false));on("bk",title);
+  on("bk",title);on("li",()=>googleGo(false));
+  const gb=document.getElementById("gbtn");if(gb)googleButton(gb).catch(()=>{const f=document.getElementById("gfb");if(f)f.textContent="改用這個方式登入（Google 按鈕載入失敗）"});
+  const fb=document.getElementById("gfb");if(fb)fb.addEventListener("click",ev=>{ev.preventDefault();googleGo(true)});
   let sure=false;
   on("lo",async ev=>{if(!sure){sure=true;ev.currentTarget.textContent="再按一次確認登出（這台裝置的紀錄會清空，帳號裡的不受影響）";return}
     try{await SB.auth.signOut()}catch(e){}try{localStorage.removeItem(KEY)}catch(e){}location.replace(homeUrl())});
