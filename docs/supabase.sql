@@ -58,6 +58,7 @@ create table if not exists public.plays (
   primary key (day, user_id, env)
 );
 alter table public.plays enable row level security;
+grant select, insert, update on public.plays to authenticated;
 create policy plays_own_select on public.plays for select to authenticated using (auth.uid() = user_id);
 create policy plays_own_insert on public.plays for insert to authenticated
   with check (auth.uid() = user_id and day between (now() at time zone 'Asia/Taipei')::date - 1 and (now() at time zone 'Asia/Taipei')::date + 1);
@@ -65,3 +66,4 @@ create policy plays_own_update on public.plays for update to authenticated using
 -- Totals per day. security_invoker: a player asking through the game only ever sees their own rows; the dashboard sees everything.
 create or replace view public.plays_daily with (security_invoker = true) as
   select day, env, count(*) as players, sum(runs) as runs from public.plays group by day, env order by day desc, env;
+grant select on public.plays_daily to authenticated;
