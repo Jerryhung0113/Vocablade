@@ -809,7 +809,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
   saveRun();
   const can=reach(),cur=R.step-1;
   if(sel==null&&can.length===1)sel=cur+"-"+can[0];
-  const X=[56,160,264],Y=r=>44+(STEPS-1-r)*66,H=44+(STEPS-1)*66+40+(R.step===1?44:0);
+  const X=[56,160,264],Y=r=>44+(STEPS-1-r)*66,H=44+(STEPS-1)*66+40+(R.step===1?62:0);
   const LB={battle:"戰",elite:"菁",boss:"王",shop:"商",rest:"休",event:"？"},CL={battle:"#7fb4e6",elite:"#ef6a5b",boss:"#ef6a5b",shop:"#e2b659",rest:"#7fd08c",event:"#b79cf0"};
   const T={battle:"戰鬥",elite:"菁英戰",boss:"魔王",shop:"商店",rest:"休息處",event:"事件"};
   const D={shop:"用金幣買補給和道具。",rest:"回復生命，或鍛鍊攻擊。",event:"不知道會遇到什麼。可能有好處，也可能有風險。"};
@@ -831,9 +831,11 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
   function meTok(){
     /* A small full-body hero standing beside the node you are on (before the first step: at the start, below the bottom row). */
     let tx,ty,rad=21;
-    if(cur>0&&R.path[cur-1]!=null){const n=R.map[cur-1][R.path[cur-1]];tx=px(n);ty=Y(cur-1);rad=n.k==="boss"?27:21}else{tx=160;ty=Y(0)+44;rad=0}
-    const f=ART_HERO[R.cls],h=46,w=46,fx=tx-rad-w*0.62,fy=ty+Math.min(rad,14)-h;
-    return '<g class="me" style="pointer-events:none"><ellipse cx="'+(fx+w/2)+'" cy="'+(fy+h-1)+'" rx="12" ry="3.5" fill="rgba(0,0,0,.45)"/>'
+    if(cur>0&&R.path[cur-1]!=null){const n=R.map[cur-1][R.path[cur-1]];tx=px(n);ty=Y(cur-1);rad=n.k==="boss"?27:21}else{tx=160;ty=Y(0)+92;rad=0}
+    const f=ART_HERO[R.cls],h=46,w=46,fx=rad?tx-rad-w*0.62:tx-w/2,fy=ty+Math.min(rad,14)-h;
+    /* At the start, a dotted line to every first-row node shows that any of them can be picked. */
+    let paths='';if(!rad)can.forEach(i=>{const n=R.map[0][i];paths+='<line x1="'+tx+'" y1="'+(ty-h+6)+'" x2="'+px(n)+'" y2="'+(Y(0)+22)+'" stroke="#e2b659" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".8"/>'});
+    return paths+'<g class="me" style="pointer-events:none"><ellipse cx="'+(fx+w/2)+'" cy="'+(fy+h-1)+'" rx="12" ry="3.5" fill="rgba(0,0,0,.45)"/>'
      +(hasArt(f)?'<image class="mefig" href="'+artUrl(f)+'" x="'+fx+'" y="'+fy+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>':'<text x="'+(fx+w/2)+'" y="'+(fy+h/2)+'" fill="'+R.col+'">你</text>')+'</g>';
   }
   let info='<p class="sub">金框是現在可以前往的節點。點任何一個節點都能先看內容，再決定路線。</p>';
