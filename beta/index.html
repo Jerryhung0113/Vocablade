@@ -246,13 +246,14 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .cimg.wide.shadow{filter:brightness(.12) grayscale(1)}
 .cimg.shadow{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.45))}
 .cnt{margin:2px 0 0}
-#hero.cheer{margin-left:44px}
+#hero.cheer{margin-left:76px}
 #hero>.px,#hero>svg{position:relative;z-index:1}
-.gcheer{position:absolute;left:-46px;bottom:0;height:78%;width:auto;z-index:0;image-rendering:pixelated;transform-origin:50% 100%;animation:gcheer .46s ease-in-out infinite alternate}
-@keyframes gcheer{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-7px) rotate(4deg)}}
-.gsay{position:absolute;left:-52px;bottom:82%;z-index:2;font-size:11px;font-weight:700;color:#1b1608;background:#f0b94a;padding:1px 6px;border-radius:8px;white-space:nowrap;animation:gsay 2.4s ease-in-out infinite}
-@keyframes gsay{0%,12%{opacity:0;transform:translateY(4px)}22%,62%{opacity:1;transform:none}74%,100%{opacity:0}}
-@media (prefers-reduced-motion: reduce){.gcheer,.gsay{animation:none}.gsay{opacity:1}}
+.gcheer{position:absolute;left:-84px;bottom:0;height:78%;width:auto;z-index:0;image-rendering:pixelated}
+.gcheer.gc1{animation:gc1 .9s steps(1) infinite}
+.gcheer.gc2{animation:gc2 .9s steps(1) infinite}
+@keyframes gc1{0%{opacity:1}50%{opacity:0}}
+@keyframes gc2{0%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.gcheer{animation:none!important}.gcheer.gc2{opacity:0}}
 .fogband{pointer-events:none;image-rendering:pixelated;animation:fogdrift 5s ease-in-out infinite alternate}
 @keyframes fogdrift{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
 .fogband.fogout{animation:fogout 1s ease forwards}
@@ -484,12 +485,12 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261202j";
+const ART_V="20261202k";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fog_band"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
+  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fx_granny_cheer1","fx_granny_cheer2","fog_band"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
   all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(fin&&f.indexOf("title_td_")===0&&ART.title_td_body&&ART.title_td_wing_l&&ART.title_td_wing_r&&!R&&document.querySelector(".dragon:not(.td)"))title();if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
@@ -689,7 +690,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="0aa0c128a17c";
+const BUILD="2ceca7f3e9d7";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1345,9 +1346,9 @@ function nextQ(){fit(1);
 /* 米寶的呼喚: the phone rings, 米寶 calls for help, a giant slash cuts across the screen, then the boss falls. About 2.6 seconds; tap does not skip. */
 /* 阿粉的守護: she is wheeled in sitting, there is a flash, she stands up out of the wheelchair and steps toward the hero with open arms.
    About 3 seconds. It can be skipped with a tap from the second time on. Without the pictures nothing is shown. */
-/* After 阿粉的守護 fires, she stands behind the hero for the rest of that battle and cheers. */
-function cheerHtml(){return hasArt("fx_granny_stand")?'<img class="gcheer" src="'+artUrl("fx_granny_stand")+'" alt="阿粉"><span class="gsay">加油！</span>':''}
-function addCheer(){const h=document.getElementById("hero");if(!h||h.querySelector(".gcheer")||!hasArt("fx_granny_stand"))return;h.classList.add("cheer");h.insertAdjacentHTML("afterbegin",cheerHtml())}
+/* After 阿粉的守護 fires, she stands behind the hero for the rest of that battle holding pom-poms. She stands still; only her arms move (two pictures swapped). */
+function cheerHtml(){return hasArt("fx_granny_cheer1")&&hasArt("fx_granny_cheer2")?'<img class="gcheer gc1" src="'+artUrl("fx_granny_cheer1")+'" alt="阿粉"><img class="gcheer gc2" src="'+artUrl("fx_granny_cheer2")+'" alt="">':''}
+function addCheer(){const h=document.getElementById("hero");if(!h||h.querySelector(".gcheer")||!cheerHtml())return;h.classList.add("cheer");h.insertAdjacentHTML("afterbegin",cheerHtml())}
 function grannyFx(){
   if(!hasArt("fx_granny_sit")||!hasArt("fx_granny_chair")||!hasArt("fx_granny_stand"))return;
   const z=document.createElement("div");z.className="gmfx";
