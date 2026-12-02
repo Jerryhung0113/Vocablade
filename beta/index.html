@@ -341,6 +341,21 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .delst{position:absolute;left:0;right:0;top:50%;z-index:6;transform:translateY(-50%) skewY(-6deg);padding:6px 0;background:linear-gradient(90deg,transparent,rgba(4,8,12,.85) 15%,rgba(4,8,12,.85) 85%,transparent);border-top:2px solid #00e5ff;border-bottom:2px solid #00e5ff;box-shadow:0 0 16px rgba(0,229,255,.55);text-align:center;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-style:italic;font-size:clamp(36px,12vw,60px);letter-spacing:4px;color:#fff;text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9);animation:delin .35s cubic-bezier(.2,1.6,.5,1) both,delgl 1.2s steps(1) .35s infinite;pointer-events:none;white-space:nowrap}
 @keyframes delin{0%{opacity:0;transform:translateY(-50%) skewY(-6deg) scaleX(2.4)}100%{opacity:1;transform:translateY(-50%) skewY(-6deg) scaleX(1)}}
 @keyframes delgl{0%,100%{text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9)}48%{text-shadow:-6px 1px #ff2d55,5px -1px #00e5ff,0 0 26px rgba(0,229,255,1)}52%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 14px rgba(0,229,255,.7)}}
+.mini.pgn{border-color:#7fd0ff;color:#c9ecff;display:inline-flex;align-items:center;gap:4px}
+.pgfx{position:fixed;inset:0;z-index:60;overflow:hidden;background:rgba(8,22,40,.72);animation:pgbg 1.7s ease forwards}
+@keyframes pgbg{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+.pgi{position:absolute;bottom:26%;left:50%;height:min(46vh,300px);width:auto;image-rendering:pixelated;transform-origin:50% 100%;animation:pgwalk 1.7s ease-out forwards}
+@keyframes pgwalk{0%{transform:translateX(-130vw) rotate(-7deg)}9%{transform:translateX(-105vw) rotate(7deg)}18%{transform:translateX(-85vw) rotate(-7deg)}27%{transform:translateX(-70vw) rotate(7deg)}36%{transform:translateX(-60vw) rotate(-7deg)}45%{transform:translateX(-50%) rotate(0)}56%{transform:translateX(-50%) translateY(-34px)}66%{transform:translateX(-50%) translateY(0) scale(1.06,.94)}72%,100%{transform:translateX(-50%)}}
+.pgfl{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,#e8f8ff,#7fd0ff 45%,transparent 75%);opacity:0;animation:pgflash 1.7s ease forwards}
+@keyframes pgflash{0%,62%{opacity:0}70%{opacity:.95}100%{opacity:0}}
+.pgt{position:absolute;top:16%;left:0;right:0;text-align:center;font-size:44px;font-weight:900;color:#e8f8ff;text-shadow:0 0 18px #4fb8ff,0 3px 0 #1d4f7a;opacity:0;animation:pgtx 1.7s ease forwards}
+@keyframes pgtx{0%,60%{opacity:0;transform:scale(.6)}72%{opacity:1;transform:scale(1.15)}85%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.mon.frz>.px,.mon.frz>svg,.mon.frz>img{animation-play-state:paused!important;filter:brightness(1.12) saturate(.45) hue-rotate(165deg)}
+.mon .ice{position:absolute;inset:-6% -8% -2%;border-radius:10px;pointer-events:none;background:linear-gradient(135deg,rgba(210,242,255,.55),rgba(120,200,255,.28) 45%,rgba(230,250,255,.5));border:2px solid rgba(220,245,255,.85);box-shadow:inset 0 0 18px rgba(255,255,255,.6),0 0 16px rgba(110,200,255,.6);animation:icein .45s ease-out}
+.mon .ice i{position:absolute;inset:0;border-radius:8px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 38%,transparent 46%,transparent 62%,rgba(255,255,255,.4) 66%,transparent 70%)}
+.mon .ice b{position:absolute;top:6px;right:6px;min-width:26px;height:26px;border-radius:13px;background:#1d6fb0;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid #dff4ff}
+@keyframes icein{0%{opacity:0;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
+.bar.t.ice i{background:#7fd0ff!important}
 .mini.mibao{border-color:#ff6fae;color:#ffb3d4;display:inline-flex;align-items:center;gap:4px;animation:mbg 1.6s ease-in-out infinite}
 @keyframes mbg{50%{box-shadow:0 0 10px rgba(255,111,174,.6)}}
 .ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -456,8 +471,9 @@ const RELICS={
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，使用後消失。","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
- mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，使用後消失，因為米寶要回家了。","u"],
- granny:["阿粉的守護","受到致命傷時，回復一半生命，這場戰鬥接下來攻擊力變2倍，使用後消失。","u"]
+ mibao:["米寶的呼喚","魔王戰時呼叫爸比直接斬殺魔王。用過後要再過 3 層才能再用，不會消失。","u"],
+ granny:["阿粉的守護","受到致命傷時，回復一半生命，這場戰鬥接下來攻擊力變2倍。發動後要再過 2 層才能再發動，不會消失。","u"],
+ penguin:["小君企鵝","把敵人凍住 3 題：敵人不會攻擊、能力失效、作答時間不倒數。每層可以用 1 次，不會消失。","u"]
 };
 /* Flavor lines for items, shown in the codex under the effect. */
 const RELICLORE={mibao:"米寶呼叫遊戲開發者爸比救援。",granny:"乖孫欸，阿嬤保護你。"};
@@ -499,7 +515,7 @@ const ICONS={
 /* Test version: the same file runs from beta/ (test) and game/ (live). In beta/ it uses its own local save, its own cloud table and the art in game/art/. */
 const BETA=/\/beta\//.test(location.pathname);
 const ART_DIR=BETA?"../game/art/":"art/",ART={};
-const ART_ICON={mibao:"icon_mibao_call",granny:"icon_granny_guard",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_dragon_heart",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
+const ART_ICON={mibao:"icon_mibao_call",granny:"icon_granny_guard",penguin:"icon_penguin",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_dragon_heart",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
 /* Monsters that were renamed. Saved runs and codex entries made before the rename still use the old names. */
 const RENAMED={"鐵面巨人":"稅吏巨像","沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"};
 function baseMon(n){const b=String(n).replace(/^菁英/,"");return RENAMED[b]||b}
@@ -508,12 +524,12 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261202m";
+const ART_V="20261203a";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fx_granny_cheer1","fx_granny_cheer2","fog_band","fx_dad_1","fx_dad_2"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
+  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fx_granny_cheer1","fx_granny_cheer2","fog_band","fx_dad_1","fx_dad_2","fx_penguin"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
   all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(fin&&f.indexOf("title_td_")===0&&ART.title_td_body&&ART.title_td_wing_l&&ART.title_td_wing_r&&!R&&document.querySelector(".dragon:not(.td)"))title();if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
@@ -713,7 +729,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="585731bcdea1";
+const BUILD="2ac62b4d2d6f";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -862,7 +878,16 @@ function bgFloor(){if(!R)return 0;const a=R.scenes;return a&&a.length?a[(R.floor
 function saveRun(){if(R&&R.dev)return;try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
 function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
 function has(id){return R.relics.indexOf(id)>=0&&!(B&&B.off&&B.off.indexOf(id)>=0)}
-function ht(e,k){return !!e&&(e.trait===k||e.trait2===k)}
+/* While 小君企鵝 has the monster frozen (B.freeze = questions left), none of its abilities work. */
+function frozen(){return !!(B&&B.freeze>0)}
+function ht(e,k){return !!e&&!(B&&B.freeze>0&&B.e===e)&&(e.trait===k||e.trait2===k)}
+/* The three family items (傳說) never vanish. Each rests after use: R.fam[id] = the floor it was last used on, and it is ready again FAMGAP floors later
+   (米寶 3 floors, 阿粉 2 floors, 小君企鵝 next floor, which means once per floor). */
+const FAMGAP={mibao:3,granny:2,penguin:1};
+function famWait(id){const f=R&&R.fam&&R.fam[id];return f?Math.max(0,FAMGAP[id]-(R.floor-f)):0}
+function famReady(id){return famWait(id)===0}
+function famUse(id){if(!R.fam)R.fam={};R.fam[id]=R.floor}
+function famNote(id){if(!FAMGAP[id]||!R||R.relics.indexOf(id)<0)return "";const w=famWait(id);return w?(id==="penguin"?"（這一層已經用過，下一層可以再用）":"（休息中，再過 "+w+" 層可以再用）"):"（現在可以用）"}
 /* What the monster's next hit will do. 審判之劍 (judge): e.jx counts wrong answers in a row; each one adds half of its attack to the next hit (10, 15, 20, 25 ...). A right answer sets it back to 0. */
 function nextHit(e){return ht(e,"judge")?Math.round(e.atk*(1+0.5*(e.jx||0))):e.atk}
 function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
@@ -991,7 +1016,7 @@ function hud(mini){
    +(R.curses&&R.curses.length?'<p class="sub" id="cline" style="font-size:12.5px;color:var(--red)">詛咒：'+R.curses.filter((k,i,a)=>a.indexOf(k)===i).map(k=>'<u class="cu" data-cu="'+k+'">'+CURSES[k][0]+(curse(k)>1?' ×'+curse(k):'')+'</u>').join("、")+(chips?'':'　<span class="sub">點詛咒看效果</span>')+'</p>':'')+(chips?'<div class="chips">'+chips+'</div><p class="sub" id="rnote">'+(R.curses&&R.curses.length?'點道具或詛咒看效果。':'點道具看效果。')+'</p>':(R.curses&&R.curses.length?'<p class="sub" id="rnote"></p>':''))+'</div>';
 }
 function wire(keep){
-  app.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote");if(n)n.textContent=RELICS[b.dataset.r][0]+"（"+rar(b.dataset.r)[0]+"）："+RELICS[b.dataset.r][1]}));
+  app.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote");if(n)n.textContent=RELICS[b.dataset.r][0]+"（"+rar(b.dataset.r)[0]+"）："+RELICS[b.dataset.r][1]+famNote(b.dataset.r)}));
   app.querySelectorAll("[data-cu]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote"),k=b.dataset.cu,c=R.curses.filter(x=>x===k).length;if(n)n.textContent="詛咒「"+CURSES[k][0]+"」："+CURSES[k][1]+(c>1?"（目前有 "+c+" 個，效果累加）":"")}));
   if(!keep)window.scrollTo(0,0);
 }
@@ -1333,6 +1358,7 @@ function ready(e){fit(1);sceneFx();
 function nextQ(){fit(1);
   if(!R||!B)return;
   const e=B.e;
+  if(B.freeze>0&&B.fzAns){B.freeze--;B.fzAns=false;if(!B.freeze)B.note=(B.note?B.note+"　":"")+e.name+"身上的冰融化了。"}
   if(B.again){B.q=B.again;B.again=null;const o=B.q.opts[B.q.ans];B.q.opts=shuf(B.q.opts.slice());B.q.ans=B.q.opts.indexOf(o)}else B.q=makeQ(qTypes(e),R.floor);
   B.lock=false;
   if(ht(e,"updown"))e.atk=Math.max(1,e.atk0+(B.turn%2===0?3:-2));
@@ -1344,28 +1370,35 @@ function nextQ(){fit(1);
   const jam=ht(e,"jam")?rnd(q.opts.length):-1;
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
-  const info=(B.note?B.note+'　':'')+(shock?'厄運降臨！這題只有 4 秒　':'')+(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):'')+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(R.tb?'　作答時間 +'+tbSecs().toFixed(1)+' 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(has("perfect")?'　完美卷軸 '+((R.pstreak||0)%6)+'/6':'')+(B.shield?'　盾牌可用':'')+(B.gx2?'　阿粉守護：攻擊 2 倍':'')+(B.venom?'　中毒中：每回合 -2 生命':'')+(B.drain?'　攻擊被吸走 '+B.drain:'')+(e.shell?'　護盾張開中':'')+(ht(e,"root")&&!e.uprooted?'　樹根回復中（連續答對 '+Math.min(B.combo,3)+'/3）':'');
+  const info=(B.note?B.note+'　':'')+(shock?'厄運降臨！這題只有 4 秒　':'')+(frozen()?'小君企鵝：敵人凍住中，還有 '+B.freeze+' 題（不會攻擊、能力失效、時間不倒數）':(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):''))+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(R.tb?'　作答時間 +'+tbSecs().toFixed(1)+' 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(has("perfect")?'　完美卷軸 '+((R.pstreak||0)%6)+'/6':'')+(B.shield?'　盾牌可用':'')+(B.gx2?'　阿粉守護：攻擊 2 倍':'')+(B.venom?'　中毒中：每回合 -2 生命':'')+(B.drain?'　攻擊被吸走 '+B.drain:'')+(e.shell?'　護盾張開中':'')+(ht(e,"root")&&!e.uprooted?'　樹根回復中（連續答對 '+Math.min(B.combo,3)+'/3）':'');
   app.innerHTML=battleTop(e,info,"")
-   +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用手札跳過</button>':'')+(e.kind==="boss"&&has("mibao")?'<button class="mini mibao" id="mibao">'+ico("mibao",16)+'米寶的呼喚</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+(q.type==="e2z"?spk(q.big):'')+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
+   +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用手札跳過</button>':'')+(e.kind==="boss"&&has("mibao")&&famReady("mibao")?'<button class="mini mibao" id="mibao">'+ico("mibao",16)+'米寶的呼喚</button>':'')+(has("penguin")&&famReady("penguin")&&!frozen()?'<button class="mini pgn" id="pgn">'+ico("penguin",16)+'小君企鵝</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+(q.type==="e2z"?spk(q.big):'')+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
   wireSpk();
   on("skip",()=>{if(B.lock)return;B.skip=false;stopT();bookIt(B.q);nextQ()});
   B.note="";
-  on("mibao",()=>{if(B.lock||!has("mibao")||e.kind!=="boss")return;B.lock=true;stopT();const my2=tk;
-    R.relics=R.relics.filter(x=>x!=="mibao");R.mibaoGot=1;
+  on("mibao",()=>{if(B.lock||!has("mibao")||!famReady("mibao")||e.kind!=="boss")return;B.lock=true;stopT();const my2=tk;
+    famUse("mibao");
     app.querySelectorAll("[data-a]").forEach(b=>{b.disabled=true;b.classList.add("gone")});const mb=document.getElementById("mibao");if(mb)mb.remove();
     mibaoFx(()=>{if(my2!==tk||!B)return;
       e.hp=0;updBars();
       const m=document.getElementById("mon");if(m)m.classList.add("hit","dead");cls(".stage","critf");{const st=app.querySelector(".stage");if(st){const d=document.createElement("div");d.className="delst";d.textContent="DELETE!";st.appendChild(d)}}
-      const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="米寶呼叫遊戲開發者爸比救援！"+e.name+"被一擊斬殺。「米寶的呼喚」用掉了。"}
+      const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="米寶呼叫遊戲開發者爸比救援！"+e.name+"被一擊斬殺。米寶要休息 3 層才能再呼叫。"}
       setTimeout(()=>{if(my2===tk&&B)winBattle()},1500)})});
+  on("pgn",()=>{if(B.lock||!has("penguin")||!famReady("penguin")||frozen())return;
+    famUse("penguin");B.freeze=3;stopT();
+    const pb=document.getElementById("pgn");if(pb)pb.remove();
+    penguinFx();iceOn();
+    const bq=app.querySelector("#qcard .big");if(bq)bq.classList.remove("hid");
+    const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="小君企鵝把"+e.name+"凍住了：接下來 3 題牠不會攻擊、能力失效，作答時間不倒數。"}});
   on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;R.rr=B.reroll;stopT();bookIt(B.q);nextQ()});
   on("pause",()=>{if(window.confirm("要暫停離開嗎？這場戰鬥下次會從頭重打。"))title()});
   wire(true);
   app.querySelectorAll(".stage .actor>.px,.stage .actor>svg").forEach(x=>{x.style.animationDelay="-"+(Date.now()%6000)+"ms"});
   const my=++tk,bar=document.getElementById("tb"),tn=document.getElementById("tn");B.t0=Date.now();B.shuf=false;
-  if(ht(e,"shadow"))setTimeout(()=>{if(my!==tk||!B||B.lock)return;const b=app.querySelector("#qcard .big");if(b)b.classList.add("hid")},3000);
+  if(ht(e,"shadow"))setTimeout(()=>{if(my!==tk||!B||B.lock||frozen())return;const b=app.querySelector("#qcard .big");if(b)b.classList.add("hid")},3000);
   stopT();
+  if(frozen()){iceOn();return}
   tmr=setInterval(()=>{if(my!==tk){stopT();return}const left=secs-(Date.now()-B.t0)/1000;bar.style.width=Math.max(0,left/secs*100)+"%";tn.textContent=Math.max(0,Math.ceil(left));if(left<=3){tn.classList.add("low");bar.classList.add("low")}if(ht(e,"shuffle")&&!B.shuf&&left<=secs/2){B.shuf=true;const o=app.querySelector(".ops");if(o){shuf([...o.children]).forEach(c=>o.appendChild(c));cls(o,"shk")}}if(left<=0)answer(-1)},100);
 }
 /* 米寶的呼喚: the phone rings, 米寶 calls for help, a giant slash cuts across the screen, then the boss falls. About 2.6 seconds; tap does not skip. */
@@ -1374,6 +1407,19 @@ function nextQ(){fit(1);
 /* After 阿粉的守護 fires, she stands behind the hero for the rest of that battle holding pom-poms. She stands still; only her arms move (two pictures swapped). */
 function cheerHtml(){return hasArt("fx_granny_cheer1")&&hasArt("fx_granny_cheer2")?'<img class="gcheer gc1" src="'+artUrl("fx_granny_cheer1")+'" alt="阿粉"><img class="gcheer gc2" src="'+artUrl("fx_granny_cheer2")+'" alt="">':''}
 function addCheer(){const h=document.getElementById("hero");if(!h||h.querySelector(".gcheer")||!cheerHtml())return;h.classList.add("cheer");h.insertAdjacentHTML("afterbegin",cheerHtml())}
+/* 小君企鵝: she waddles in, hops, and a cold flash covers the screen (1.7s; tap to skip). */
+function penguinFx(){
+  if(!hasArt("fx_penguin"))return;
+  const z=document.createElement("div");z.className="pgfx";
+  z.innerHTML='<div class="pgfl"></div><img class="pgi" src="'+artUrl("fx_penguin")+'" alt="小君企鵝"><p class="pgt">急凍！</p>';
+  document.body.appendChild(z);const t=setTimeout(()=>z.remove(),1700);
+  z.addEventListener("click",()=>{clearTimeout(t);z.remove()});
+}
+/* Frozen look: ice block over the monster, its idle motion stops, and the timer shows it is stopped. */
+function iceOn(){
+  const m=document.getElementById("mon");if(m&&!m.querySelector(".ice")){m.classList.add("frz");m.insertAdjacentHTML("beforeend",'<span class="ice"><i></i><b class="num">'+B.freeze+'</b></span>')}
+  const bar=document.getElementById("tb"),tn=document.getElementById("tn");if(bar){bar.style.width="100%";bar.parentNode.classList.add("ice")}if(tn){tn.textContent="停";tn.classList.remove("low")}
+}
 function grannyFx(){
   if(!hasArt("fx_granny_sit")||!hasArt("fx_granny_chair")||!hasArt("fx_granny_stand"))return;
   const z=document.createElement("div");z.className="gmfx";
@@ -1454,6 +1500,7 @@ function answer(k){
   if(!B||B.lock)return;B.lock=true;stopT();
   const q=B.q,e=B.e,el=(Date.now()-B.t0)/1000,good=k===q.ans,fb=document.getElementById("fb"),my=tk;
   if(!good&&B.hg){B.hg=false;B.lock=false;bookIt(q);nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動："+(k<0?"時間到":"答錯")+"不算，換一題。剛才那題："+String(q.exp||"").split("\n")[0]}return}
+  if(B.freeze>0)B.fzAns=true;
   R.asked++;B.turn++;say(q.say);
   app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
   const sk=document.getElementById("skip");if(sk)sk.remove();
@@ -1474,7 +1521,8 @@ function answer(k){
     if(ht(e,"review")&&!crit){dmg=Math.ceil(dmg/2);extra+="沒有暴擊，傷害減半。"}
     if(B.stapled){B.stapled=false;dmg=Math.ceil(dmg/2);extra+="被釘住，傷害減半。"}
     if(ht(e,"chain")){if(B.combo%2===1){dmg=0;extra+="還要再答對一題才打得出傷害。"}else dmg=Math.round(dmg*1.5)}
-    if(e.block>0){e.block--;dmg=0;extra+="被防線擋下（剩 "+e.block+" 道）。"}
+    if(frozen()){}
+    else if(e.block>0){e.block--;dmg=0;extra+="被防線擋下（剩 "+e.block+" 道）。"}
     else if(e.shell){e.shell=false;dmg=0;extra+="被護盾擋下。"}
     else if(ht(e,"dodge")&&Math.random()<0.2){dmg=0;extra+=e.name+"躲開了。"}
     if(crit&&dmg>0&&ht(e,"spike")){R.hp=Math.max(1,R.hp-2);extra+="被荊棘刺到，你受到 2 點傷害。"}
@@ -1504,8 +1552,9 @@ function answer(k){
     if(B.eraser){B.eraser=false}else{B.combo=0;R.pstreak=0}
     noteWrong(q);
     let msg=k<0?"時間到。":"答錯了。";
-    const mo=document.getElementById("mon"),he=document.getElementById("hero");if(mo)mo.classList.add("atkL");
-    if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
+    const mo=document.getElementById("mon"),he=document.getElementById("hero");if(mo&&!frozen())mo.classList.add("atkL");
+    if(frozen()){msg+=e.name+"被凍住了，沒有攻擊。"}
+    else if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(has("redpen")&&Math.random()<0.3){msg+="赦免之筆幫你擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(ht(e,"sleepy")&&B.turn<=2){msg+=e.name+"還在睡，沒有攻擊。"}
     else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):nextHit(e);R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
@@ -1520,12 +1569,12 @@ function answer(k){
     if(ht(e,"venom")){B.cure=0;if(!B.venom){B.venom=true;msg+="你中毒了。"}}
     if(ht(e,"frost")){B.frost=true;msg+="你被凍住了，下一題時間少 3 秒。"}
     if(ht(e,"soul")&&R.atk-(B.drain||0)>1){B.drain=(B.drain||0)+1;msg+="攻擊被吸走 1。"}
-    if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
+    if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao","granny","penguin"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
     if(R.dev&&R.dev.god)R.hp=R.maxhp;
     /* Fatal hit. Order: the 守護符 from an event first, then items by rarity: 阿粉的守護 (傳說) before 鳳凰羽毛 (史詩).
-       Both items vanish when they fire. Each fatal hit uses up only the first one available; both may fire in the same battle. Nothing is asked. */
+       阿粉的守護 stays and rests 2 floors; 鳳凰羽毛 vanishes when it fires. Each fatal hit uses up only the first one available; both may fire in the same battle. Nothing is asked. */
     if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
-    if(R.hp<=0&&has("granny")){removeRelic("granny");R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer()}
+    if(R.hp<=0&&has("granny")&&famReady("granny")){famUse("granny");R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer()}
     if(R.hp<=0&&has("phoenix")){removeRelic("phoenix");R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命，然後消失了。"}
     if(R.hp<=0&&he)he.classList.add("dead");
     fb.className="fb bad";fb.textContent=msg;
@@ -1544,7 +1593,7 @@ function turnEnd(e,fb){
   if(ht(e,"sleepy")&&B.turn===2){e.atk+=3;e.atk0=e.atk;fb.textContent+="　"+e.name+"醒了，攻擊 +3。"}
   if(ht(e,"shell")&&B.turn%3===0&&!e.shell){e.shell=true;fb.textContent+="　"+e.name+"張開了護盾。"}
   if(ht(e,"root")&&!e.uprooted&&e.hp<e.max){e.hp=Math.min(e.max,e.hp+2);fb.textContent+="　"+e.name+"扎根回復 2 生命。"}
-  if(B.venom&&R.hp>1){R.hp=Math.max(1,R.hp-2);fb.textContent+="　毒發，你受到 2 點傷害。"}
+  if(B.venom&&R.hp>1&&!frozen()){R.hp=Math.max(1,R.hp-2);fb.textContent+="　毒發，你受到 2 點傷害。"}
   if(ht(e,"target")&&B.turn===5&&!e.dbl){e.dbl=true;e.atk*=2;e.atk0=e.atk;fb.textContent+="　業績沒達標，"+e.name+"的攻擊加倍。"}
   updBars();
 }
@@ -1612,7 +1661,7 @@ function removeRelic(id){
   if(id==="amulet"){R.maxhp=Math.max(1,R.maxhp-8);R.hp=Math.min(R.hp,R.maxhp)}
   R.atk=Math.max(1,R.atk);
 }
-function tradable(){return R.relics.slice()}
+function tradable(){return R.relics.filter(id=>!FAMGAP[id])}
 /* A short quiz outside of battle: n questions in a row, optionally timed. cb gets the number answered correctly and the explanations. */
 function quiz(title,n,secs,cb){fit(1);
   let i=0,ok=0;const notes=[];
