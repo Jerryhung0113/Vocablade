@@ -683,7 +683,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="5fc43f996bd3";
+const BUILD="63c095bfbcfc";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1438,26 +1438,17 @@ function answer(k){
     if(ht(e,"soul")&&R.atk-(B.drain||0)>1){B.drain=(B.drain||0)+1;msg+="攻擊被吸走 1。"}
     if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
     if(R.dev&&R.dev.god)R.hp=R.maxhp;
-    /* The rest of a wrong answer. It runs at once, or after the player has answered the 阿粉的守護 question below. */
-    const fin=()=>{
-      if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
-      if(R.hp<=0&&has("phoenix")&&!B.saved){B.saved=true;removeRelic("phoenix");R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命，然後消失了。"}
-      if(R.hp<=0&&he)he.classList.add("dead");
-      fb.className="fb bad";fb.textContent=msg;
-      turnEnd(e,fb);
-      updBars();
-      document.getElementById("after").innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><button class="btn" id="cont" style="margin-top:8px">繼續</button>';
-      on("cont",()=>{if(my!==tk||!B)return;if(R.hp<=0)endRun(false);else if(e.hp<=0)winBattle();else nextQ()});
-    };
-    /* 阿粉的守護 is the player's choice: on a fatal hit they are asked whether to use it. Using it removes the item; saying no keeps it for later;
-       then the 守護符 or 鳳凰羽毛 may still save them, or they fall. 阿粉 and 鳳凰羽毛 never both fire in the same battle (B.saved). */
-    if(R.hp<=0&&has("granny")&&!B.saved){
-      fb.className="fb bad";fb.textContent=msg+"這是致命傷。";updBars();
-      document.getElementById("after").innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><p style="margin:8px 0 6px;text-align:center;color:#f0b94a;font-weight:700">要使用「阿粉的守護」嗎？</p><div class="row" style="gap:8px"><button class="btn" id="gyes" style="flex:1">使用</button><button class="btn ghost" id="gno" style="flex:1">不使用</button></div>';
-      let picked=false;
-      on("gyes",()=>{if(picked||my!==tk||!B)return;picked=true;B.saved=true;removeRelic("granny");R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer();fin()});
-      on("gno",()=>{if(picked||my!==tk||!B)return;picked=true;fin()});
-    }else fin();
+    /* Fatal hit. Order: the 守護符 from an event first, then items by rarity: 阿粉的守護 (傳說) before 鳳凰羽毛 (史詩).
+       Both items vanish when they fire, and only one of the two can fire in the same battle (B.saved). Nothing is asked. */
+    if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
+    if(R.hp<=0&&has("granny")&&!B.saved){B.saved=true;removeRelic("granny");R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer()}
+    if(R.hp<=0&&has("phoenix")&&!B.saved){B.saved=true;removeRelic("phoenix");R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命，然後消失了。"}
+    if(R.hp<=0&&he)he.classList.add("dead");
+    fb.className="fb bad";fb.textContent=msg;
+    turnEnd(e,fb);
+    updBars();
+    document.getElementById("after").innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><button class="btn" id="cont" style="margin-top:8px">繼續</button>';
+    on("cont",()=>{if(my!==tk||!B)return;if(R.hp<=0)endRun(false);else if(e.hp<=0)winBattle();else nextQ()});
   }
 }
 /* Things that happen at the end of every turn, whether the answer was right or wrong. */
