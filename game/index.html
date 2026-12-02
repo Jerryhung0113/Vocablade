@@ -198,6 +198,28 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .cimg.wide.shadow{filter:brightness(.12) grayscale(1)}
 .cimg.shadow{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.45))}
 .cnt{margin:2px 0 0}
+.mbfx{position:fixed;inset:0;z-index:60;pointer-events:all;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#5a2340,#1a0f17 55%,#07090c 100%);animation:mbbg 2.6s ease forwards;overflow:hidden}
+@keyframes mbbg{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
+.mbimg{width:min(56vw,240px);height:min(56vw,240px);object-fit:contain;image-rendering:pixelated;animation:mbpop .5s cubic-bezier(.3,1.6,.5,1) both,mbshake .14s ease-in-out .5s 6 alternate;position:relative;z-index:2}
+.mbtxt{display:flex;align-items:center;justify-content:center;font-size:48px;color:#ffb3d4}
+@keyframes mbpop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1)}}
+@keyframes mbshake{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.mbring{position:absolute;left:50%;top:45%;width:120px;height:120px;margin:-60px 0 0 -60px;border:4px solid #ff8fc4;border-radius:50%;opacity:0;animation:mbr 1s ease-out .3s 2}
+.mbring.r2{animation-delay:.55s}.mbring.r3{animation-delay:.8s}
+@keyframes mbr{0%{transform:scale(.6);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+.mbt{position:relative;z-index:2;margin:10px 0 0;font-weight:800;text-align:center;text-shadow:0 2px 0 #000,0 0 12px rgba(255,111,174,.8)}
+.mbt.t1{font-size:18px;color:#ffe3f0;animation:mbt1 2.6s ease both}
+.mbt.t2{font-size:44px;color:#ffd76a;letter-spacing:4px;margin-top:-6px;animation:mbt2 2.6s ease both}
+@keyframes mbt1{0%,8%{opacity:0;transform:translateY(8px)}16%,42%{opacity:1;transform:none}50%,100%{opacity:0}}
+@keyframes mbt2{0%,44%{opacity:0;transform:scale(.4)}54%{opacity:1;transform:scale(1.25)}62%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.mbs{position:absolute;left:50%;top:45%;width:10px;height:10px;margin:-5px;background:#ffd76a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:mbsp 1.1s ease-out .95s forwards}
+.mbs:nth-child(odd){background:#ff8fc4}
+@keyframes mbsp{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(.5)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(1.6)}}
+.mbslash{position:absolute;left:-30%;top:50%;width:160%;height:18px;margin-top:-9px;background:linear-gradient(90deg,transparent,#fff 20%,#ffd76a 50%,#fff 80%,transparent);box-shadow:0 0 24px 8px rgba(255,215,106,.8);transform:rotate(-28deg) scaleX(0);transform-origin:left center;opacity:0;animation:mbsl .35s ease-out 1.7s forwards;z-index:3}
+@keyframes mbsl{0%{opacity:1;transform:rotate(-28deg) scaleX(0)}100%{opacity:0;transform:rotate(-28deg) scaleX(1)}}
+.mbflash{position:absolute;inset:0;background:#fff;opacity:0;animation:mbfl .5s ease-out 1.85s forwards;z-index:4}
+@keyframes mbfl{0%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mbfx *{animation-duration:.01s!important;animation-delay:0s!important}}
 .mini.mibao{border-color:#ff6fae;color:#ffb3d4;display:inline-flex;align-items:center;gap:4px;animation:mbg 1.6s ease-in-out infinite}
 @keyframes mbg{50%{box-shadow:0 0 10px rgba(255,111,174,.6)}}
 .ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -921,11 +943,13 @@ function nextQ(){fit(1);
   on("skip",()=>{if(B.lock)return;B.skip=false;stopT();bookIt(B.q);nextQ()});
   B.note="";
   on("mibao",()=>{if(B.lock||!has("mibao")||e.kind!=="boss")return;B.lock=true;stopT();const my2=tk;
-    R.relics=R.relics.filter(x=>x!=="mibao");e.hp=0;updBars();
-    const m=document.getElementById("mon");if(m)m.classList.add("hit","dead");cls(".stage","critf");fx("fx","斬殺","#ff9fcb",true);
+    R.relics=R.relics.filter(x=>x!=="mibao");
     app.querySelectorAll("[data-a]").forEach(b=>{b.disabled=true;b.classList.add("gone")});const mb=document.getElementById("mibao");if(mb)mb.remove();
-    const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="米寶呼叫遊戲開發者爸比救援！"+e.name+"被一擊斬殺。「米寶的呼喚」用掉了。"}
-    setTimeout(()=>{if(my2===tk&&B)winBattle()},1600)});
+    mibaoFx(()=>{if(my2!==tk||!B)return;
+      e.hp=0;updBars();
+      const m=document.getElementById("mon");if(m)m.classList.add("hit","dead");cls(".stage","critf");fx("fx","斬殺","#ff9fcb",true);
+      const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="米寶呼叫遊戲開發者爸比救援！"+e.name+"被一擊斬殺。「米寶的呼喚」用掉了。"}
+      setTimeout(()=>{if(my2===tk&&B)winBattle()},1500)})});
   on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;R.rr=B.reroll;stopT();bookIt(B.q);nextQ()});
   on("pause",()=>{if(window.confirm("要暫停離開嗎？這場戰鬥下次會從頭重打。"))title()});
   wire(true);
@@ -934,6 +958,17 @@ function nextQ(){fit(1);
   if(ht(e,"shadow"))setTimeout(()=>{if(my!==tk||!B||B.lock)return;const b=app.querySelector("#qcard .big");if(b)b.classList.add("hid")},3000);
   stopT();
   tmr=setInterval(()=>{if(my!==tk){stopT();return}const left=secs-(Date.now()-B.t0)/1000;bar.style.width=Math.max(0,left/secs*100)+"%";tn.textContent=Math.max(0,Math.ceil(left));if(left<=3){tn.classList.add("low");bar.classList.add("low")}if(ht(e,"shuffle")&&!B.shuf&&left<=secs/2){B.shuf=true;const o=app.querySelector(".ops");if(o){shuf([...o.children]).forEach(c=>o.appendChild(c));cls(o,"shk")}}if(left<=0)answer(-1)},100);
+}
+/* 米寶的呼喚: the phone rings, 米寶 calls for help, a giant slash cuts across the screen, then the boss falls. About 2.6 seconds; tap does not skip. */
+function mibaoFx(done){
+  const f=ART_ICON.mibao,img=hasArt(f)?'<img class="mbimg" src="'+artUrl(f)+'" alt="">':'<span class="mbimg mbtxt">米寶</span>';
+  const z=document.createElement("div");z.className="mbfx";
+  z.innerHTML='<div class="mbring r1"></div><div class="mbring r2"></div><div class="mbring r3"></div>'+img
+   +'<p class="mbt t1">叮鈴鈴……米寶呼叫中</p><p class="mbt t2">爸比救援！</p>'
+   +Array.from({length:10},(x,i)=>'<i class="mbs" style="--a:'+(i*36)+'deg;--d:'+(90+(i%3)*30)+'px"></i>').join("")
+   +'<div class="mbslash"></div><div class="mbflash"></div>';
+  document.body.appendChild(z);
+  setTimeout(()=>{z.remove();done()},2600);
 }
 function updBars(){
   if(!B||!R)return;const e=B.e,set=(id,v)=>{const x=document.getElementById(id);if(x)x.textContent=v},w=(id,p)=>{const x=document.getElementById(id);if(x)x.style.width=Math.max(0,Math.round(p*100))+"%"};
