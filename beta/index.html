@@ -443,7 +443,7 @@ const CLASSES=[
  {id:"auditor",col:"#4f97de",name:"鑑定師",hp:28,atk:4,relics:["lens"],desc:"起始道具：真視之鏡（每題劃掉一個錯誤選項）。"},
  {id:"mkt",col:"#e6c23a",name:"劍舞者",hp:30,atk:4,relics:[],desc:"連續答對的傷害加成加倍。"},
  {id:"eng",col:"#8a8f98",name:"機關師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次。"},
- {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店7折且多一件商品，休息多恢復50%，每層送 15 金幣。"}
+ {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店7折且多一件商品，休息多恢復50%，每層送 15 金幣，每層必有一間商店。"}
 ];
 const OLDCLS={"會計師": "守護者", "交易員": "狂戰士", "稽核員": "鑑定師", "行銷企劃": "劍舞者", "工程師": "機關師", "人資": "旅行商人"}; /* class names before the 2026-12 rename, for saved runs */
 function fixRun(r){if(!r)return;
@@ -683,7 +683,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="7029084d7d3b";
+const BUILD="93218614b9e6";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1135,6 +1135,17 @@ function mkMap(){
     row.forEach(n=>{if(n.k==="battle"||n.k==="elite")n.e=mkEnemy(n.k,r+1)});
     rows.push(row);
   }
+  /* 旅行商人: every floor has at least one shop. Turn one node into a shop without breaking the rules above
+     (each row after the first keeps a fight, the row before the boss keeps its rest); if no node can be spared, add one. */
+  if(cid()==="hr"&&!rows.some(row=>row.some(n=>n.k==="shop"))){
+    const ok=[];
+    rows.forEach((row,r)=>{if(r===0)return;row.forEach(n=>{
+      const fights=row.filter(m=>m.k==="battle"||m.k==="elite").length,rests=row.filter(m=>m.k==="rest").length;
+      if(n.k==="event"||((n.k==="battle"||n.k==="elite")&&fights>1)||(n.k==="rest"&&(r!==STEPS-2||rests>1)))ok.push(n)})});
+    if(ok.length){const n=ok[rnd(ok.length)];n.k="shop";delete n.e}
+    else{const cand=rows.map((row,r)=>r).filter(r=>r>0&&rows[r].length<3);
+      if(cand.length){const r=cand[rnd(cand.length)],row=rows[r],free=[0,1,2].filter(l=>!row.some(n=>n.l===l));row.push({l:free[rnd(free.length)],k:"shop",to:[]});row.sort((a,b)=>a.l-b.l)}}
+  }
   rows.push([{l:1,k:"boss",e:mkEnemy("boss",STEPS),to:[]}]);
   for(let r=0;r<rows.length-1;r++){
     const a=rows[r],b=rows[r+1];
@@ -1146,6 +1157,14 @@ function mkMap(){
   }
   return rows;
 }
+/* Fog: from floor 3 on (both modes), one or two rows of the map are hidden. The boss row is never hidden; the first row can be.
+   A hidden row shows only that something is there; what it is becomes known on walking in. */
+function mkFog(){
+  if(R.floor<3)return [];
+  const rows=shuf(Array.from({length:stepsOf(R.floor)-1},(x,i)=>i));
+  return rows.slice(0,1+rnd(2));
+}
+function fogged(r){return !!(R.fog&&R.fog.indexOf(r)>=0&&r>=R.step-1)}
 function reach(){
   const all=R.map[R.step-1].map((n,i)=>i);
   if(R.step===1)return all;
@@ -1156,7 +1175,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
   fit(0);if(sel==null)sceneFx();
   stopT();B=null;
   if(!R.path)R.path=[];
-  if(!R.map)R.map=mkMap();
+  if(!R.map){R.map=mkMap();R.fog=mkFog()}
   saveRun();showUpdate();
   const can=reach(),cur=R.step-1;
   if(sel==null&&can.length===1)sel=cur+"-"+can[0];
@@ -1173,7 +1192,11 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
       const walked=r+1<cur&&R.path[r]===i&&R.path[r+1]===j,open=r===cur-1&&R.path[r]===i,first=false;
       ed+='<line x1="'+x+'" y1="'+y+'" x2="'+px(m)+'" y2="'+Y(r+1)+'" stroke="'+(walked?"#e2b659":(open?"#e3efe6":"#2c4649"))+'" stroke-width="'+(walked||open?3:2)+'"'+(walked||open?'':' stroke-dasharray="4 5"')+'/>';
     });
-    const done=r<cur&&R.path[r]===i,gone=r<cur&&R.path[r]!==i,av=r===cur&&can.indexOf(i)>=0,blocked=r===cur&&!av,isSel=sel===r+"-"+i,rad=n.k==="boss"?27:21;
+    const done=r<cur&&R.path[r]===i,gone=r<cur&&R.path[r]!==i,av=r===cur&&can.indexOf(i)>=0,blocked=r===cur&&!av,isSel=sel===r+"-"+i,rad=n.k==="boss"?27:21,fog=fogged(r);
+    if(fog){nd+='<g class="nd'+(av?' can':'')+'" data-n="'+r+'-'+i+'" role="button" tabindex="0" aria-label="迷霧" opacity="'+(blocked?0.3:1)+'">'
+      +(isSel?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad+7)+'" fill="none" stroke="#e3efe6" stroke-width="2"/>':'')
+      +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#26363a" stroke="'+(av?"#e2b659":"#9fb3b0")+'" stroke-width="'+(av?4:2)+'" stroke-dasharray="'+(av?'':'3 4')+'"/>'
+      +'<g style="pointer-events:none" fill="#c9d6d4" opacity=".9"><ellipse cx="'+(x-5)+'" cy="'+(y+4)+'" rx="11" ry="6"/><ellipse cx="'+(x+6)+'" cy="'+(y+3)+'" rx="10" ry="6.5"/><ellipse cx="'+(x+1)+'" cy="'+(y-4)+'" rx="9" ry="6"/></g></g>';return}
     nd+='<g class="nd'+(av?' can':'')+'" data-n="'+r+'-'+i+'" role="button" tabindex="0" aria-label="'+T[n.k]+'" opacity="'+(gone||blocked?0.3:1)+'">'
       +(isSel?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad+7)+'" fill="none" stroke="#e3efe6" stroke-width="2"/>':'')
       +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(done?CL[n.k]:"#17272a")+'" stroke="'+(av?"#e2b659":CL[n.k])+'" stroke-width="'+(av?4:2)+'"/>'
@@ -1196,13 +1219,15 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
       let t=D[n.k]||"";
       let body='<p>'+esc(t)+'</p>';
       if(n.e)body='<p><b>'+esc(n.e.name)+'</b>　生命 '+n.e.hp+'　攻擊 '+n.e.atk+'</p>'+(n.e.trait?'<p style="font-size:14px;line-height:1.5">'+traitLines(n.e)+'</p>':'')+(n.k==="elite"?'<p class="sub">打贏一定有一個道具可以選。</p>':(n.k==="boss"?'<p class="sub">打贏可以從三個道具裡選一個。</p>':''));
-      const ok=r===cur&&can.indexOf(i)>=0;
-      info='<p><b style="color:'+CL[n.k]+'">第 '+(r+1)+' 步　'+T[n.k]+'</b></p>'+body+(ok?'<button class="btn" id="gonode" data-i="'+i+'">前往</button>':'<p class="sub">'+(r<cur?'已經走過這一步了。':(r===cur?'從你現在的位置走不到這裡。':'還沒走到這一步，先看看就好。'))+'</p>');
+      const ok=r===cur&&can.indexOf(i)>=0,fg=fogged(r);
+      if(fg)body='<p>被迷霧蓋住了，走進去才知道是什麼。</p>';
+      info='<p><b style="color:'+(fg?"#c9d6d4":CL[n.k])+'">第 '+(r+1)+' 步　'+(fg?"迷霧":T[n.k])+'</b></p>'+body+(ok?'<button class="btn" id="gonode" data-i="'+i+'">前往</button>':'<p class="sub">'+(r<cur?'已經走過這一步了。':(r===cur?'從你現在的位置走不到這裡。':'還沒走到這一步，先看看就好。'))+'</p>');
     }
   }
   app.innerHTML=hud()+'<h2>'+(R.step>=S()?'魔王的房間':'選擇路線')+'</h2>'
    +'<div class="card tight"><svg class="mapsvg" viewBox="0 0 320 '+H+'" role="group" aria-label="這一層的地圖">'+ed+nd+meTok()+'</svg>'
    +(hasArt("node_battle")?'<p class="sub" style="text-align:center;line-height:2">'+["battle","elite","shop","rest","event","boss"].map(k=>'<span style="white-space:nowrap;margin:0 5px"><img src="'+artUrl(ART_NODE[k])+'" width="20" height="20" alt="" style="vertical-align:-5px;object-fit:contain"> '+T[k]+'</span>').join(" ")+'</p>':'<p class="sub" style="text-align:center">戰 戰鬥　菁 菁英　商 商店　休 休息　？ 事件　王 魔王</p>')+'</div>'
+   +(R.fog&&R.fog.some(fogged)?'<p class="sub" style="text-align:center;margin:6px 0 0">這一層有迷霧：被蓋住的那一列，要走進去才知道是什麼。</p>':'')
    +'<div class="card tight" id="ninfo">'+info+'</div><button class="btn ghost" id="quit">存檔離開，下次再繼續</button>';
   app.querySelectorAll("[data-n]").forEach(g=>{const f=()=>map(g.dataset.n);g.addEventListener("click",f);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
   on("gonode",()=>{
