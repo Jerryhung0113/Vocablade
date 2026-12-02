@@ -246,9 +246,56 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .cimg.wide.shadow{filter:brightness(.12) grayscale(1)}
 .cimg.shadow{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.45))}
 .cnt{margin:2px 0 0}
+#hero.cheer{margin-left:76px}
+#hero>.px,#hero>svg{position:relative;z-index:1}
+.gcheer{position:absolute;left:-84px;bottom:0;height:78%;width:auto;z-index:0;image-rendering:pixelated}
+.gcheer.gc1{animation:gc1 .9s steps(1) infinite}
+.gcheer.gc2{animation:gc2 .9s steps(1) infinite}
+@keyframes gc1{0%{opacity:1}50%{opacity:0}}
+@keyframes gc2{0%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.gcheer{animation:none!important}.gcheer.gc2{opacity:0}}
+.fogband{pointer-events:none;image-rendering:pixelated;animation:fogdrift 5s ease-in-out infinite alternate}
+@keyframes fogdrift{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+.fogband.fogout{animation:fogout 1s ease forwards}
+@keyframes fogout{0%{opacity:1;transform:none}100%{opacity:0;transform:translateX(26px)}}
+@media (prefers-reduced-motion: reduce){.fogband{animation:none}.fogband.fogout{opacity:0}}
+.gmfx{position:fixed;inset:0;z-index:60;pointer-events:all;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 46%,#5a4520,#1c160c 55%,#07090c 100%);animation:gmbg 3s ease forwards;overflow:hidden}
+@keyframes gmbg{0%{opacity:0}7%{opacity:1}86%{opacity:1}100%{opacity:0}}
+.gmst{position:relative;width:min(88vw,340px);height:min(58vw,224px)}
+.gmst img{position:absolute;bottom:0;height:100%;width:auto;image-rendering:pixelated}
+.gms{left:6%;animation:gmin .7s cubic-bezier(.2,.8,.3,1) both,gmhide .01s linear 1.3s forwards}
+.gmc{left:6%;opacity:0;animation:gmshow .01s linear 1.3s forwards,gmfade .6s ease 2.2s forwards}
+.gmu{left:0;opacity:0;animation:gmup 1.1s cubic-bezier(.3,1.4,.5,1) 1.3s forwards}
+@keyframes gmin{from{transform:translateX(-120%)}to{transform:none}}
+@keyframes gmhide{to{opacity:0}}
+@keyframes gmshow{to{opacity:1}}
+@keyframes gmfade{from{opacity:1}to{opacity:0}}
+@keyframes gmup{0%{opacity:1;transform:translate(0,6%) scale(.96)}30%{opacity:1;transform:translate(4%,-9%) scale(1)}55%{opacity:1;transform:translate(22%,0) scale(1.04)}100%{opacity:1;transform:translate(34%,0) scale(1.1)}}
+.gmfl{position:absolute;inset:0;background:#ffe7a8;opacity:0;animation:gmflash .5s ease 1.22s}
+@keyframes gmflash{0%{opacity:.85}100%{opacity:0}}
+.gmt{position:absolute;left:0;right:0;text-align:center;font-family:var(--display);font-weight:900;margin:0;opacity:0;text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.8)}
+.gmt.t1{top:20%;font-size:20px;color:#f3e9d0;animation:gmt1 3s ease forwards}
+.gmt.t2{top:17%;font-size:34px;color:#f0b94a;animation:gmt2 3s ease forwards}
+@keyframes gmt1{0%,6%{opacity:0;transform:translateY(8px)}14%,38%{opacity:1;transform:none}44%,100%{opacity:0}}
+@keyframes gmt2{0%,44%{opacity:0;transform:scale(.5)}52%{opacity:1;transform:scale(1.2)}60%,86%{opacity:1;transform:scale(1)}100%{opacity:0}}
 .mbfx{position:fixed;inset:0;z-index:60;pointer-events:all;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#5a2340,#1a0f17 55%,#07090c 100%);animation:mbbg 2.6s ease forwards;overflow:hidden}
 @keyframes mbbg{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
 .mbimg{width:min(56vw,240px);height:min(56vw,240px);object-fit:contain;image-rendering:pixelated;animation:mbpop .5s cubic-bezier(.3,1.6,.5,1) both,mbshake .14s ease-in-out .5s 6 alternate;position:relative;z-index:2}
+.mbfx.dad{animation-duration:4.3s}
+.mbfx.dad .mbimg{animation:mbpop .5s cubic-bezier(.3,1.6,.5,1) both,mbshake .14s ease-in-out .5s 6 alternate,mbhide .5s ease-in 1.75s forwards}
+.mbfx.dad .mbslash{animation-delay:3.55s}
+.mbfx.dad .mbflash{animation-delay:3.6s}
+/* 米寶 runs to 爸比: her calling picture shrinks toward his leg and fades as the picture of the two of them (she is hugging his leg) appears. */
+@keyframes mbhide{70%{opacity:1}100%{opacity:0;transform:translate(-30%,46%) scale(.45)}}
+.mbdad{position:absolute;left:50%;top:46%;width:min(62vw,254px);height:min(75vw,318px);transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+.mbdad img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;opacity:0}
+.mbdad .d1{animation:mbdin .45s cubic-bezier(.3,1.5,.5,1) 2.05s both,mbdoff .01s linear 2.95s forwards}
+.mbdad .d2{animation:mbdon .01s linear 2.95s forwards}
+@keyframes mbdin{from{opacity:0;transform:translateY(40px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes mbdoff{to{opacity:0}}
+@keyframes mbdon{to{opacity:1}}
+.mbglint{position:absolute;left:55%;top:22%;width:46px;height:46px;margin:-23px 0 0 -23px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:0;animation:mbgl .5s ease-out 3s}
+@keyframes mbgl{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(40deg)}100%{opacity:0;transform:scale(.6) rotate(90deg)}}
 .mbtxt{display:flex;align-items:center;justify-content:center;font-size:48px;color:#ffb3d4}
 @keyframes mbpop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1)}}
 @keyframes mbshake{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
@@ -294,6 +341,55 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .delst{position:absolute;left:0;right:0;top:50%;z-index:6;transform:translateY(-50%) skewY(-6deg);padding:6px 0;background:linear-gradient(90deg,transparent,rgba(4,8,12,.85) 15%,rgba(4,8,12,.85) 85%,transparent);border-top:2px solid #00e5ff;border-bottom:2px solid #00e5ff;box-shadow:0 0 16px rgba(0,229,255,.55);text-align:center;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-style:italic;font-size:clamp(36px,12vw,60px);letter-spacing:4px;color:#fff;text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9);animation:delin .35s cubic-bezier(.2,1.6,.5,1) both,delgl 1.2s steps(1) .35s infinite;pointer-events:none;white-space:nowrap}
 @keyframes delin{0%{opacity:0;transform:translateY(-50%) skewY(-6deg) scaleX(2.4)}100%{opacity:1;transform:translateY(-50%) skewY(-6deg) scaleX(1)}}
 @keyframes delgl{0%,100%{text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9)}48%{text-shadow:-6px 1px #ff2d55,5px -1px #00e5ff,0 0 26px rgba(0,229,255,1)}52%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 14px rgba(0,229,255,.7)}}
+.gempill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid rgba(143,227,255,.55);background:rgba(20,40,60,.55);font-size:14px}
+.stats[hidden]{display:none!important}
+.mini.stt{border-color:#fff;color:#fff;background:rgba(12,20,28,.82);font-weight:700;padding:4px 14px;font-size:14px}
+.gempill{background:rgba(12,20,28,.82)!important}
+.gem{display:inline-flex;align-items:center;gap:5px;color:#8fe3ff;font-weight:700}
+.gem i{width:11px;height:11px;background:linear-gradient(135deg,#e6fbff,#5fd0ff 55%,#2a8fd6);transform:rotate(45deg);box-shadow:0 0 6px rgba(95,208,255,.8);display:inline-block}
+.pick.bring.on{border-color:#8fe3ff;box-shadow:0 0 0 2px rgba(143,227,255,.5) inset}
+.pick.bring[disabled]{opacity:.45}
+.bringbar{position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px}
+.mini.fam{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;justify-content:center;flex:none;border-width:2px}
+.mini.fam .ico{width:34px;height:34px;object-fit:contain;margin:0;vertical-align:0}
+.mini.pgn{animation:pgg 1.6s ease-in-out infinite}
+@keyframes pgg{50%{box-shadow:0 0 10px rgba(127,208,255,.7)}}
+.mini.pgn{border-color:#7fd0ff;color:#c9ecff;display:inline-flex;align-items:center;gap:4px}
+.pgfx{position:fixed;inset:0;z-index:60;overflow:hidden;background:rgba(8,22,40,.72);animation:pgbg 4s ease forwards}
+@keyframes pgbg{0%{opacity:0}7%{opacity:1}90%{opacity:1}100%{opacity:0}}
+.pgw{position:absolute;bottom:26%;left:50%;width:0;height:min(46vh,300px);transform-origin:50% 100%;animation:pgwalk 4s ease-out forwards}
+.pgw img{position:absolute;bottom:0;left:0;height:100%;width:auto;max-width:none;image-rendering:pixelated;transform:translateX(-50%);opacity:0}
+.pgw .pg1{animation:pgf1 4s linear forwards}
+.pgw .pg2{height:103%;animation:pgf2 4s linear forwards}
+.pgw .pg3{animation:pgf3 4s linear forwards}
+@keyframes pgf1{0%,30%{opacity:1}30.1%,100%{opacity:0}}
+@keyframes pgf2{0%,30%{opacity:0}30.1%,43%{opacity:1}43.1%,100%{opacity:0}}
+@keyframes pgf3{0%,43%{opacity:0}43.1%,100%{opacity:1}}
+@keyframes pgwalk{0%{transform:translateX(-80vw) rotate(-7deg)}6%{transform:translateX(-64vw) rotate(7deg)}12%{transform:translateX(-48vw) rotate(-7deg)}18%{transform:translateX(-32vw) rotate(7deg)}24%{transform:translateX(-16vw) rotate(-7deg)}30%{transform:translateX(0) rotate(0)}36%,42%{transform:rotate(-5deg)}46%{transform:rotate(5deg) scale(1.04)}52%,100%{transform:none}}
+.pgc{position:absolute;left:50%;bottom:calc(26% + min(30vh,196px));height:min(11vh,72px);width:auto;image-rendering:pixelated;opacity:0;transform:translate(-110%,0);animation:pgthrow 4s linear forwards}
+@keyframes pgthrow{0%,43%{opacity:0;transform:translate(-110%,0) scale(1) rotate(-30deg)}43.1%{opacity:1;transform:translate(-110%,0) scale(1) rotate(-30deg)}51%{opacity:1;transform:translate(-50%,10vh) scale(3.2) rotate(170deg)}58%{opacity:1;transform:translate(-50%,16vh) scale(11) rotate(350deg)}58.1%,100%{opacity:0;transform:translate(-50%,16vh) scale(11) rotate(350deg)}}
+.pgsp{position:absolute;left:50%;top:50%;width:10px;height:10px;animation:pgsplat 4s ease-in forwards;transform:scale(0)}
+.pgsp i{position:absolute;border-radius:50%;background:radial-gradient(circle at 38% 34%,#b9dc85,#8fbf5a 45%,#6fa043 100%)}
+.pgsp i:nth-child(1){left:-70px;top:-70px;width:140px;height:140px}
+.pgsp i:nth-child(2){left:-100px;top:-20px;width:80px;height:70px}
+.pgsp i:nth-child(3){left:30px;top:-95px;width:75px;height:80px}
+.pgsp i:nth-child(4){left:25px;top:25px;width:80px;height:95px;border-radius:45% 45% 50% 50%}
+.pgsp i:nth-child(5){left:-60px;top:35px;width:60px;height:90px;border-radius:45% 45% 50% 50%}
+@keyframes pgsplat{0%,57%{transform:scale(0)}61%{transform:scale(4.5)}66%{transform:scale(14)}86%{transform:scale(14);opacity:1}100%{transform:translateY(60vh) scale(14,18);opacity:0}}
+.pgt{position:absolute;top:13%;left:0;right:0;margin:0;text-align:center;white-space:nowrap;font-size:min(44px,10vw);line-height:1.25;font-weight:900;color:#e8f8ff;text-shadow:0 0 18px #4fb8ff,0 3px 0 #1d4f7a}
+.pgt span{display:inline-block;opacity:0}
+.pga{animation:pgta 4s ease forwards}
+.pgb{animation:pgtb 4s ease forwards}
+@keyframes pgta{0%,5%{opacity:0;transform:scale(.5)}10%{opacity:1;transform:scale(1.25)}14%,46%{opacity:1;transform:scale(1)}52%,100%{opacity:0}}
+@keyframes pgtb{0%,19%{opacity:0;transform:scale(.6)}24%{opacity:1;transform:scale(1.1)}28%,46%{opacity:1;transform:scale(1)}52%,100%{opacity:0}}
+.pgs{position:absolute;left:50%;top:36%;height:min(30vh,210px);width:auto;margin-left:calc(min(30vh,210px)*-.47);image-rendering:pixelated;opacity:0;animation:pgface 4s ease forwards}
+@keyframes pgface{0%,62%{opacity:0;transform:scale(.4) rotate(-8deg)}68%{opacity:1;transform:scale(1.12) rotate(8deg)}74%{opacity:1;transform:scale(1) rotate(-8deg)}81%{opacity:1;transform:rotate(8deg)}87%{opacity:1;transform:rotate(-8deg)}94%,100%{opacity:0;transform:translateY(20vh) rotate(0)}}
+.mon.frz>.px,.mon.frz>svg,.mon.frz>img{animation-play-state:paused!important;filter:brightness(1.12) saturate(.45) hue-rotate(165deg)}
+.mon .ice{position:absolute;inset:-6% -8% -2%;border-radius:10px;pointer-events:none;background:linear-gradient(135deg,rgba(210,242,255,.55),rgba(120,200,255,.28) 45%,rgba(230,250,255,.5));border:2px solid rgba(220,245,255,.85);box-shadow:inset 0 0 18px rgba(255,255,255,.6),0 0 16px rgba(110,200,255,.6);animation:icein .45s ease-out}
+.mon .ice i{position:absolute;inset:0;border-radius:8px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 38%,transparent 46%,transparent 62%,rgba(255,255,255,.4) 66%,transparent 70%)}
+.mon .ice b{position:absolute;top:6px;right:6px;min-width:26px;height:26px;border-radius:13px;background:#1d6fb0;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;border:2px solid #dff4ff}
+@keyframes icein{0%{opacity:0;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
+.bar.t.ice i{background:#7fd0ff!important}
 .mini.mibao{border-color:#ff6fae;color:#ffb3d4;display:inline-flex;align-items:center;gap:4px;animation:mbg 1.6s ease-in-out infinite}
 @keyframes mbg{50%{box-shadow:0 0 10px rgba(255,111,174,.6)}}
 .ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -335,6 +431,14 @@ html.fit .btop .stage.bossf .px.boss{height:calc(var(--sh) - 6px);max-width:calc
 html.fit .btop .stage.big.bossf #hero .px{height:calc(var(--sh)*0.32)}
 html.fit .btop .stage.big.bossf .px.boss{height:calc(var(--sh) - 12px);max-width:calc(100vw - 60px - var(--sh)*0.27)}
 html.fit .btop .stage.big.bossf.fly .px.boss{max-width:calc(100vw - 88px);object-position:right 15%}
+/* 吞天巨鯨 is very wide: the hero is drawn smaller there so the whale reads as huge and the two never overlap. */
+html.fit .btop .stage.bossf.whale #hero .px{height:calc(var(--sh)*0.27)}
+html.fit .btop .stage.big.bossf.whale #hero .px{height:calc(var(--sh)*0.22)}
+/* Boss fights: the hero is small and pinned to the left, so 阿粉 cheering beside him takes a much smaller step than in normal fights. */
+html.fit .btop .stage.bossf #hero.cheer{margin-left:calc(var(--sh)*0.27)}
+html.fit .btop .stage.bossf .gcheer{left:calc(var(--sh)*-0.28)}
+html.fit .btop .stage.bossf.whale #hero.cheer{margin-left:calc(var(--sh)*0.19)}
+html.fit .btop .stage.bossf.whale .gcheer{left:calc(var(--sh)*-0.2)}
 html.fit .btop .stage .px{height:calc(var(--sh) - 28px)}
 html.fit .btop .stage .px.boss{height:calc(var(--sh) - 14px)}
 html.fit .btop .stage svg{height:calc(var(--sh) - 30px)}
@@ -398,13 +502,15 @@ const RELICS={
  pen:["吸血之筆","暴擊時回復 5% 生命上限","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
  carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%，但每題作答時間 -2 秒","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣 5 生命","r"],
- hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
- goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，時間到不算答錯，換一題重來","l"],
+ hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，使用後消失。","l"],
+ goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
- mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，一場遊戲只能使用一次。","u"]
+ mibao:["米寶的呼喚","魔王戰時直接斬殺魔王。用過後要再過 3 層才能再用。","u"],
+ granny:["阿粉的守護","受到致命傷時，回復一半生命，這場戰鬥接下來攻擊力變2倍。發動後要再過 2 層才能再發動。","u"],
+ penguin:["小君企鵝","把敵人凍住 3 題：敵人不會攻擊、能力失效、作答時間不倒數。每層可以用 1 次。","u"]
 };
 /* Flavor lines for items, shown in the codex under the effect. */
-const RELICLORE={mibao:"米寶呼叫遊戲開發者爸比救援。"};
+const RELICLORE={mibao:"米寶呼叫遊戲開發者爸比救援。",granny:"乖孫欸，阿嬤保護你。",penguin:"你喜歡抹茶嗎？"};
 const RAR={c:["普通","#9fb3b0",35],r:["稀有","#6fb1ff",55],l:["史詩","#c79bff",90],u:["傳說","#f0b94a",150]};
 function rar(id){return RAR[(RELICS[id]&&RELICS[id][2])||"c"]}
 /* Colour of an item's name by tier: 普通 white, 稀有 blue, 史詩 purple, 傳說 gold. Borders and tags keep RAR's own colours. */
@@ -416,7 +522,7 @@ const CLASSES=[
  {id:"auditor",col:"#4f97de",name:"鑑定師",hp:28,atk:4,relics:["lens"],desc:"起始道具：真視之鏡（每題劃掉一個錯誤選項）。"},
  {id:"mkt",col:"#e6c23a",name:"劍舞者",hp:30,atk:4,relics:[],desc:"連續答對的傷害加成加倍。"},
  {id:"eng",col:"#8a8f98",name:"機關師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次。"},
- {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店7折且多一件商品，休息多恢復50%，每層送 15 金幣。"}
+ {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店7折且多一件商品，休息多恢復50%，每層送 15 金幣，每層必有一間商店。"}
 ];
 const OLDCLS={"會計師": "守護者", "交易員": "狂戰士", "稽核員": "鑑定師", "行銷企劃": "劍舞者", "工程師": "機關師", "人資": "旅行商人"}; /* class names before the 2026-12 rename, for saved runs */
 function fixRun(r){if(!r)return;
@@ -443,21 +549,21 @@ const ICONS={
 /* Test version: the same file runs from beta/ (test) and game/ (live). In beta/ it uses its own local save, its own cloud table and the art in game/art/. */
 const BETA=/\/beta\//.test(location.pathname);
 const ART_DIR=BETA?"../game/art/":"art/",ART={};
-const ART_ICON={mibao:"icon_mibao_call",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_dragon_heart",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
+const ART_ICON={mibao:"icon_mibao_call",granny:"icon_granny_guard",penguin:"icon_penguin",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_dragon_heart",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
 /* Monsters that were renamed. Saved runs and codex entries made before the rename still use the old names. */
-const RENAMED={"沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"};
+const RENAMED={"鐵面巨人":"稅吏巨像","沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"};
 function baseMon(n){const b=String(n).replace(/^菁英/,"");return RENAMED[b]||b}
 function monName(n){n=String(n);return (n.indexOf("菁英")===0?"菁英":"")+baseMon(n)}
-const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_sleepy_mushroom","泡泡魚":"monster_bubble_fish","影子貓":"monster_shadow_cat","毒沼蛙":"monster_poison_frog","冰晶精靈":"monster_frost_sprite","魔術兔":"monster_magic_rabbit","石甲蠍":"monster_stone_scorpion","玻璃魔像":"monster_glass_golem","吸魂燈籠":"monster_soul_lantern","古樹精靈":"boss_ancient_treant","鏡之女王":"boss_mirror_queen","時之龍":"boss_time_dragon","墨水史萊姆":"monster_typo_slime","蛀書蟲":"monster_report_worm","不眠惡靈":"monster_overtime_ghost","泥沼怪":"monster_meeting_swamp","討債小鬼":"monster_overdue_imp","顛倒幽靈":"monster_fx_ghost","貪吃獸":"monster_budget_beast","符文石像":"monster_grammar_golem","雙生鬼":"monster_mismatch_ghost","金幣小偷":"monster_petty_thief","末日曆魔":"boss_month_end","審判黑騎士":"boss_audit","黃金智龍":"boss_dragon_900","紙片精靈":"monster_sticky_sprite","咖啡暴徒":"monster_coffee_machine","瞌睡樹懶":"monster_sloth","囤貨倉鼠":"monster_hamster","釘釘蟹":"monster_stapler_crab","不死殭屍":"monster_debt_zombie","吐紙怪":"monster_printer","時鐘怪":"monster_time_clock","鐵箱怪":"monster_elevator","索命幽靈":"monster_tax_ghost","膨脹氣球":"monster_inflation_balloon","吸血蝙蝠":"monster_fx_bat","封印鎖怪":"monster_lock","聒噪鳥":"monster_spam_bird","碎牙鱷":"monster_shredder_croc","紙符妖":"monster_invoice_wraith","分身怪":"monster_copy_clone","審問梟":"monster_interviewer","契約書妖":"monster_contract","暴跌看板":"monster_sales_board","四臂書魔":"boss_quarterly","鐵面巨人":"boss_tax_giant","三盾機兵":"boss_control_robot","吞天巨鯨":"boss_merger_whale","災厄黑天鵝":"boss_black_swan","三首魔龍":"boss_board_hydra","斷罪者":"boss_reviewer"};
+const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_sleepy_mushroom","泡泡魚":"monster_bubble_fish","影子貓":"monster_shadow_cat","毒沼蛙":"monster_poison_frog","冰晶精靈":"monster_frost_sprite","魔術兔":"monster_magic_rabbit","石甲蠍":"monster_stone_scorpion","玻璃魔像":"monster_glass_golem","吸魂燈籠":"monster_soul_lantern","古樹精靈":"boss_ancient_treant","鏡之女王":"boss_mirror_queen","時之龍":"boss_time_dragon","墨水史萊姆":"monster_typo_slime","蛀書蟲":"monster_report_worm","不眠惡靈":"monster_overtime_ghost","泥沼怪":"monster_meeting_swamp","討債小鬼":"monster_overdue_imp","顛倒幽靈":"monster_fx_ghost","貪吃獸":"monster_budget_beast","符文石像":"monster_grammar_golem","雙生鬼":"monster_mismatch_ghost","金幣小偷":"monster_petty_thief","末日曆魔":"boss_month_end","審判黑騎士":"boss_audit","黃金智龍":"boss_dragon_900","紙片精靈":"monster_sticky_sprite","咖啡暴徒":"monster_coffee_machine","瞌睡樹懶":"monster_sloth","囤貨倉鼠":"monster_hamster","釘釘蟹":"monster_stapler_crab","不死殭屍":"monster_debt_zombie","吐紙怪":"monster_printer","時鐘怪":"monster_time_clock","鐵箱怪":"monster_elevator","索命幽靈":"monster_tax_ghost","膨脹氣球":"monster_inflation_balloon","吸血蝙蝠":"monster_fx_bat","封印鎖怪":"monster_lock","聒噪鳥":"monster_spam_bird","碎牙鱷":"monster_shredder_croc","紙符妖":"monster_invoice_wraith","分身怪":"monster_copy_clone","審問梟":"monster_interviewer","契約書妖":"monster_contract","暴跌看板":"monster_sales_board","四臂書魔":"boss_quarterly","稅吏巨像":"boss_tax_giant","三盾機兵":"boss_control_robot","吞天巨鯨":"boss_merger_whale","災厄黑天鵝":"boss_black_swan","三首魔龍":"boss_board_hydra","斷罪者":"boss_reviewer"};
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261202h";
+const ART_V="20261203c";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=["title_td_body","title_td_wing_l","title_td_wing_r"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
+  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fx_granny_cheer1","fx_granny_cheer2","fog_band","fx_dad_1","fx_dad_2","fx_penguin","fx_penguin_up","fx_penguin_throw","fx_icecream","fx_penguin_face"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
   all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(fin&&f.indexOf("title_td_")===0&&ART.title_td_body&&ART.title_td_wing_l&&ART.title_td_wing_r&&!R&&document.querySelector(".dragon:not(.td)"))title();if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
@@ -469,24 +575,24 @@ function stageBg(){const f=bgFloor();return hasArt("bg_floor"+f)?' style="backgr
 function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz||18)+8);return '<img class="ico" src="'+artUrl(af)+'" width="'+z+'" height="'+z+'" alt="">'}return '<svg class="ico" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[id]||'<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>')+'</svg>'}
 function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
 const FLY=["吞天巨鯨","災厄黑天鵝","黃金智龍","時之龍"]; /* wide bosses: float in the upper middle instead of standing on the ground */
-const BOSS=["末日曆魔","四臂書魔","鐵面巨人","審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","黃金智龍","三首魔龍","斷罪者","古樹精靈","鏡之女王","時之龍"];
-const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],ink:["墨跡","只出英翻中"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["貪婪","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],
+const BOSS=["末日曆魔","四臂書魔","稅吏巨像","審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","黃金智龍","三首魔龍","斷罪者","古樹精靈","鏡之女王","時之龍"];
+const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],judge:["審判之劍","你每答錯一次，牠下一次攻擊的傷害 +50%；連續答錯會一直疊加，答對才恢復"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],ink:["墨跡","只出英翻中"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["貪婪","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],
  retry:["黏人","答錯的那一題會馬上再考一次"],regen:["再生","每 3 回合回復 4 生命"],slow:["慢吞吞","作答時間 +3 秒，但生命多三成五"],hoard:["囤積","開場偷走你 10 金幣，打倒牠還你 20"],staple:["釘住","你答錯後，下一次攻擊傷害減半"],undead:["打不死","生命多七成，但攻擊 -2"],
  jam:["迷霧","每題隨機遮住一個選項的後半段"],punch:["催促","超過一半時間才答對，傷害減半"],updown:["上上下下","攻擊力每回合在高、低之間切換"],tax:["吸金","你每攻擊一次，扣 1 金幣"],inflate:["膨脹","每過一回合攻擊 +1"],swing:["波動","你受到的傷害隨機變成一半或 1.5 倍"],lock:["封印","只出 8 個字母以上的長單字"],spam:["轟炸","你每連續答對一題，下一題時間再少 1 秒（最多 4 秒），答錯才重置"],
  shred:["粉碎","你答錯時，隨機一件道具在這場戰鬥失效"],revive:["復活","被打倒時復活一次，回復三成生命"],copy:["分身","生命剩一半時回復一半生命（一次）"],chain:["連環問","要連續答對 2 題才打得出傷害，第 2 題傷害 1.5 倍"],trap:["幻象","錯誤選項都是長得很像的字"],target:["倒數","5 回合內沒打倒，攻擊加倍"],
  season:["輪轉","每 3 題換一種題型：單字、搭配詞、文法"],audit2:["掠奪","開場扣你三成金幣，之後每答錯再扣 10"],wall:["三道防線","你的前 3 次攻擊會被擋下"],absorb:["吞噬","你每答錯一次，牠回復 6 生命"],shock:["厄運","每題有兩成機率只有 4 秒"],heads:["三個頭","三條血，依序要用單字、搭配詞、文法題打掉"],review:["審判","沒有暴擊的攻擊，傷害減半"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"],
  spike:["荊棘","你暴擊時，自己也受 2 點傷害"],sleepy:["貪睡","前 2 回合不攻擊，之後攻擊 +3"],dodge:["閃避","你的攻擊有兩成機率被躲開"],shadow:["暗影","題目出現 3 秒後就消失"],venom:["劇毒","答錯會中毒，每回合扣 2 生命，連續答對 2 題才解毒"],frost:["冰凍","答錯後，下一題時間少 3 秒"],shuffle:["洗牌","時間過一半時，選項會重新排列"],
- shell:["護盾","每 3 回合張開護盾，擋下你下一次攻擊"],glass:["易碎","生命只有一半，但攻擊加倍"],soul:["吸魂","你每答錯一次，你的攻擊在這場 -1（最低 1）"],root:["扎根","每回合回復 2 生命；你連續答對 3 題就能拔起樹根，之後不再回復"],mirror:["反射","你的暴擊有一半傷害會反彈給你（不會致命）；生命剩一半以下時，只出中翻英"],warp:["時間扭曲","每題作答時間隨機 5 到 15 秒；生命剩一半時，攻擊 +3"]};
+ shell:["護盾","每 3 回合張開護盾，擋下你下一次攻擊"],glass:["易碎","生命只有一半，但攻擊加倍"],soul:["吸魂","你每答錯一次，你的攻擊在這場 -1（最低 1）"],root:["扎根","每回合回復 2 生命；你連續答對 3 題就能拔起樹根，之後不再回復"],mirror:["反射","你的暴擊有一半傷害會反彈給你（不會致命）；生命剩一半以下時，只出中翻英"],warp:["時間加速","每答 3 題，作答時間少 1 秒，最少剩一半；生命剩一半時，攻擊 +3"]};
 /* Each monster has its own fixed ability. FLOORS lists which monsters can appear on each floor, so harder question types only show up deeper. */
 const SIG={"墨水史萊姆":"ink","蛀書蟲":"armor","不眠惡靈":"quick","泥沼怪":"mud","討債小鬼":"rage","顛倒幽靈":"rev","貪吃獸":"fat","符文石像":"gram","雙生鬼":"col","金幣小偷":"steal",
  "紙片精靈":"retry","咖啡暴徒":"regen","瞌睡樹懶":"slow","囤貨倉鼠":"hoard","釘釘蟹":"staple","不死殭屍":"undead","吐紙怪":"jam","時鐘怪":"punch","鐵箱怪":"updown","索命幽靈":"tax","膨脹氣球":"inflate","吸血蝙蝠":"swing","封印鎖怪":"lock","聒噪鳥":"spam","碎牙鱷":"shred","紙符妖":"revive","分身怪":"copy","審問梟":"chain","契約書妖":"trap","暴跌看板":"target",
- "末日曆魔":"quick","審判黑騎士":"armor","黃金智龍":"final","四臂書魔":"season","鐵面巨人":"audit2","三盾機兵":"wall","吞天巨鯨":"absorb","災厄黑天鵝":"shock","三首魔龍":"heads","斷罪者":"review",
+ "末日曆魔":"quick","審判黑騎士":"judge","黃金智龍":"final","四臂書魔":"season","稅吏巨像":"audit2","三盾機兵":"wall","吞天巨鯨":"absorb","災厄黑天鵝":"shock","三首魔龍":"heads","斷罪者":"review",
  "刺蝟騎士":"spike","貪睡蘑菇":"sleepy","泡泡魚":"dodge","影子貓":"shadow","毒沼蛙":"venom","冰晶精靈":"frost","魔術兔":"shuffle","石甲蠍":"shell","玻璃魔像":"glass","吸魂燈籠":"soul","古樹精靈":"root","鏡之女王":"mirror","時之龍":"warp"};
 const F1=["墨水史萊姆","蛀書蟲","不眠惡靈","討債小鬼","金幣小偷","貪吃獸","紙片精靈","咖啡暴徒","瞌睡樹懶","囤貨倉鼠","釘釘蟹","不死殭屍","刺蝟騎士","貪睡蘑菇","泡泡魚"];
 const F2=F1.concat(["顛倒幽靈","泥沼怪","雙生鬼","吐紙怪","時鐘怪","鐵箱怪","索命幽靈","膨脹氣球","吸血蝙蝠","封印鎖怪","聒噪鳥","影子貓","毒沼蛙","冰晶精靈","魔術兔"]);
 const F3=F2.concat(["符文石像","碎牙鱷","紙符妖","分身怪","審問梟","契約書妖","暴跌看板","石甲蠍","玻璃魔像","吸魂燈籠"]);
 const FLOORS=[F1,F2,F3];
-const BOSSES=[["末日曆魔","四臂書魔","鐵面巨人","古樹精靈"],["審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","鏡之女王"],["黃金智龍","三首魔龍","斷罪者","時之龍"]];
+const BOSSES=[["末日曆魔","四臂書魔","稅吏巨像","古樹精靈"],["審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","鏡之女王"],["黃金智龍","三首魔龍","斷罪者","時之龍"]];
 /* Second abilities a monster can pick up deep in the endless mode. Only ones that do not change the question type. */
 const EXTRA=["quick","armor","rage","steal","regen","staple","punch","tax","inflate","swing","spam","mud"];
 /* Scenes 1-10 use bg_floor1..10. Scene 3 (the vault) is kept for the last floor. A scene whose picture is missing is left out. */
@@ -587,6 +693,16 @@ function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("c
 let M={runs:0,best:0,bestFloor:0,wins:0,correct:0,wrong:{},endF:0,endS:0,endScore:0};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")M=Object.assign(M,o)}catch(e){}
 if(!M.wrong||typeof M.wrong!=="object")M.wrong={};
+/* 刃晶 (blade crystals): the reward kept between runs. Two counters that only ever go up, so two devices merge cleanly:
+   M.gemE = total earned, M.gemS = total spent. What the player has = gemE - gemS.
+   Earned: 初級 +1 / 中級 +2 / 高級 +3 per clear; 無限迴廊 by floors cleared (none 0, 1-2 floors +1, 3 floors +3, then +1 per floor and +2 more on every 5th floor);
+   binding a Google account +30 once (M.gemG). Spent: before a run the player may bring ONE item already unlocked in the codex, for that run only (GEMCOST). */
+M.gemE=Math.max(0,Number(M.gemE)||0);M.gemS=Math.max(0,Number(M.gemS)||0);
+const GEMCOST={c:1,r:2,l:6,u:10},GEMGOOGLE=30;
+function gems(){return Math.max(0,(Number(M.gemE)||0)-(Number(M.gemS)||0))}
+function gemHtml(n){return '<span class="gem num"><i></i>'+n+'</span>'}
+function gemEndless(n){return n<=0?0:(n<3?1:3+(n-3)+2*Math.floor(n/5))}
+function gemGoogle(){if(typeof isGuest!=="function"||!SB||isGuest()||M.gemG)return false;M.gemG=1;M.gemE=(Number(M.gemE)||0)+GEMGOOGLE;return true}
 /* Codex: monsters met and items obtained light up; the rest are shown as silhouettes with ??? until then. */
 if(!M.seenM||typeof M.seenM!=="object")M.seenM={};
 if(!M.seenR||typeof M.seenR!=="object")M.seenR={};
@@ -620,6 +736,7 @@ function mergeM(o){
   if(!o||typeof o!=="object")return;
   ["runs","best","bestFloor","wins","correct"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});
   if(endBetter(Number(o.endF)||0,Number(o.endS)||0,Number(o.endScore)||0)){M.endF=Number(o.endF)||0;M.endS=Number(o.endS)||0;M.endScore=Number(o.endScore)||0}
+  ["gemE","gemS"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});if(o.gemG)M.gemG=1;
   if(o.fix1)M.fix1=1;
   if(M.diff==null&&o.diff!=null)M.diff=o.diff;
   if((Number(o.runT)||0)>(Number(M.runT)||0)){M.run=o.run||null;M.runT=o.runT}
@@ -631,6 +748,7 @@ function mergeM(o){
   if(typeof o.seenLog==="string"&&o.seenLog>(M.seenLog||""))M.seenLog=o.seenLog;
 }
 function saveM(){
+  if(R&&R.dev)return;
   const ks=Object.keys(M.wrong);if(ks.length>150)ks.slice(0,ks.length-150).forEach(k=>{delete M.wrong[k]});
   let local=true;try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){local=false}
   if(DOC)DOC.set({json:JSON.stringify(M)}).then(()=>setNote(SB&&isGuest()?"紀錄已存到雲端（訪客，"+hhmm()+"）。到「帳號」綁定 Google，換裝置也找得回來。":"紀錄已同步到你的帳號（"+hhmm()+" 存檔）。")).catch(()=>setNote("同步失敗，這次的紀錄"+(local?"只存在這台裝置。":"沒有存到，請檢查網路後重新整理。")));
@@ -656,7 +774,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="9e93603a4207";
+const BUILD="52dde04b71f1";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -702,6 +820,7 @@ async function cloudLoad(){
   const r=await SB.from(SB_TABLE).select("data").eq("user_id",SBU.id).maybeSingle();
   if(r.error)throw r.error;
   if(r.data&&r.data.data)mergeM(r.data.data);
+  GEMNEW=gemGoogle();
   const uid=SBU.id;
   DOC={set:o=>SB.from(SB_TABLE).upsert({user_id:uid,data:JSON.parse(o.json),updated_at:new Date().toISOString()}).then(x=>{if(x.error)throw x.error})};
   saveM();
@@ -721,7 +840,7 @@ async function saveName(n){
 /* Google's own sign-in button. The login happens on this site, so Google's screen names vocablade.github.io instead of the Supabase address.
    One button does both: a guest is bound to the Google account; if that Google account already has a save, the player is signed in to it and the two saves are merged. */
 const GID="507272913022-iq7nhe8a2rlir6kb09pv9iu78c849iia.apps.googleusercontent.com";
-let GSI=null;
+let GSI=null,GEMNEW=false;
 function gsiReady(){if(!GSI)GSI=loadJs("https://accounts.google.com/gsi/client").then(()=>{if(!(window.google&&google.accounts&&google.accounts.id))throw new Error("gsi")}).catch(e=>{GSI=null;throw e});return GSI}
 async function sha256hex(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function googleButton(box){
@@ -742,7 +861,7 @@ async function googleDone(token,raw){
     if(!r||r.error){merged=wasGuest;r=await SB.auth.signInWithIdToken({provider:"google",token:token,nonce:raw})}
     if(r.error)throw r.error;
     await cloudLoad();
-    account(merged?"登入完成。這個 Google 帳號之前就有紀錄，已經跟這台裝置的紀錄合併（每一項取比較好的）。":"完成！紀錄已經綁定你的 Google 帳號，換裝置也找得回來。");
+    account((merged?"登入完成。這個 Google 帳號之前就有紀錄，已經跟這台裝置的紀錄合併（每一項取比較好的）。":"完成！紀錄已經綁定你的 Google 帳號，換裝置也找得回來。")+(GEMNEW?"　綁定獎勵：刃晶 +"+GEMGOOGLE+"。":""));
   }catch(e){
     try{if(!(await SB.auth.getSession()).data.session){const a=await SB.auth.signInAnonymously();if(!a.error)await cloudLoad()}}catch(x){}
     account("Google 登入沒有完成，請再試一次。");
@@ -751,7 +870,7 @@ async function googleDone(token,raw){
 function account(msg,busy,editing){fit(1);sceneFx();
   let h='<h2>帳號</h2><div class="card">';
   if(!SB)h+='<p><b>雲端同步沒有連上</b></p><p class="sub">紀錄目前只存在這台裝置。請確認網路後重新整理。</p>';
-  else if(isGuest())h+='<p><b>目前是訪客</b></p><p class="sub">紀錄已經存到雲端，但只認得這個瀏覽器。換瀏覽器、換手機或清除瀏覽資料後，就找不回來了。</p><p class="sub">綁定 Google 之後，在任何裝置用同一個 Google 登入，紀錄都會回來。</p>';
+  else if(isGuest())h+='<p><b>目前是訪客</b></p><p class="sub">紀錄已經存到雲端，但只認得這個瀏覽器。換瀏覽器、換手機或清除瀏覽資料後，就找不回來了。</p><p class="sub">綁定 Google 之後，在任何裝置用同一個 Google 登入，紀錄都會回來。</p><p class="sub" style="color:#8fe3ff">第一次綁定送 '+GEMGOOGLE+' 刃晶。</p>';
   else h+='<p><b>已綁定 Google</b></p><p class="sub">'+esc(gmail())+'</p><p class="sub">在其他裝置或瀏覽器打開遊戲，到「帳號」按 Google 按鈕登入同一個帳號，就能接著玩。</p>';
   h+='</div>';
   if(SB&&!busy){
@@ -802,15 +921,26 @@ let R=null,B=null,tk=0,tmr=null;
 function endBetter(f,st,sc){const a=M.endF||0,b=M.endS||0,c=M.endScore||0;return f>a||(f===a&&(st>b||(st===b&&sc>c)))}
 const CURSES={time:["倒數加快","所有題目作答時間 -1 秒"],shop:["物價飛漲","商店價格 +25%"],rest:["淺眠","休息處回復量減半"],atk:["狂暴之月","怪物攻擊 +1"],hp:["怪物增生","怪物生命 +15%"],gold:["貧困","金幣收入 -25%"]};
 function bgFloor(){if(!R)return 0;const a=R.scenes;return a&&a.length?a[(R.floor-1)%a.length]:((R.floor-1)%3)+1}
-function saveRun(){try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
+function saveRun(){if(R&&R.dev)return;try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
 function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
 function has(id){return R.relics.indexOf(id)>=0&&!(B&&B.off&&B.off.indexOf(id)>=0)}
-function ht(e,k){return !!e&&(e.trait===k||e.trait2===k)}
+/* While 小君企鵝 has the monster frozen (B.freeze = questions left), none of its abilities work. */
+function frozen(){return !!(B&&B.freeze>0)}
+function ht(e,k){return !!e&&!(B&&B.freeze>0&&B.e===e)&&(e.trait===k||e.trait2===k)}
+/* The three family items (傳說) never vanish. Each rests after use: R.fam[id] = the floor it was last used on, and it is ready again FAMGAP floors later
+   (米寶 3 floors, 阿粉 2 floors, 小君企鵝 next floor, which means once per floor). */
+const FAMGAP={mibao:3,granny:2,penguin:1};
+function famWait(id){const f=R&&R.fam&&R.fam[id];return f?Math.max(0,FAMGAP[id]-(R.floor-f)):0}
+function famReady(id){return famWait(id)===0}
+function famUse(id){if(!R.fam)R.fam={};R.fam[id]=R.floor}
+function famNote(id){if(!FAMGAP[id]||!R||R.relics.indexOf(id)<0)return "";const w=famWait(id);return w?(id==="penguin"?"（這一層已經用過，下一層可以再用）":"（休息中，再過 "+w+" 層可以再用）"):"（現在可以用）"}
+/* What the monster's next hit will do. 審判之劍 (judge): e.jx counts wrong answers in a row; each one adds half of its attack to the next hit (10, 15, 20, 25 ...). A right answer sets it back to 0. */
+function nextHit(e){return ht(e,"judge")?Math.round(e.atk*(1+0.5*(e.jx||0))):e.atk}
 function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
 function curse(k){return R&&R.curses?R.curses.filter(x=>x===k).length:0}
 function heal(n){R.hp=Math.min(R.maxhp,R.hp+n)}
-/* An item can be offered if the player does not hold it. 米寶的呼喚 comes at most once per run: after it is obtained it never shows up again, even once used. */
-function canGet(k){return R.relics.indexOf(k)<0&&!(k==="mibao"&&R.mibaoGot)}
+/* An item can be offered if the player does not hold it. Items that vanish when used (鳳凰羽毛, 米寶的呼喚, 阿粉的守護) can turn up again later in the same run. */
+function canGet(k){return R.relics.indexOf(k)<0}
 function addRelic(id){if(!canGet(id))return;if(id==="mibao")R.mibaoGot=1;R.relics.push(id);see("seenR",id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}}
 /* Pick n relics the player does not own yet. w = chance weights for [普通, 稀有, 史詩]; needL forces one 史詩 into the result when any is left. */
 function freeRelics(n,w,needL){
@@ -932,20 +1062,22 @@ function hud(mini){
    +(R.curses&&R.curses.length?'<p class="sub" id="cline" style="font-size:12.5px;color:var(--red)">詛咒：'+R.curses.filter((k,i,a)=>a.indexOf(k)===i).map(k=>'<u class="cu" data-cu="'+k+'">'+CURSES[k][0]+(curse(k)>1?' ×'+curse(k):'')+'</u>').join("、")+(chips?'':'　<span class="sub">點詛咒看效果</span>')+'</p>':'')+(chips?'<div class="chips">'+chips+'</div><p class="sub" id="rnote">'+(R.curses&&R.curses.length?'點道具或詛咒看效果。':'點道具看效果。')+'</p>':(R.curses&&R.curses.length?'<p class="sub" id="rnote"></p>':''))+'</div>';
 }
 function wire(keep){
-  app.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote");if(n)n.textContent=RELICS[b.dataset.r][0]+"（"+rar(b.dataset.r)[0]+"）："+RELICS[b.dataset.r][1]}));
+  app.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote");if(n)n.textContent=RELICS[b.dataset.r][0]+"（"+rar(b.dataset.r)[0]+"）："+RELICS[b.dataset.r][1]+famNote(b.dataset.r)}));
   app.querySelectorAll("[data-cu]").forEach(b=>b.addEventListener("click",()=>{const n=document.getElementById("rnote"),k=b.dataset.cu,c=R.curses.filter(x=>x===k).length;if(n)n.textContent="詛咒「"+CURSES[k][0]+"」："+CURSES[k][1]+(c>1?"（目前有 "+c+" 個，效果累加）":"")}));
   if(!keep)window.scrollTo(0,0);
 }
 
 /* The VOCABLADE letters the title dragon breathes out. */
 function titleLetters(){return "VOCABLADE".split("").map((c,i)=>'<i class="lt" style="--dx:'+(-34-((i*37)%46))+'px;--dy:'+(-46+((i*29)%62))+'px;--r:'+(((i*53)%70)-35)+'deg;animation-delay:'+(i*0.42).toFixed(2)+'s;color:'+["#ffd76a","#ff8fb0","#8fd0ff","#b7f08c"][i%4]+'">'+c+'</i>').join("")}
-function title(){fit(1);sceneFx();fixRun(M.run);
+let STATS=false;
+function title(){devRestore();fit(1);sceneFx();fixRun(M.run);
   stopT();tk++;R=null;B=null;
   const wn=Object.keys(M.wrong).length;
   app.innerHTML='<h1 class="ttl">Vocablade'+(BETA?'<span class="mini">測試版</span>':'')+'</h1><div class="row tsub" style="justify-content:center">'
    +(SB&&!DEV?'<p class="sub" id="pn" style="cursor:pointer;text-align:center">玩家：'+(PNAME?'<b style="color:var(--gold)">'+esc(PNAME)+'</b>':'點這裡取名')+'</p>':'')+(canInstall()?'<button class="mini" id="inst">加到桌面</button>':'')+'</div>'
    +'<div class="mon">'+(hasArt("title_td_body")&&hasArt("title_td_wing_l")&&hasArt("title_td_wing_r")?'<span class="dragon td"><span class="tdbox"><img class="px title-art tdw tdl" src="'+artUrl("title_td_wing_l")+'" alt=""><img class="px title-art tdw tdr" src="'+artUrl("title_td_wing_r")+'" alt=""><img class="px title-art tdb" src="'+artUrl("title_td_body")+'" alt="時之龍"></span>'+titleLetters()+'</span>':hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+titleLetters()+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
-   +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div></div>'
+   +'<div class="row" style="justify-content:center;gap:10px"><span class="gempill">刃晶 '+gemHtml(gems())+'</span><button class="mini stt" id="stt" aria-expanded="'+(STATS?'true':'false')+'">我的紀錄 '+(STATS?'▴':'▾')+'</button></div>'
+   +'<div class="card stats" id="stats"'+(STATS?'':' hidden')+'><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div></div>'
    +'<div class="list">'+(M.run?'<button class="btn res2 pxb fill" style="--c:#e2b659" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'/'+(M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn pxb'+(M.run?' ghost hc" style="--c:#e2b659"':' fill" style="--c:#e2b659"')+' id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost hc pxb" style="--c:#b48cff" id="end">無限迴廊</button></div>'
    +'<div class="row" style="gap:8px"><button class="btn ghost b3 hc pxb" style="--c:#ff8a80" id="wb">錯題本</button><button class="btn ghost b3 hc pxb" style="--c:#6fd3a8" id="cdx">圖鑑</button><button class="btn ghost b3 hc pxb" style="--c:#7fb8ff" id="how">怎麼玩</button></div>'
@@ -953,6 +1085,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
    +'<p class="sub" id="sync">'+esc(syncNote)+'</p>';
   if(DEV){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn" id="dev" style="background:#b04a6a">測試模式</button>')}
   showUpdate();checkVer();
+  on("stt",()=>{STATS=!STATS;const c=document.getElementById("stats"),b=document.getElementById("stt");if(c)c.hidden=!STATS;if(b){b.textContent="我的紀錄 "+(STATS?"▴":"▾");b.setAttribute("aria-expanded",STATS?"true":"false")}});
   on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("acct",()=>account());on("inst",installApp);on("log",changelog);on("pn",()=>account());on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
   on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
@@ -996,6 +1129,15 @@ function codex(tab){fit(1);sceneFx();
 }
 /* 更新紀錄: shown from the home screen, newest first. Add an entry each time the test version goes live (see docs/HANDOFF.md). */
 const CHANGELOG=[
+ {d:"2026-12-03",items:[
+  "新增 2 樣傳說道具。",
+  "調整部分道具能力。",
+  "3 層後新增迷霧事件。",
+  "新增傳說道具動畫。",
+  "新增刃晶系統，可用來購買解鎖過的道具。",
+  "旅行商人能力調整。",
+  "調整部分怪物名稱及能力。"
+ ]},
  {d:"2026-12-02",items:[
   "遊戲正式命名為 Vocablade，可以加到手機桌面當 App 用。",
   "新增帳號綁定：紀錄會自動存到雲端。到「帳號」綁定 Google。",
@@ -1010,7 +1152,7 @@ const CHANGELOG=[
   "拿掉拼字題；修正 20 多題有兩個正確答案的題目。",
   "題庫擴充到 5021 個單字，加入旅遊和生活情境題。答對後也會顯示解說。",
   "道具等級改為普通、稀有、史詩、傳說，名字依等級分色：白色、藍色、紫色、金色。",
-  "有新版本時，首頁會出現「有新版本，點這裡更新」的按鈕。"
+  "有新版本時，會出現更新畫面，按下更新後才能繼續玩。"
  ]}
 ];
 function changelog(){fit(1);sceneFx();
@@ -1040,27 +1182,41 @@ function wrongBook(){fit(1);sceneFx();
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);wireSpk();window.scrollTo(0,0);
 }
-let DEVSEL={c:0,f:1,s:1,m:"墨水史萊姆",el:false,god:true,kill:false,d:0,rel:[]};
-function devPanel(msg){fit(0);sceneFx();stopT();tk++;R=null;B=null;
+let DEVSEL={c:0,f:1,s:1,m:"墨水史萊姆",el:false,god:true,kill:false,d:0,rel:[],md:"normal"};
+/* Test mode can also walk a whole floor from its map (R.dev.tour). Nothing from such a run may be kept: saving is switched off while R.dev is set,
+   and the records in memory are put back to what they were when the walk started (DEVM) as soon as the player is back on the test panel or the front page. */
+let DEVM=null;
+function devRestore(){if(DEVM){try{M=JSON.parse(DEVM)}catch(e){}DEVM=null}}
+function devPanel(msg){fit(0);sceneFx();stopT();tk++;R=null;B=null;devRestore();
   const d=DEVSEL,opt=(v,t,sel)=>'<option value="'+esc(String(v))+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';
   const grp=(t,a)=>'<optgroup label="'+t+'">'+a.map(n=>opt(n,n+"（"+(SIG[n]?TRAITS[SIG[n]][0]:"無")+"）",n===d.m)).join("")+'</optgroup>';
   const lb=t=>'<span class="sub" style="min-width:56px">'+t+'</span>';
   let h='<h2>測試模式</h2>'+(msg?'<p class="fb good">'+esc(msg)+'</p>':'')+'<p class="sub">不會存檔，紀錄、圖鑑和解鎖都不受影響。所有職業都能選。</p><div class="card">'
    +'<div class="row">'+lb("職業")+'<select id="dc">'+CLASSES.map((c,i)=>opt(i,c.name,i===d.c)).join("")+'</select></div>'
    +'<div class="row">'+lb("敵人")+'<select id="dm">'+grp("第 1 層起",F1)+grp("第 2 層起",F2.filter(n=>F1.indexOf(n)<0))+grp("第 3 層起",F3.filter(n=>F2.indexOf(n)<0))+BOSSES.map((g,i)=>grp("第 "+(i+1)+" 層魔王",g)).join("")+'</select></div>'
-   +'<div class="row">'+lb("層數")+'<select id="df">'+[1,2,3].map(f=>opt(f,"第 "+f+" 層（數值和題型）",f===d.f)).join("")+'</select></div>'
+   +'<div class="row">'+lb("層數")+'<select id="df">'+[1,2,3,4,5,6,7,8,9,10].map(f=>opt(f,"第 "+f+" 層"+(f<=3?"（數值和題型）":"（只用於無限迴廊地圖）"),f===d.f)).join("")+'</select></div>'
+   +'<div class="row">'+lb("地圖模式")+'<select id="dmd">'+opt("normal","一般模式",d.md==="normal")+opt("endless","無限迴廊",d.md==="endless")+'</select></div>'
    +'<div class="row">'+lb("場景")+'<select id="ds">'+FLOORNAME.slice(1).map((n,i)=>opt(i+1,n,i+1===d.s)).join("")+'</select></div>'
    +'<div class="row">'+lb("難度")+'<select id="dd">'+DIFFS.map((x,i)=>opt(i,x[0],i===d.d)).join("")+'</select></div>'
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="del"'+(d.el?' checked':'')+'>菁英（不適用魔王）</label>'
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="dg"'+(d.god?' checked':'')+'>無敵（生命不會減少）</label>'
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="dk"'+(d.kill?' checked':'')+'>一擊必殺（答對直接打倒）</label>'
-   +'<details><summary class="sub">道具（已選 '+d.rel.length+' 件）</summary>'+Object.keys(RELICS).map(id=>'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-r="'+id+'"'+(d.rel.indexOf(id)>=0?' checked':'')+'>'+esc(RELICS[id][0])+'<span class="sub">'+esc(RELICS[id][1])+'</span></label>').join("")+'</details></div>'
+   +'<details><summary class="sub">道具（已選 '+d.rel.length+' 件）</summary>'+Object.keys(RELICS).map(id=>'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-r="'+id+'"'+(d.rel.indexOf(id)>=0?' checked':'')+'><span style="white-space:nowrap;flex:none">'+rnm(id)+'</span><span class="sub" style="flex:1;min-width:0">'+esc(RELICS[id][1])+'</span></label>').join("")+'</details></div>'
    +'<details class="card"><summary class="sub">目前的道具掉落機率</summary>'+[["一般戰鬥","battle","1 格（"+DROP.battleChance+"% 會給）"],["菁英怪","elite","1 格"],["魔王","boss","3 格"],["商店","shop","2 格"]].map(x=>{const w=DROP[x[1]];return '<p class="sub" style="margin:6px 0"><b>'+x[0]+'</b>（'+x[2]+'）<br>普通 '+w[0]+'%　稀有 '+w[1]+'%　史詩 '+w[2]+'%　傳說 '+(w[3]||0)+'%</p>'}).join('')+'<p class="sub" style="margin:6px 0">要修改：到 GitHub 打開 game/index.html，最上面的 DROP 就是這些數字。</p></details>'
-   +'<div class="list"><button class="btn" id="dgo">開始戰鬥</button><button class="btn ghost" id="bk">回到首頁</button></div>';
+   +'<div class="list"><button class="btn" id="dgo">開始戰鬥</button><button class="btn" id="dmap" style="background:#7fb4e6">從這一層的地圖開始</button><p class="sub" style="margin:0;text-align:center">地圖：用上面選的職業、層數、難度和道具，從那一層第 1 步走起，之後和正常遊戲一樣。不會存檔。第 4 層以上一律是無限迴廊。</p><button class="btn ghost" id="bk">回到首頁</button></div>';
   app.innerHTML=h;
   const v=id=>document.getElementById(id);
+  const read=()=>Object.assign(d,{c:+v("dc").value,m:v("dm").value,f:+v("df").value,s:+v("ds").value,d:+v("dd").value,md:v("dmd").value,el:v("del").checked,god:v("dg").checked,kill:v("dk").checked,rel:[...app.querySelectorAll("[data-r]")].filter(x=>x.checked).map(x=>x.dataset.r)});
+  on("dmap",()=>{
+    read();const c=CLASSES[d.c],mode=d.f>3?"endless":d.md;
+    DEVM=JSON.stringify(M);tk++;
+    R={mode:mode,curses:[],diff:d.d,hadT:true,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:50,relics:[],floor:d.f,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null,dev:{god:d.god,kill:d.kill,tour:true}};
+    R.scenes=pickScenes(mode);
+    c.relics.concat(d.rel).forEach(addRelic);R.rr=c.id==="eng"?2:0;
+    floorIntro(()=>map());
+  });
   on("dgo",()=>{
-    Object.assign(d,{c:+v("dc").value,m:v("dm").value,f:+v("df").value,s:+v("ds").value,d:+v("dd").value,el:v("del").checked,god:v("dg").checked,kill:v("dk").checked,rel:[...app.querySelectorAll("[data-r]")].filter(x=>x.checked).map(x=>x.dataset.r)});
+    read();if(d.f>3)d.f=3;
     const c=CLASSES[d.c],boss=BOSS.indexOf(d.m)>=0;
     R={mode:"normal",curses:[],diff:d.d,hadT:true,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:[],hp:c.hp,maxhp:c.hp,atk:c.atk,gold:50,relics:[],floor:d.f,step:boss?stepsOf(d.f):3,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null,scenes:[d.s],dev:{god:d.god,kill:d.kill}};
     c.relics.concat(d.rel).forEach(addRelic);R.rr=c.id==="eng"?2:0;
@@ -1075,7 +1231,7 @@ function classPick(mode){fit(1);sceneFx();if(typeof mode==="string")MODE=mode;
     h+='<button class="pick cc'+(ok?'':' lk')+'" data-c="'+i+'"'+(ok?'':' disabled')+'>'+(hasArt(ART_HERO[c.name])?'<img class="px cport" src="'+artUrl(ART_HERO[c.name])+'" alt="">':'<span class="cport">'+heroSvg(c.col)+'</span>')+'<span class="t">'+esc(c.name)+'</span><span class="tag">'+(ok?'生命 '+c.hp+'　攻擊 '+c.atk:'未解鎖')+'</span><span class="sub">'+esc(ok?c.desc:l.t+'（'+l.p()+'）')+'</span></button>';
   });
   app.innerHTML=h+'</div><button class="btn ghost" id="bk">回到首頁</button>';
-  app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{const c=CLASSES[+b.dataset.c];if(MODE==="endless")startRun(c,0,"endless");else diffPick(c)}));
+  app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{const c=CLASSES[+b.dataset.c];if(MODE==="endless")bringPick(c,0,"endless");else diffPick(c)}));
   on("bk",title);window.scrollTo(0,0);
 }
 const DIFFS=[["初級","第 1 到 3 級單字，基礎常用字。分數 1 倍。"],["中級","第 2 到 4 級單字，職場旅遊進階字。分數 1.5 倍。"],["高級","第 3 到 5 級單字，含少見字和專業用字。分數 2 倍。"]];
@@ -1083,15 +1239,33 @@ function diffPick(c){fit(1);sceneFx();
   let h='<h2>選擇難度</h2><p class="sub">難度決定單字的等級。越往下層，單字越難。</p><div class="list">';
   DIFFS.forEach((d,i)=>{h+='<button class="pick" data-f="'+i+'">'+(M.diff===i?'<span class="tag">上次選的</span>':'')+'<span class="t">'+d[0]+'</span><span class="sub">'+d[1]+'</span></button>'});
   app.innerHTML=h+'</div><button class="btn ghost" id="bk">重選職業</button>';
-  app.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{M.diff=+b.dataset.f;startRun(c,M.diff)}));
+  app.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{M.diff=+b.dataset.f;bringPick(c,M.diff)}));
   on("bk",()=>classPick());window.scrollTo(0,0);
 }
-function startRun(c,diff,mode){
+/* Before a run: spend 刃晶 to bring one item already unlocked in the codex. One item at most, for this run only. Skipped when nothing can be bought. */
+function bringPick(c,diff,mode){fit(1);sceneFx();
+  const own=c.relics||[],list=Object.keys(RELICS).filter(id=>M.seenR[id]&&own.indexOf(id)<0).sort((a,b)=>GEMCOST[RELICS[b][2]]-GEMCOST[RELICS[a][2]]);
+  if(!list.length||gems()<1){startRun(c,diff,mode);return}
+  let pick=null;
+  const draw=()=>{
+    let h='<h2>要帶一件道具出發嗎？</h2><p class="sub">用刃晶買一件圖鑑裡已經解鎖的道具，只在這一局有效，每局最多帶 1 件。</p><div class="card"><div class="row"><span>你的刃晶</span>'+gemHtml(gems())+'</div></div><div class="list">';
+    list.forEach(id=>{const k=RELICS[id][2],cost=GEMCOST[k],ok=gems()>=cost;
+      h+='<button class="pick bring'+(pick===id?' on':'')+'" data-b="'+id+'"'+(ok?'':' disabled')+'><span class="row"><span class="t" style="display:inline-flex;align-items:center;gap:6px">'+ico(id,20)+rnm(id)+'</span>'+gemHtml(cost)+'</span><span class="tag" style="color:'+rcol(id)+'">'+rar(id)[0]+(ok?'':'　刃晶不夠')+'</span><span class="sub">'+esc(RELICS[id][1])+'</span></button>'});
+    app.innerHTML=h+'</div><div class="list bringbar"><button class="btn" id="bgo"'+(pick?'':' disabled')+'>'+(pick?'帶「'+esc(RELICS[pick][0])+'」出發（花 '+GEMCOST[RELICS[pick][2]]+' 刃晶）':'先選一件道具')+'</button><button class="btn ghost" id="bno">不帶，直接出發</button><button class="btn ghost" id="bk">回上一步</button></div>';
+    app.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>{const y=window.scrollY;pick=pick===b.dataset.b?null:b.dataset.b;draw();window.scrollTo(0,y)}));
+    on("bgo",()=>{if(!pick)return;const cost=GEMCOST[RELICS[pick][2]];if(gems()<cost)return;M.gemS=(Number(M.gemS)||0)+cost;startRun(c,diff,mode,pick)});
+    on("bno",()=>startRun(c,diff,mode));
+    on("bk",()=>{if(mode==="endless")classPick();else diffPick(c)});
+  };
+  draw();window.scrollTo(0,0);
+}
+function startRun(c,diff,mode,bring){
   tk++;
   R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.filter(unlocked).map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
   R.scenes=pickScenes(R.mode);
   if(c.id==="hr")R.gold+=15;
   c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
+  if(bring){addRelic(bring);R.bring=bring;saveM()}
   floorIntro(()=>map());
 }
 function mkMap(){
@@ -1108,6 +1282,17 @@ function mkMap(){
     row.forEach(n=>{if(n.k==="battle"||n.k==="elite")n.e=mkEnemy(n.k,r+1)});
     rows.push(row);
   }
+  /* 旅行商人: every floor has at least one shop. Turn one node into a shop without breaking the rules above
+     (each row after the first keeps a fight, the row before the boss keeps its rest); if no node can be spared, add one. */
+  if(cid()==="hr"&&!rows.some(row=>row.some(n=>n.k==="shop"))){
+    const ok=[];
+    rows.forEach((row,r)=>{if(r===0)return;row.forEach(n=>{
+      const fights=row.filter(m=>m.k==="battle"||m.k==="elite").length,rests=row.filter(m=>m.k==="rest").length;
+      if(n.k==="event"||((n.k==="battle"||n.k==="elite")&&fights>1)||(n.k==="rest"&&(r!==STEPS-2||rests>1)))ok.push(n)})});
+    if(ok.length){const n=ok[rnd(ok.length)];n.k="shop";delete n.e}
+    else{const cand=rows.map((row,r)=>r).filter(r=>r>0&&rows[r].length<3);
+      if(cand.length){const r=cand[rnd(cand.length)],row=rows[r],free=[0,1,2].filter(l=>!row.some(n=>n.l===l));row.push({l:free[rnd(free.length)],k:"shop",to:[]});row.sort((a,b)=>a.l-b.l)}}
+  }
   rows.push([{l:1,k:"boss",e:mkEnemy("boss",STEPS),to:[]}]);
   for(let r=0;r<rows.length-1;r++){
     const a=rows[r],b=rows[r+1];
@@ -1119,6 +1304,15 @@ function mkMap(){
   }
   return rows;
 }
+/* Fog: from floor 3 on (both modes), one or two rows of the map are hidden. The boss row is never hidden; the first row can be.
+   A hidden row shows only that something is there; what it is becomes known on walking in. */
+function mkFog(){
+  if(R.floor<3)return [];
+  const rows=shuf(Array.from({length:stepsOf(R.floor)-1},(x,i)=>i));
+  return rows.slice(0,1+rnd(2));
+}
+let FOGOUT=-1;
+function fogged(r){return !!(R.fog&&R.fog.indexOf(r)>=0&&r>=R.step-1&&r!==FOGOUT)}
 function reach(){
   const all=R.map[R.step-1].map((n,i)=>i);
   if(R.step===1)return all;
@@ -1129,7 +1323,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
   fit(0);if(sel==null)sceneFx();
   stopT();B=null;
   if(!R.path)R.path=[];
-  if(!R.map)R.map=mkMap();
+  if(!R.map){R.map=mkMap();R.fog=mkFog()}
   saveRun();showUpdate();
   const can=reach(),cur=R.step-1;
   if(sel==null&&can.length===1)sel=cur+"-"+can[0];
@@ -1138,7 +1332,10 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
   const T={battle:"戰鬥",elite:"菁英戰",boss:"魔王",shop:"商店",rest:"休息處",event:"事件"};
   const D={shop:"用金幣買補給和道具。",rest:"回復生命，或鍛鍊攻擊。",event:"不知道會遇到什麼。可能有好處，也可能有風險。"};
   const px=n=>n.k==="boss"?160:X[n.l];
-  let ed="",nd="";
+  let ed="",nd="",top="",fogs="";
+  /* One strip of fog across each hidden row. FOGOUT is the row whose fog is clearing right now (the player has just walked in). */
+  const band=(r,out)=>{const y=Y(r);return hasArt("fog_band")?'<image class="fogband'+(out?' fogout':'')+'" href="'+artUrl("fog_band")+'" x="-8" y="'+(y-31)+'" width="336" height="62" preserveAspectRatio="none"/>':'<rect class="fogband'+(out?' fogout':'')+'" x="-8" y="'+(y-27)+'" width="336" height="54" rx="27" fill="#c9d6d4" opacity=".95"/>'};
+  R.map.forEach((row,r)=>{if(fogged(r))fogs+=band(r,false);else if(r===FOGOUT)fogs+=band(r,true)});
   R.map.forEach((row,r)=>row.forEach((n,i)=>{
     const x=px(n),y=Y(r);
     n.to.forEach(j=>{
@@ -1146,7 +1343,11 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
       const walked=r+1<cur&&R.path[r]===i&&R.path[r+1]===j,open=r===cur-1&&R.path[r]===i,first=false;
       ed+='<line x1="'+x+'" y1="'+y+'" x2="'+px(m)+'" y2="'+Y(r+1)+'" stroke="'+(walked?"#e2b659":(open?"#e3efe6":"#2c4649"))+'" stroke-width="'+(walked||open?3:2)+'"'+(walked||open?'':' stroke-dasharray="4 5"')+'/>';
     });
-    const done=r<cur&&R.path[r]===i,gone=r<cur&&R.path[r]!==i,av=r===cur&&can.indexOf(i)>=0,blocked=r===cur&&!av,isSel=sel===r+"-"+i,rad=n.k==="boss"?27:21;
+    const done=r<cur&&R.path[r]===i,gone=r<cur&&R.path[r]!==i,av=r===cur&&can.indexOf(i)>=0,blocked=r===cur&&!av,isSel=sel===r+"-"+i,rad=n.k==="boss"?27:21,fog=fogged(r);
+    /* A fogged row: the nodes themselves are not drawn. Only a tap target stays, drawn above the fog strip, with a gold ring when it can be picked. */
+    if(fog){top+='<g class="nd'+(av?' can':'')+'" data-n="'+r+'-'+i+'" role="button" tabindex="0" aria-label="迷霧">'
+      +(isSel?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad+7)+'" fill="none" stroke="#e3efe6" stroke-width="2"/>':'')
+      +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="rgba(0,0,0,0)" stroke="'+(av?"#e2b659":"none")+'" stroke-width="4"/></g>';return}
     nd+='<g class="nd'+(av?' can':'')+'" data-n="'+r+'-'+i+'" role="button" tabindex="0" aria-label="'+T[n.k]+'" opacity="'+(gone||blocked?0.3:1)+'">'
       +(isSel?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad+7)+'" fill="none" stroke="#e3efe6" stroke-width="2"/>':'')
       +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(done?CL[n.k]:"#17272a")+'" stroke="'+(av?"#e2b659":CL[n.k])+'" stroke-width="'+(av?4:2)+'"/>'
@@ -1169,20 +1370,27 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
       let t=D[n.k]||"";
       let body='<p>'+esc(t)+'</p>';
       if(n.e)body='<p><b>'+esc(n.e.name)+'</b>　生命 '+n.e.hp+'　攻擊 '+n.e.atk+'</p>'+(n.e.trait?'<p style="font-size:14px;line-height:1.5">'+traitLines(n.e)+'</p>':'')+(n.k==="elite"?'<p class="sub">打贏一定有一個道具可以選。</p>':(n.k==="boss"?'<p class="sub">打贏可以從三個道具裡選一個。</p>':''));
-      const ok=r===cur&&can.indexOf(i)>=0;
-      info='<p><b style="color:'+CL[n.k]+'">第 '+(r+1)+' 步　'+T[n.k]+'</b></p>'+body+(ok?'<button class="btn" id="gonode" data-i="'+i+'">前往</button>':'<p class="sub">'+(r<cur?'已經走過這一步了。':(r===cur?'從你現在的位置走不到這裡。':'還沒走到這一步，先看看就好。'))+'</p>');
+      const ok=r===cur&&can.indexOf(i)>=0,fg=fogged(r);
+      if(fg)body='<p>被迷霧蓋住了，走進去才知道是什麼。</p>';
+      info='<p><b style="color:'+(fg?"#c9d6d4":CL[n.k])+'">第 '+(r+1)+' 步　'+(fg?"迷霧":T[n.k])+'</b></p>'+body+(ok?'<button class="btn" id="gonode" data-i="'+i+'">前往</button>':'<p class="sub">'+(r<cur?'已經走過這一步了。':(r===cur?'從你現在的位置走不到這裡。':'還沒走到這一步，先看看就好。'))+'</p>');
     }
   }
   app.innerHTML=hud()+'<h2>'+(R.step>=S()?'魔王的房間':'選擇路線')+'</h2>'
-   +'<div class="card tight"><svg class="mapsvg" viewBox="0 0 320 '+H+'" role="group" aria-label="這一層的地圖">'+ed+nd+meTok()+'</svg>'
+   +'<div class="card tight"><svg class="mapsvg" viewBox="0 0 320 '+H+'" role="group" aria-label="這一層的地圖">'+ed+nd+fogs+top+meTok()+'</svg>'
    +(hasArt("node_battle")?'<p class="sub" style="text-align:center;line-height:2">'+["battle","elite","shop","rest","event","boss"].map(k=>'<span style="white-space:nowrap;margin:0 5px"><img src="'+artUrl(ART_NODE[k])+'" width="20" height="20" alt="" style="vertical-align:-5px;object-fit:contain"> '+T[k]+'</span>').join(" ")+'</p>':'<p class="sub" style="text-align:center">戰 戰鬥　菁 菁英　商 商店　休 休息　？ 事件　王 魔王</p>')+'</div>'
+   +(R.fog&&R.fog.some(fogged)?'<p class="sub" style="text-align:center;margin:6px 0 0">這一層有迷霧：被蓋住的那一列，要走進去才知道是什麼。</p>':'')
    +'<div class="card tight" id="ninfo">'+info+'</div><button class="btn ghost" id="quit">存檔離開，下次再繼續</button>';
   app.querySelectorAll("[data-n]").forEach(g=>{const f=()=>map(g.dataset.n);g.addEventListener("click",f);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
   on("gonode",()=>{
-    const i=+document.getElementById("gonode").dataset.i,n=R.map[cur][i];R.path[cur]=i;
-    if(n.e)startBattle(JSON.parse(JSON.stringify(n.e)));else if(n.k==="shop")shop();else if(n.k==="rest")rest();else eventScene();
+    if(FOGOUT>=0)return;
+    const i=+document.getElementById("gonode").dataset.i,n=R.map[cur][i];
+    const go=()=>{R.path[cur]=i;if(n.e)startBattle(JSON.parse(JSON.stringify(n.e)));else if(n.k==="shop")shop();else if(n.k==="rest")rest();else eventScene()};
+    /* Walking into a fogged row: the fog clears first, showing what the whole row was, then the node opens. */
+    if(fogged(cur)){FOGOUT=cur;const my=++tk;map(cur+"-"+i);const b=document.getElementById("gonode");if(b)b.disabled=true;
+      setTimeout(()=>{FOGOUT=-1;if(my!==tk||!R)return;R.fog=R.fog.filter(x=>x!==cur);go()},1000);return}
+    go();
   });
-  on("quit",title);
+  on("quit",()=>{if(R&&R.dev)devPanel("離開了測試地圖。");else title()});
   wire(sel!=null);
 }
 function advance(){
@@ -1200,7 +1408,7 @@ function startBattle(e){
   if(has("loan")){R.atk++;R.hp=Math.max(1,R.hp-5)}
   e.atk0=e.atk;B.note=has("loan")?"惡魔契約：攻擊 +1，生命 -5。":"";
   if(ht(e,"hoard")){const st=Math.min(10,R.gold);R.gold-=st;e.took=st;if(st)B.note="囤貨倉鼠偷走了 "+st+" 金幣。"}
-  if(ht(e,"audit2")){const st=Math.floor(R.gold*0.3);R.gold-=st;if(st)B.note="鐵面巨人先扣了你 "+st+" 金幣。"}
+  if(ht(e,"audit2")){const st=Math.floor(R.gold*0.3);R.gold-=st;if(st)B.note="稅吏巨像先扣了你 "+st+" 金幣。"}
   if(ht(e,"wall"))e.block=3;
   ready(e);
 }
@@ -1208,8 +1416,8 @@ function startBattle(e){
 function battleTop(e,info,big){
   return '<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
-   +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,S())+'/'+S()+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
-   +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf"+(FLY.indexOf(e.name)>=0?" fly":""):"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
+   +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,S())+'/'+S()+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+nextHit(e)+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
+   +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf"+(FLY.indexOf(e.name)>=0?" fly":"")+(e.name==="吞天巨鯨"?" whale":""):"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor'+(B&&B.gx2?' cheer':'')+'" id="hero">'+(B&&B.gx2?cheerHtml():'')+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
    +'</div>';
 }
 /* Ready screen: shown when a battle begins. Nothing is timed until the player taps the button, so they can look at the scene first. */
@@ -1226,10 +1434,11 @@ function ready(e){fit(1);sceneFx();
 function nextQ(){fit(1);
   if(!R||!B)return;
   const e=B.e;
+  if(B.freeze>0&&B.fzAns){B.freeze--;B.fzAns=false;if(!B.freeze)B.note=(B.note?B.note+"　":"")+e.name+"身上的冰融化了。"}
   if(B.again){B.q=B.again;B.again=null;const o=B.q.opts[B.q.ans];B.q.opts=shuf(B.q.opts.slice());B.q.ans=B.q.opts.indexOf(o)}else B.q=makeQ(qTypes(e),R.floor);
   B.lock=false;
   if(ht(e,"updown"))e.atk=Math.max(1,e.atk0+(B.turn%2===0?3:-2));
-  const q=B.q;let secs=(ht(e,"warp")?5+rnd(11):q.secs)+(has("coffee")?3:0)-(has("espresso")?2:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
+  const q=B.q;let secs=(ht(e,"warp")?Math.max(Math.ceil(q.secs/2),q.secs-Math.floor(B.turn/3)):q.secs)+(has("coffee")?3:0)-(has("espresso")?2:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
   if(ht(e,"warp")&&e.hp<=e.max/2&&!e.warped){e.warped=true;e.atk+=3;e.atk0=e.atk}
   let shock=false;if(ht(e,"shock")&&Math.random()<0.2){secs=4;shock=true}
   if(ht(e,"final")&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2;e.atk0=e.atk}}
@@ -1237,40 +1446,77 @@ function nextQ(){fit(1);
   const jam=ht(e,"jam")?rnd(q.opts.length):-1;
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
-  const info=(B.note?B.note+'　':'')+(shock?'厄運降臨！這題只有 4 秒　':'')+(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):'')+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(R.tb?'　作答時間 +'+tbSecs().toFixed(1)+' 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(has("perfect")?'　完美卷軸 '+((R.pstreak||0)%6)+'/6':'')+(B.shield?'　盾牌可用':'')+(B.venom?'　中毒中：每回合 -2 生命':'')+(B.drain?'　攻擊被吸走 '+B.drain:'')+(e.shell?'　護盾張開中':'')+(ht(e,"root")&&!e.uprooted?'　樹根回復中（連續答對 '+Math.min(B.combo,3)+'/3）':'');
+  const info=(B.note?B.note+'　':'')+(shock?'厄運降臨！這題只有 4 秒　':'')+(frozen()?'小君企鵝：敵人凍住中，還有 '+B.freeze+' 題（不會攻擊、能力失效、時間不倒數）':(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):''))+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(R.tb?'　作答時間 +'+tbSecs().toFixed(1)+' 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(has("perfect")?'　完美卷軸 '+((R.pstreak||0)%6)+'/6':'')+(B.shield?'　盾牌可用':'')+(B.gx2?'　阿粉守護：攻擊 2 倍':'')+(B.venom?'　中毒中：每回合 -2 生命':'')+(B.drain?'　攻擊被吸走 '+B.drain:'')+(e.shell?'　護盾張開中':'')+(ht(e,"root")&&!e.uprooted?'　樹根回復中（連續答對 '+Math.min(B.combo,3)+'/3）':'');
   app.innerHTML=battleTop(e,info,"")
-   +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用手札跳過</button>':'')+(e.kind==="boss"&&has("mibao")?'<button class="mini mibao" id="mibao">'+ico("mibao",16)+'米寶的呼喚</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+(q.type==="e2z"?spk(q.big):'')+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
+   +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用手札跳過</button>':'')+(e.kind==="boss"&&has("mibao")&&famReady("mibao")?'<button class="mini mibao fam" id="mibao" aria-label="米寶的呼喚" title="米寶的呼喚">'+ico("mibao",26)+'</button>':'')+(has("penguin")&&famReady("penguin")&&!frozen()?'<button class="mini pgn fam" id="pgn" aria-label="小君企鵝" title="小君企鵝">'+ico("penguin",26)+'</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+(q.type==="e2z"?spk(q.big):'')+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
   wireSpk();
   on("skip",()=>{if(B.lock)return;B.skip=false;stopT();bookIt(B.q);nextQ()});
   B.note="";
-  on("mibao",()=>{if(B.lock||!has("mibao")||e.kind!=="boss")return;B.lock=true;stopT();const my2=tk;
-    R.relics=R.relics.filter(x=>x!=="mibao");R.mibaoGot=1;
+  on("mibao",()=>{if(B.lock||!has("mibao")||!famReady("mibao")||e.kind!=="boss")return;B.lock=true;stopT();const my2=tk;
+    famUse("mibao");
     app.querySelectorAll("[data-a]").forEach(b=>{b.disabled=true;b.classList.add("gone")});const mb=document.getElementById("mibao");if(mb)mb.remove();
     mibaoFx(()=>{if(my2!==tk||!B)return;
       e.hp=0;updBars();
       const m=document.getElementById("mon");if(m)m.classList.add("hit","dead");cls(".stage","critf");{const st=app.querySelector(".stage");if(st){const d=document.createElement("div");d.className="delst";d.textContent="DELETE!";st.appendChild(d)}}
-      const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="米寶呼叫遊戲開發者爸比救援！"+e.name+"被一擊斬殺。「米寶的呼喚」用掉了。"}
+      const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="米寶呼叫遊戲開發者爸比救援！"+e.name+"被一擊斬殺。米寶要休息 3 層才能再呼叫。"}
       setTimeout(()=>{if(my2===tk&&B)winBattle()},1500)})});
+  on("pgn",()=>{if(B.lock||!has("penguin")||!famReady("penguin")||frozen())return;
+    famUse("penguin");B.freeze=3;stopT();
+    const pb=document.getElementById("pgn");if(pb)pb.remove();
+    penguinFx();iceOn();
+    const bq=app.querySelector("#qcard .big");if(bq)bq.classList.remove("hid");
+    const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="小君企鵝把"+e.name+"凍住了：接下來 3 題牠不會攻擊、能力失效，作答時間不倒數。"}});
   on("rr",()=>{if(B.lock||B.reroll<=0)return;B.reroll--;R.rr=B.reroll;stopT();bookIt(B.q);nextQ()});
   on("pause",()=>{if(window.confirm("要暫停離開嗎？這場戰鬥下次會從頭重打。"))title()});
   wire(true);
   app.querySelectorAll(".stage .actor>.px,.stage .actor>svg").forEach(x=>{x.style.animationDelay="-"+(Date.now()%6000)+"ms"});
   const my=++tk,bar=document.getElementById("tb"),tn=document.getElementById("tn");B.t0=Date.now();B.shuf=false;
-  if(ht(e,"shadow"))setTimeout(()=>{if(my!==tk||!B||B.lock)return;const b=app.querySelector("#qcard .big");if(b)b.classList.add("hid")},3000);
+  if(ht(e,"shadow"))setTimeout(()=>{if(my!==tk||!B||B.lock||frozen())return;const b=app.querySelector("#qcard .big");if(b)b.classList.add("hid")},3000);
   stopT();
+  if(frozen()){iceOn();return}
   tmr=setInterval(()=>{if(my!==tk){stopT();return}const left=secs-(Date.now()-B.t0)/1000;bar.style.width=Math.max(0,left/secs*100)+"%";tn.textContent=Math.max(0,Math.ceil(left));if(left<=3){tn.classList.add("low");bar.classList.add("low")}if(ht(e,"shuffle")&&!B.shuf&&left<=secs/2){B.shuf=true;const o=app.querySelector(".ops");if(o){shuf([...o.children]).forEach(c=>o.appendChild(c));cls(o,"shk")}}if(left<=0)answer(-1)},100);
 }
 /* 米寶的呼喚: the phone rings, 米寶 calls for help, a giant slash cuts across the screen, then the boss falls. About 2.6 seconds; tap does not skip. */
+/* 阿粉的守護: she is wheeled in sitting, there is a flash, she stands up out of the wheelchair and steps toward the hero with open arms.
+   About 3 seconds. It can be skipped with a tap from the second time on. Without the pictures nothing is shown. */
+/* After 阿粉的守護 fires, she stands behind the hero for the rest of that battle holding pom-poms. She stands still; only her arms move (two pictures swapped). */
+function cheerHtml(){return hasArt("fx_granny_cheer1")&&hasArt("fx_granny_cheer2")?'<img class="gcheer gc1" src="'+artUrl("fx_granny_cheer1")+'" alt="阿粉"><img class="gcheer gc2" src="'+artUrl("fx_granny_cheer2")+'" alt="">':''}
+function addCheer(){const h=document.getElementById("hero");if(!h||h.querySelector(".gcheer")||!cheerHtml())return;h.classList.add("cheer");h.insertAdjacentHTML("afterbegin",cheerHtml())}
+/* 小君企鵝: she waddles in, winds up, throws her matcha ice cream at the screen, and a green splat covers everything, then drips away (4s; tap to skip). She asks the question before the throw; after the splat only the green and her cheeky face stay.
+   Three frames: fx_penguin (standing), fx_penguin_up (arm raised), fx_penguin_throw (arm swung forward, hand empty). */
+function penguinFx(){
+  if(!hasArt("fx_penguin")||!hasArt("fx_penguin_up")||!hasArt("fx_penguin_throw")||!hasArt("fx_icecream"))return;
+  const z=document.createElement("div");z.className="pgfx";
+  z.innerHTML='<div class="pgw"><img class="pg1" src="'+artUrl("fx_penguin")+'" alt="小君企鵝"><img class="pg2" src="'+artUrl("fx_penguin_up")+'" alt=""><img class="pg3" src="'+artUrl("fx_penguin_throw")+'" alt=""></div><img class="pgc" src="'+artUrl("fx_icecream")+'" alt=""><div class="pgsp"><i></i><i></i><i></i><i></i><i></i></div><p class="pgt"><span class="pga">你</span><br><span class="pgb">有被冰淇淋丟過嗎？</span></p>'+(hasArt("fx_penguin_face")?'<img class="pgs" src="'+artUrl("fx_penguin_face")+'" alt="">':'');
+  document.body.appendChild(z);const t=setTimeout(()=>z.remove(),4000);
+  z.addEventListener("click",()=>{clearTimeout(t);z.remove()});
+}
+/* Frozen look: ice block over the monster, its idle motion stops, and the timer shows it is stopped. */
+function iceOn(){
+  const m=document.getElementById("mon");if(m&&!m.querySelector(".ice")){m.classList.add("frz");m.insertAdjacentHTML("beforeend",'<span class="ice"><i></i><b class="num">'+B.freeze+'</b></span>')}
+  const bar=document.getElementById("tb"),tn=document.getElementById("tn");if(bar){bar.style.width="100%";bar.parentNode.classList.add("ice")}if(tn){tn.textContent="停";tn.classList.remove("low")}
+}
+function grannyFx(){
+  if(!hasArt("fx_granny_sit")||!hasArt("fx_granny_chair")||!hasArt("fx_granny_stand"))return;
+  const z=document.createElement("div");z.className="gmfx";
+  z.innerHTML='<p class="gmt t1">乖孫，阿嬤來了……</p><p class="gmt t2">阿粉的守護</p><div class="gmst"><img class="gmc" src="'+artUrl("fx_granny_chair")+'" alt=""><img class="gms" src="'+artUrl("fx_granny_sit")+'" alt=""><img class="gmu" src="'+artUrl("fx_granny_stand")+'" alt="阿粉"></div><div class="gmfl"></div>';
+  document.body.appendChild(z);
+  const t=setTimeout(()=>z.remove(),3000);
+  if(M.seenGranny)z.addEventListener("click",()=>{clearTimeout(t);z.remove()});else{M.seenGranny=1;saveM()}
+}
 function mibaoFx(done){
   const f=ART_ICON.mibao,img=hasArt(f)?'<img class="mbimg" src="'+artUrl(f)+'" alt="">':'<span class="mbimg mbtxt">米寶</span>';
-  const z=document.createElement("div");z.className="mbfx";
+  const dad=hasArt("fx_dad_1")&&hasArt("fx_dad_2");
+  const z=document.createElement("div");z.className="mbfx"+(dad?" dad":"");
   z.innerHTML='<div class="mbring r1"></div><div class="mbring r2"></div><div class="mbring r3"></div>'+img
-   +'<p class="mbt t1">叮鈴鈴……米寶呼叫中</p><p class="mbt t2">爸比救援！</p>'
+   +'<p class="mbt t1">叮鈴鈴……米寶呼叫中</p><p class="mbt t2">爸比救救我！</p>'
    +Array.from({length:10},(x,i)=>'<i class="mbs" style="--a:'+(i*36)+'deg;--d:'+(90+(i%3)*30)+'px"></i>').join("")
+   /* 爸比 walks on in the middle of the screen with his laptop, pushes his glasses up, and only then the boss is deleted. */
+   +(dad?'<div class="mbdad"><img class="d1" src="'+artUrl("fx_dad_1")+'" alt="爸比"><img class="d2" src="'+artUrl("fx_dad_2")+'" alt=""><i class="mbglint"></i></div>':'')
    +'<div class="mbslash"></div><div class="mbflash"></div>';
   document.body.appendChild(z);
-  setTimeout(()=>{z.remove();done()},2600);
+  setTimeout(()=>{z.remove();done()},dad?4300:2600);
 }
 /* Normal boss kill: the boss flashes, then tears apart into paper scraps that flutter down, with a BOSS DEFEATED banner. */
 function bossKillFx(m){
@@ -1323,20 +1569,21 @@ function atkFx(crit){
 }
 function updBars(){
   if(!B||!R)return;const e=B.e,set=(id,v)=>{const x=document.getElementById(id);if(x)x.textContent=v},w=(id,p)=>{const x=document.getElementById(id);if(x)x.style.width=Math.max(0,Math.round(p*100))+"%"};
-  w("phb",R.hp/R.maxhp);set("pht",Math.max(0,R.hp)+" / "+R.maxhp);w("ehb",e.hp/e.max);set("eht",Math.max(0,e.hp)+" / "+e.max);set("eatk","怪物下一擊 "+e.atk);
+  w("phb",R.hp/R.maxhp);set("pht",Math.max(0,R.hp)+" / "+R.maxhp);w("ehb",e.hp/e.max);set("eht",Math.max(0,e.hp)+" / "+e.max);set("eatk","怪物下一擊 "+nextHit(e));
 }
 function fx(id,text,color,big){const f=document.getElementById(id);if(!f)return;f.innerHTML=big?'<small>暴擊</small>'+esc(text):esc(text);f.style.color=color;f.classList.toggle("crit",!!big);f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
 function cls(sel,c){const x=typeof sel==="string"?app.querySelector(sel):sel;if(x){x.classList.remove(c);void x.offsetWidth;x.classList.add(c)}}
 function answer(k){
   if(!B||B.lock)return;B.lock=true;stopT();
   const q=B.q,e=B.e,el=(Date.now()-B.t0)/1000,good=k===q.ans,fb=document.getElementById("fb"),my=tk;
-  if(k<0&&B.hg){B.hg=false;B.lock=false;bookIt(q);nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動：時間到不算錯，換一題。"}return}
+  if(!good&&B.hg){B.hg=false;B.lock=false;bookIt(q);nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動："+(k<0?"時間到":"答錯")+"不算，換一題。剛才那題："+String(q.exp||"").split("\n")[0]}return}
+  if(B.freeze>0)B.fzAns=true;
   R.asked++;B.turn++;say(q.say);
   app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
   const sk=document.getElementById("skip");if(sk)sk.remove();
   if(good){
-    B.combo++;R.pstreak=(R.pstreak||0)+1;noteRight(q);
-    let dmg=Math.max(1,R.atk-(B.drain||0))+(ht(e,"mud")?0:Math.min(B.combo-1,has("energy")?8:5)*((has("glove")?2:1)+(cid()==="mkt"?1:0)));
+    B.combo++;R.pstreak=(R.pstreak||0)+1;noteRight(q);if(e.jx)e.jx=0;
+    let dmg=Math.max(1,R.atk-(B.drain||0))*(B.gx2?2:1)+(ht(e,"mud")?0:Math.min(B.combo-1,has("energy")?8:5)*((has("glove")?2:1)+(cid()==="mkt"?1:0)));
     if(has("stone")&&B.hits===0)dmg+=3;
     const crit=el<=(has("glasses")?4.5:2.5);
     if(crit)dmg*=has("hammer")?3:2;
@@ -1351,7 +1598,8 @@ function answer(k){
     if(ht(e,"review")&&!crit){dmg=Math.ceil(dmg/2);extra+="沒有暴擊，傷害減半。"}
     if(B.stapled){B.stapled=false;dmg=Math.ceil(dmg/2);extra+="被釘住，傷害減半。"}
     if(ht(e,"chain")){if(B.combo%2===1){dmg=0;extra+="還要再答對一題才打得出傷害。"}else dmg=Math.round(dmg*1.5)}
-    if(e.block>0){e.block--;dmg=0;extra+="被防線擋下（剩 "+e.block+" 道）。"}
+    if(frozen()){}
+    else if(e.block>0){e.block--;dmg=0;extra+="被防線擋下（剩 "+e.block+" 道）。"}
     else if(e.shell){e.shell=false;dmg=0;extra+="被護盾擋下。"}
     else if(ht(e,"dodge")&&Math.random()<0.2){dmg=0;extra+=e.name+"躲開了。"}
     if(crit&&dmg>0&&ht(e,"spike")){R.hp=Math.max(1,R.hp-2);extra+="被荊棘刺到，你受到 2 點傷害。"}
@@ -1381,11 +1629,13 @@ function answer(k){
     if(B.eraser){B.eraser=false}else{B.combo=0;R.pstreak=0}
     noteWrong(q);
     let msg=k<0?"時間到。":"答錯了。";
-    const mo=document.getElementById("mon"),he=document.getElementById("hero");if(mo)mo.classList.add("atkL");
-    if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
+    const mo=document.getElementById("mon"),he=document.getElementById("hero");if(mo&&!frozen())mo.classList.add("atkL");
+    if(frozen()){msg+=e.name+"被凍住了，沒有攻擊。"}
+    else if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(has("redpen")&&Math.random()<0.3){msg+="赦免之筆幫你擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(ht(e,"sleepy")&&B.turn<=2){msg+=e.name+"還在睡，沒有攻擊。"}
-    else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):e.atk;R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
+    else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):nextHit(e);R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
+    if(ht(e,"judge")){e.jx=(e.jx||0)+1;msg+="審判之劍：牠的下一擊傷害變成 "+nextHit(e)+"。"}
     if(ht(e,"rage")){e.atk++;e.atk0=(e.atk0||e.atk-1)+1}
     if(has("thorn")&&e.hp>0){const td=Math.max(2,Math.ceil(e.max*0.1));e.hp-=td;msg+="荊棘之書讓"+e.name+"受到 "+td+" 點傷害。"}
     if(ht(e,"steal")&&R.gold>0){const st=Math.min(5,R.gold);R.gold-=st;msg+="被偷走 "+st+" 金幣。"}
@@ -1396,10 +1646,13 @@ function answer(k){
     if(ht(e,"venom")){B.cure=0;if(!B.venom){B.venom=true;msg+="你中毒了。"}}
     if(ht(e,"frost")){B.frost=true;msg+="你被凍住了，下一題時間少 3 秒。"}
     if(ht(e,"soul")&&R.atk-(B.drain||0)>1){B.drain=(B.drain||0)+1;msg+="攻擊被吸走 1。"}
-    if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
+    if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao","granny","penguin"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
     if(R.dev&&R.dev.god)R.hp=R.maxhp;
+    /* Fatal hit. Order: the 守護符 from an event first, then items by rarity: 阿粉的守護 (傳說) before 鳳凰羽毛 (史詩).
+       阿粉的守護 stays and rests 2 floors; 鳳凰羽毛 vanishes when it fires. Each fatal hit uses up only the first one available; both may fire in the same battle. Nothing is asked. */
     if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
-    if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
+    if(R.hp<=0&&has("granny")&&famReady("granny")){famUse("granny");R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer()}
+    if(R.hp<=0&&has("phoenix")){removeRelic("phoenix");R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命，然後消失了。"}
     if(R.hp<=0&&he)he.classList.add("dead");
     fb.className="fb bad";fb.textContent=msg;
     turnEnd(e,fb);
@@ -1417,12 +1670,12 @@ function turnEnd(e,fb){
   if(ht(e,"sleepy")&&B.turn===2){e.atk+=3;e.atk0=e.atk;fb.textContent+="　"+e.name+"醒了，攻擊 +3。"}
   if(ht(e,"shell")&&B.turn%3===0&&!e.shell){e.shell=true;fb.textContent+="　"+e.name+"張開了護盾。"}
   if(ht(e,"root")&&!e.uprooted&&e.hp<e.max){e.hp=Math.min(e.max,e.hp+2);fb.textContent+="　"+e.name+"扎根回復 2 生命。"}
-  if(B.venom&&R.hp>1){R.hp=Math.max(1,R.hp-2);fb.textContent+="　毒發，你受到 2 點傷害。"}
+  if(B.venom&&R.hp>1&&!frozen()){R.hp=Math.max(1,R.hp-2);fb.textContent+="　毒發，你受到 2 點傷害。"}
   if(ht(e,"target")&&B.turn===5&&!e.dbl){e.dbl=true;e.atk*=2;e.atk0=e.atk;fb.textContent+="　業績沒達標，"+e.name+"的攻擊加倍。"}
   updBars();
 }
 function winBattle(){
-  if(R&&R.dev){stopT();tk++;const n=B&&B.e?B.e.name:"";B=null;devPanel("打倒了"+n+"。");return}
+  if(R&&R.dev&&!R.dev.tour){stopT();tk++;const n=B&&B.e?B.e.name:"";B=null;devPanel("打倒了"+n+"。");return}
   if(B&&B.e&&B.e.kind==="boss")M.bossKills=(M.bossKills||0)+1;
   stopT();tk++;
   const e=B.e,kind=e.kind;B=null;
@@ -1485,7 +1738,7 @@ function removeRelic(id){
   if(id==="amulet"){R.maxhp=Math.max(1,R.maxhp-8);R.hp=Math.min(R.hp,R.maxhp)}
   R.atk=Math.max(1,R.atk);
 }
-function tradable(){return R.relics.slice()}
+function tradable(){return R.relics.filter(id=>!FAMGAP[id])}
 /* A short quiz outside of battle: n questions in a row, optionally timed. cb gets the number answered correctly and the explanations. */
 function quiz(title,n,secs,cb){fit(1);
   let i=0,ok=0;const notes=[];
@@ -1551,7 +1804,7 @@ function eventScene(){fit(1);sceneFx();
   wire();
 }
 function endRun(win){fit(1);sceneFx();
-  if(R&&R.dev){stopT();tk++;B=null;devPanel("你被打倒了。");return}
+  if(R&&R.dev){stopT();tk++;B=null;devPanel(win?"通關了（測試，不列入紀錄）。":"你被打倒了。");return}
   stopT();tk++;
   const fl=R.floor,newU=[];
   const hadT=R.hadT,hadA=M.correct-R.correct>=100;
@@ -1560,10 +1813,12 @@ function endRun(win){fit(1);sceneFx();
   if(en&&endBetter(fl,st,R.score)){endRec=true;M.endF=fl;M.endS=st;M.endScore=R.score}
   const rec=!en&&R.score>R.best0;if(!en){M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,win?3:fl)}
   CLASSES.forEach(c=>{if(unlocked(c)&&(R.unl0||[]).indexOf(c.id)<0)newU.push(c.name)});
+  const gemGot=en?gemEndless(fl-1):(win?(R.diff||0)+1:0);
+  if(gemGot>0)M.gemE=(Number(M.gemE)||0)+gemGot;
   saveM();
   const seen=[];R.missed.forEach(x=>{if(seen.indexOf(x)<0)seen.push(x)});
   let h='<h2>'+(win?'通關！你打倒了'+esc(R.lastBoss||"魔王"):(en?'無限迴廊：你走到第 '+fl+' 層 '+st+'/'+S():'你倒在第 '+fl+' 層'))+'</h2>'+(en?'<p class="sub">'+(endRec?'這是你的新紀錄。':'你的最遠紀錄是第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF)+'。')+'</p>':'')
-   +'<div class="card"><div class="row"><span>分數</span><span class="num">'+R.score+(rec&&R.score>0?'　新紀錄':'')+'</span></div><div class="row"><span>職業和難度</span><span>'+esc(R.cls)+'　'+(en?'無限迴廊':DIFFS[R.diff||0][0])+'</span></div><div class="row"><span>答對</span><span class="num">'+R.correct+' / '+R.asked+' 題</span></div><div class="row"><span>道具</span><span class="num">'+R.relics.length+' 件</span></div></div>';
+   +'<div class="card"><div class="row"><span>分數</span><span class="num">'+R.score+(rec&&R.score>0?'　新紀錄':'')+'</span></div><div class="row"><span>職業和難度</span><span>'+esc(R.cls)+'　'+(en?'無限迴廊':DIFFS[R.diff||0][0])+'</span></div><div class="row"><span>答對</span><span class="num">'+R.correct+' / '+R.asked+' 題</span></div><div class="row"><span>道具</span><span class="num">'+R.relics.length+' 件</span></div><div class="row"><span>刃晶</span><span>'+(gemGot>0?'<b style="color:#8fe3ff">+'+gemGot+'</b>　':(en?'<span class="sub">打倒第 1 層魔王才有　</span>':'<span class="sub">通關才有　</span>'))+'現有 '+gemHtml(gems())+'</span></div></div>';
   if(newU.length)h+='<div class="card"><h3 style="margin:0">解鎖新職業</h3><p>'+esc(newU.join("、"))+'</p></div>';
   if(seen.length){h+='<div class="card wl"><h3 style="margin:0">這一局答錯的題目</h3>';seen.forEach(x=>{h+='<p style="white-space:pre-wrap">'+esc(x)+'</p>'});h+='</div>'}
   app.innerHTML=h+'<div class="list"><button class="btn" id="again">再來一局</button><button class="btn ghost" id="bk">回到首頁</button></div>';
