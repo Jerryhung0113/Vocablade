@@ -427,7 +427,7 @@ const RELICS={
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
- mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，使用後道具消失，因為米寶要回家了。","u"],
+ mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，使用後消失。","u"],
  granny:["阿粉的守護","受到致命傷時，回復一半生命，這場戰鬥接下來攻擊力變2倍。每層只能觸發一次。","u"]
 };
 /* Flavor lines for items, shown in the codex under the effect. */
@@ -683,7 +683,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="96758fcec66b";
+const BUILD="8061a665d0a4";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
