@@ -1082,12 +1082,12 @@ function rest(){fit(1);sceneFx();
   on("r1",()=>{heal(hv);advance()});on("r2",()=>{R.atk++;advance()});on("r3",()=>{heal(hv);R.atk++;advance()});wire();
 }
 /* Take a relic away again (used by events that sell or trade relics). Undoes the permanent stat changes that addRelic made. */
-/* The player can hold RCAP relics (two rows on the HUD). Going over it opens this screen before the map: pick one to give up. The contract (loan) cannot be given up. */
+/* The player can hold RCAP relics (two rows on the HUD). Going over it opens this screen before the map: pick one to give up. */
 const RCAP=14;
 function relicSwap(pick){fit(1);
   const newest=R.relics[R.relics.length-1],over=R.relics.length-RCAP;
   let h='<h2>道具滿了</h2><p class="sub">最多只能帶 '+RCAP+' 個道具，現在有 '+R.relics.length+' 個。選一個放棄'+(over>1?'（還要放棄 '+over+' 個）':'')+'，也可以放棄剛拿到的。</p><div class="card wl" style="gap:6px">';
-  R.relics.slice().reverse().forEach(id=>{const lock=id==="loan";
+  R.relics.slice().reverse().forEach(id=>{const lock=false;
     h+='<button class="pick sw'+(pick===id?' on':'')+'" data-x="'+id+'"'+(lock?' disabled':'')+' style="border-color:'+(pick===id?'var(--gold)':rar(id)[1])+'"><span class="t" style="font-size:15px">'+ico(id,20)+esc(RELICS[id][0])+'<small style="font-weight:400;color:'+rar(id)[1]+'">　'+rar(id)[0]+(id===newest?'・剛拿到':'')+(lock?'・不能放棄':'')+'</small></span><span class="sub" style="font-size:12.5px">'+esc(RELICS[id][1])+'</span></button>'});
   app.innerHTML=h+'</div><button class="btn" id="dropok"'+(pick?'':' disabled')+'>'+(pick?'放棄「'+esc(RELICS[pick][0])+'」':'先點選要放棄的道具')+'</button>';
   app.querySelectorAll("[data-x]").forEach(b=>b.addEventListener("click",()=>{const y=app.querySelector(".wl").scrollTop;relicSwap(b.dataset.x);const w=app.querySelector(".wl");if(w)w.scrollTop=y}));
@@ -1099,7 +1099,7 @@ function removeRelic(id){
   if(id==="amulet"){R.maxhp=Math.max(1,R.maxhp-8);R.hp=Math.min(R.hp,R.maxhp)}
   R.atk=Math.max(1,R.atk);
 }
-function tradable(){return R.relics.filter(id=>id!=="loan")}
+function tradable(){return R.relics.slice()}
 /* A short quiz outside of battle: n questions in a row, optionally timed. cb gets the number answered correctly and the explanations. */
 function quiz(title,n,secs,cb){fit(1);
   let i=0,ok=0;const notes=[];
