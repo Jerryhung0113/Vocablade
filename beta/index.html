@@ -573,7 +573,7 @@ function saveM(){
    The publishable key is meant to be public: row level security only lets each player read and write their own row (see docs/supabase.sql). */
 const SB_URL="https://qzwmjcnqiivdtksekxju.supabase.co",SB_KEY="sb_publishable_cOkngKZPMW8fWTYPwY_LPA_vrB0Cb4G";
 const SB_TABLE=BETA?"saves_beta":"saves";
-let SB=null,SBU=null,AUTHMSG="";
+let SB=null,SBU=null,AUTHMSG="",PNAME="";
 /* In-app browsers (LINE, Facebook, Instagram, Threads, WeChat, Android web views): Google refuses to sign in there. */
 const INAPP=/Line\/|FBAN|FBAV|Instagram|Barcelona|Threads|MicroMessenger|; wv\)/i.test(navigator.userAgent);
 const ISLINE=/Line\//i.test(navigator.userAgent);
@@ -607,6 +607,18 @@ async function cloudLoad(){
   const uid=SBU.id;
   DOC={set:o=>SB.from(SB_TABLE).upsert({user_id:uid,data:JSON.parse(o.json),updated_at:new Date().toISOString()}).then(x=>{if(x.error)throw x.error})};
   saveM();
+  try{const p=await SB.from("profiles").select("name").eq("user_id",uid).maybeSingle();PNAME=p.data&&p.data.name||""}catch(e){}
+}
+/* Player name, shown on the leaderboard later. 1-12 characters, unique (case ignored), no < > & " or control characters. */
+async function saveName(n){
+  n=String(n||"").replace(/\s+/g," ").trim();
+  if(!n)return account("請輸入名字。",false,true);
+  if([...n].length>12)return account("名字最多 12 個字。",false,true);
+  if(/[<>&"\u0000-\u001f]/.test(n))return account("名字不能有 < > & \" 這些符號。",false,true);
+  if(n===PNAME)return account();
+  const r=await SB.from("profiles").upsert({user_id:SBU.id,name:n,updated_at:new Date().toISOString()});
+  if(r.error)return account(r.error.code==="23505"?"「"+n+"」已經有人用了，換一個吧。":"名字沒有存成功，請再試一次。",false,true);
+  PNAME=n;account("名字存好了：「"+n+"」。");
 }
 /* Google's own sign-in button. The login happens on this site, so Google's screen names vocablade.github.io instead of the Supabase address.
    One button does both: a guest is bound to the Google account; if that Google account already has a save, the player is signed in to it and the two saves are merged. */
@@ -645,12 +657,16 @@ async function googleGo(link){
   const r=link?await SB.auth.linkIdentity(o):await SB.auth.signInWithOAuth(o);
   if(r&&r.error)account(link&&/already/i.test(r.error.message)?"這個 Google 帳號之前已經綁定過一份紀錄。按下面的「登入並合併紀錄」，兩邊的紀錄會合併（每一項取比較好的）。":"沒辦法連到 Google，請稍後再試。");
 }
-function account(msg,busy){fit(1);sceneFx();
+function account(msg,busy,editing){fit(1);sceneFx();
   let h='<h2>帳號</h2><div class="card">';
   if(!SB)h+='<p><b>雲端同步沒有連上</b></p><p class="sub">紀錄目前只存在這台裝置。請確認網路後重新整理。</p>';
   else if(isGuest())h+='<p><b>目前是訪客</b></p><p class="sub">紀錄已經存到雲端，但只認得這個瀏覽器。換瀏覽器、換手機或清除瀏覽資料後，就找不回來了。</p><p class="sub">綁定 Google 之後，在任何裝置用同一個 Google 登入，紀錄都會回來。</p>';
   else h+='<p><b>已綁定 Google</b></p><p class="sub">'+esc(gmail())+'</p><p class="sub">在其他裝置或瀏覽器打開遊戲，到「帳號」按 Google 按鈕登入同一個帳號，就能接著玩。</p>';
   h+='</div>';
+  if(SB&&!busy){
+    h+=(PNAME&&!editing?'<div class="card"><div class="row"><span>名字</span><span><b>'+esc(PNAME)+'</b>　<button class="mini" id="nmed">改名字</button></span></div></div>'
+      :'<div class="card"><p><b>'+(PNAME?'改名字':'幫自己取個名字')+'</b></p><p class="sub">之後的排行榜會顯示這個名字。最多 12 個字，不能跟別人重複。</p><div class="row" style="gap:8px"><input id="nm" maxlength="12" value="'+esc(PNAME)+'" placeholder="輸入名字" style="flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:inherit;padding:0 12px;font-size:16px"><button class="btn" id="nmok" style="width:auto;min-height:44px;padding:8px 14px">儲存</button></div></div>');
+  }
   if(msg)h+='<p class="sub" style="color:#ffd76a">'+esc(msg)+'</p>';
   h+='<div class="list">';
   if(SB&&INAPP){
@@ -664,7 +680,10 @@ function account(msg,busy){fit(1);sceneFx();
   }
   h+='<button class="btn ghost" id="bk">返回</button></div><p class="sub" style="font-size:12px">只會保存遊戲進度，以及 Google 提供的名字和信箱，不會拿來做別的用途。</p>';
   app.innerHTML=h;
-  on("bk",title);on("li",()=>googleGo(false));
+  on("bk",title);on("li",()=>googleGo(false));on("nmed",()=>account("",false,true));
+  const nm=document.getElementById("nm"),nmok=document.getElementById("nmok");
+  if(nmok)nmok.addEventListener("click",()=>{nmok.disabled=true;saveName(nm.value)});
+  if(nm)nm.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&nmok&&!nmok.disabled){nmok.disabled=true;saveName(nm.value)}});
   const gb=document.getElementById("gbtn");if(gb)googleButton(gb).catch(()=>{const f=document.getElementById("gfb");if(f)f.textContent="改用這個方式登入（Google 按鈕載入失敗）"});
   const fb=document.getElementById("gfb");if(fb)fb.addEventListener("click",ev=>{ev.preventDefault();googleGo(true)});
   let sure=false;

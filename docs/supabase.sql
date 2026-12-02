@@ -28,3 +28,21 @@ create policy "own save: create" on public.saves_beta for insert to authenticate
   with check ((select auth.uid()) = user_id);
 create policy "own save: update" on public.saves_beta for update to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Player names (for the leaderboard). Shared by the test and live versions. Applied 2026-12-02.
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  name text not null,
+  updated_at timestamptz not null default now(),
+  constraint profiles_name_len check (char_length(name) between 1 and 12),
+  constraint profiles_name_clean check (name = btrim(name) and name !~ '[<>&"[:cntrl:]]')
+);
+create unique index if not exists profiles_name_unique on public.profiles (lower(name));
+alter table public.profiles enable row level security;
+revoke all on public.profiles from anon;
+grant select, insert, update on public.profiles to authenticated;
+create policy "names: everyone can read" on public.profiles for select to authenticated using (true);
+create policy "names: set own" on public.profiles for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+create policy "names: change own" on public.profiles for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
