@@ -198,7 +198,16 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .cimg.wide.shadow{filter:brightness(.12) grayscale(1)}
 .cimg.shadow{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.45))}
 .cnt{margin:2px 0 0}
-.ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.zoomv{position:fixed;inset:0;z-index:50;background:rgba(5,8,10,.82);display:flex;align-items:center;justify-content:center;padding:16px;animation:zin .18s ease-out}
+.zcard{background:var(--card,#1b2328);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(420px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.zimg{width:min(300px,80vw);height:min(300px,80vw);object-fit:contain;image-rendering:pixelated;display:flex;align-items:center;justify-content:center}
+.zimg svg{width:70%;height:70%}
+.zimg.wide{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;image-rendering:auto}
+.zimg.shadow{filter:brightness(0) drop-shadow(0 0 2px rgba(255,255,255,.5))}
+.zimg.wide.shadow{filter:brightness(.12) grayscale(1)}
+.zcard p{margin:2px 0}
+@keyframes zin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .ci:first-child{border-top:0}
 .cimg{flex:none;width:56px;height:56px;object-fit:contain;display:flex;align-items:center;justify-content:center}
 /* battle */
@@ -627,6 +636,15 @@ function codex(tab){fit(1);sceneFx();
   }
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
   app.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>codex(b.dataset.t)));
+  /* Tap an entry to see it large; tap anywhere to close. */
+  app.querySelectorAll(".cdx .ci").forEach(ci=>ci.addEventListener("click",()=>{
+    const pic=ci.querySelector(".cimg"),txt=ci.querySelector("div");if(!pic||!txt)return;
+    const z=document.createElement("div");z.className="zoomv";
+    const big=pic.cloneNode(true);big.className="zimg"+(pic.classList.contains("wide")?" wide":"")+(pic.classList.contains("shadow")?" shadow":"");
+    const card=document.createElement("div");card.className="zcard";card.appendChild(big);card.appendChild(txt.cloneNode(true));
+    const tip=document.createElement("p");tip.className="sub";tip.style.cssText="text-align:center;font-size:12px;margin:6px 0 0";tip.textContent="點一下關閉";card.appendChild(tip);
+    z.appendChild(card);z.addEventListener("click",()=>z.remove());document.body.appendChild(z);
+  }));
   on("bk",title);
 }
 function howTo(){fit(1);sceneFx();
