@@ -522,7 +522,7 @@ const CLASSES=[
  {id:"auditor",col:"#4f97de",name:"鑑定師",hp:28,atk:4,relics:["lens"],desc:"起始道具：真視之鏡（每題劃掉一個錯誤選項）。"},
  {id:"mkt",col:"#e6c23a",name:"劍舞者",hp:30,atk:4,relics:[],desc:"連續答對的傷害加成加倍。"},
  {id:"eng",col:"#8a8f98",name:"機關師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次。"},
- {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"每層必有一間商店，商店多一件商品，休息多恢復50%。"}
+ {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"每層必有一間商店，商店多一件商品。"}
 ];
 const OLDCLS={"會計師": "守護者", "交易員": "狂戰士", "稽核員": "鑑定師", "行銷企劃": "劍舞者", "工程師": "機關師", "人資": "旅行商人"}; /* class names before the 2026-12 rename, for saved runs */
 function fixRun(r){if(!r)return;
@@ -774,7 +774,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="b040b52255c2";
+const BUILD="18f8eb655f2c";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1136,7 +1136,8 @@ const CHANGELOG=[
   "新增傳說道具動畫。",
   "新增刃晶系統，可用來購買解鎖過的道具。",
   "旅行商人能力調整。",
-  "調整部分怪物名稱及能力。"
+  "調整部分怪物名稱及能力。",
+  "職業平衡調整。"
  ]},
  {d:"2026-12-02",items:[
   "遊戲正式命名為 Vocablade，可以加到手機桌面當 App 用。",
@@ -1729,7 +1730,7 @@ function shop(){fit(1);if(!R.shop)sceneFx();
   on("lv",advance);wire();
 }
 function rest(){fit(1);sceneFx();
-  const hv=Math.round(R.maxhp*0.35*(cid()==="hr"?1.5:1)*(curse("rest")?0.5:1)),both=has("thermos");
+  const hv=Math.round(R.maxhp*0.35*(curse("rest")?0.5:1)),both=has("thermos");
   app.innerHTML=hud()+'<h2>休息處</h2>'+(hasArt("node_rest")?'<div class="mon"><img class="px" style="height:96px" src="'+artUrl("node_rest")+'" alt=""></div>':'')+'<p class="sub">營火還亮著。'+(both?'你有保溫杯，兩件事都能做。':'只能選一件事做。')+'</p><div class="list">'
    +(both?'<button class="pick" id="r3"><span class="tag">休息加鍛鍊</span><span class="t">回復 '+hv+' 生命，攻擊 +1</span></button>':'<button class="pick" id="r1"><span class="tag">休息</span><span class="t">回復 '+hv+' 生命</span></button><button class="pick" id="r2"><span class="tag">鍛鍊</span><span class="t">攻擊 +1</span></button>')+'</div>';
   on("r1",()=>{heal(hv);advance()});on("r2",()=>{R.atk++;advance()});on("r3",()=>{heal(hv);R.atk++;advance()});wire();
