@@ -363,7 +363,10 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .pgsp i:nth-child(4){left:25px;top:25px;width:80px;height:95px;border-radius:45% 45% 50% 50%}
 .pgsp i:nth-child(5){left:-60px;top:35px;width:60px;height:90px;border-radius:45% 45% 50% 50%}
 @keyframes pgsplat{0%,57%{transform:scale(0)}61%{transform:scale(4.5)}66%{transform:scale(14)}86%{transform:scale(14);opacity:1}100%{transform:translateY(60vh) scale(14,18);opacity:0}}
-.pgt{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #3f6b22,0 0 14px #3f6b22;opacity:0;animation:pgtx 2.8s ease forwards;padding:0 16px}
+.pgt{position:absolute;top:22%;left:0;right:0;text-align:center;opacity:0;animation:pgtx 2.8s ease forwards;padding:0 12px}
+.pgt p{margin:0;font-size:44px;line-height:1.25;font-weight:900;color:#e8f8ff;text-shadow:0 0 18px #4fb8ff,0 3px 0 #1d4f7a}
+.pgt img{height:min(22vh,150px);width:auto;margin-top:14px;image-rendering:pixelated;transform:rotate(-8deg);animation:pgwob .5s ease-in-out infinite alternate}
+@keyframes pgwob{to{transform:rotate(8deg)}}
 @keyframes pgtx{0%,64%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.12)}75%,88%{opacity:1;transform:scale(1)}100%{opacity:0}}
 .mon.frz>.px,.mon.frz>svg,.mon.frz>img{animation-play-state:paused!important;filter:brightness(1.12) saturate(.45) hue-rotate(165deg)}
 .mon .ice{position:absolute;inset:-6% -8% -2%;border-radius:10px;pointer-events:none;background:linear-gradient(135deg,rgba(210,242,255,.55),rgba(120,200,255,.28) 45%,rgba(230,250,255,.5));border:2px solid rgba(220,245,255,.85);box-shadow:inset 0 0 18px rgba(255,255,255,.6),0 0 16px rgba(110,200,255,.6);animation:icein .45s ease-out}
@@ -539,12 +542,12 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261203b";
+const ART_V="20261203c";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fx_granny_cheer1","fx_granny_cheer2","fog_band","fx_dad_1","fx_dad_2","fx_penguin","fx_penguin_up","fx_penguin_throw","fx_icecream"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
+  const all=["title_td_body","title_td_wing_l","title_td_wing_r","fx_granny_sit","fx_granny_chair","fx_granny_stand","fx_granny_cheer1","fx_granny_cheer2","fog_band","fx_dad_1","fx_dad_2","fx_penguin","fx_penguin_up","fx_penguin_throw","fx_icecream","fx_penguin_face"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
   all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(fin&&f.indexOf("title_td_")===0&&ART.title_td_body&&ART.title_td_wing_l&&ART.title_td_wing_r&&!R&&document.querySelector(".dragon:not(.td)"))title();if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
@@ -744,7 +747,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="f6d257745f37";
+const BUILD="87514985cd46";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1427,7 +1430,7 @@ function addCheer(){const h=document.getElementById("hero");if(!h||h.querySelect
 function penguinFx(){
   if(!hasArt("fx_penguin")||!hasArt("fx_penguin_up")||!hasArt("fx_penguin_throw")||!hasArt("fx_icecream"))return;
   const z=document.createElement("div");z.className="pgfx";
-  z.innerHTML='<div class="pgw"><img class="pg1" src="'+artUrl("fx_penguin")+'" alt="小君企鵝"><img class="pg2" src="'+artUrl("fx_penguin_up")+'" alt=""><img class="pg3" src="'+artUrl("fx_penguin_throw")+'" alt=""></div><img class="pgc" src="'+artUrl("fx_icecream")+'" alt=""><div class="pgsp"><i></i><i></i><i></i><i></i><i></i></div><p class="pgt">你有被冰淇淋丟過嗎？</p>';
+  z.innerHTML='<div class="pgw"><img class="pg1" src="'+artUrl("fx_penguin")+'" alt="小君企鵝"><img class="pg2" src="'+artUrl("fx_penguin_up")+'" alt=""><img class="pg3" src="'+artUrl("fx_penguin_throw")+'" alt=""></div><img class="pgc" src="'+artUrl("fx_icecream")+'" alt=""><div class="pgsp"><i></i><i></i><i></i><i></i><i></i></div><div class="pgt"><p>你有被冰淇淋<br>丟過嗎？</p>'+(hasArt("fx_penguin_face")?'<img src="'+artUrl("fx_penguin_face")+'" alt="">':'')+'</div>';
   document.body.appendChild(z);const t=setTimeout(()=>z.remove(),2800);
   z.addEventListener("click",()=>{clearTimeout(t);z.remove()});
 }
