@@ -44,6 +44,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pick .t{font-weight:700;font-size:17px}
 .pick .tag{font-size:12px;color:var(--gold);font-weight:500}
 .pick[disabled]{opacity:.45;cursor:default}
+.pick.cc.lk{opacity:.75}
+.pick.cc.lk .cport{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.45))}
 .hud{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bar{height:10px;border-radius:5px;background:#0b1315;overflow:hidden;flex:1}
@@ -387,6 +389,15 @@ if(!M.seenM||typeof M.seenM!=="object")M.seenM={};
 if(!M.seenR||typeof M.seenR!=="object")M.seenR={};
 /* Renamed monsters keep their codex entry. */
 Object.entries({"沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"}).forEach(([o,n])=>{if(M.seenM[o]){M.seenM[n]=1;delete M.seenM[o]}});
+/* Class unlocks. Classes without a rule are open from the start; gated classes are listed after them. */
+if(typeof M.bossKills!=="number")M.bossKills=(Number(M.wins)||0)*3; /* older saves: each clear means 3 bosses beaten */
+const seenCount=()=>Object.keys(M.seenM).length;
+const LOCK={
+ auditor:{t:"通關一次，或無限迴廊打過第 3 層",ok:()=>M.wins>=1||(M.endF||0)>=4,p:()=>"目前通關 "+(M.wins||0)+" 次，迴廊最遠第 "+(M.endF||0)+" 層"},
+ trader:{t:"累計打倒 10 隻魔王",ok:()=>M.bossKills>=10,p:()=>"目前 "+Math.min(10,M.bossKills)+"/10"},
+ eng:{t:"怪物圖鑑收集 20 種",ok:()=>seenCount()>=20,p:()=>"目前 "+Math.min(20,seenCount())+"/20"}};
+function unlocked(c){const l=LOCK[c.id];return !l||l.ok()}
+function classOrder(){return CLASSES.map((c,i)=>[c,i]).sort((a,b)=>(LOCK[a[0].id]?1:0)-(LOCK[b[0].id]?1:0)||a[1]-b[1])}
 function see(box,k){if(!k||M[box][k])return;M[box][k]=1;try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}}
 /* Pronunciation uses the browser's built-in speech. Where it is missing (some in-app browsers) the buttons are hidden and nothing is spoken. */
 const TTS=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
@@ -595,7 +606,7 @@ function codex(tab){fit(1);sceneFx();
     h=h.replace('<div class="card long cdx">',cnt(ids.filter(id=>M.seenR[id]).length,ids.length)+'<div class="card long cdx">');
     ids.forEach(id=>{const ok=!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???")});
   }else{
-    CLASSES.forEach(c=>{h+=item(pic(ART_HERO[c.name]),c.name,"生命 "+c.hp+"　攻擊 "+c.atk,c.desc)});
+    classOrder().forEach(([c])=>{const ok=unlocked(c),l=LOCK[c.id];h+=item(pic(ART_HERO[c.name],ok),c.name,ok?"生命 "+c.hp+"　攻擊 "+c.atk:"未解鎖",ok?c.desc:"解鎖條件："+l.t+"（"+l.p()+"）")});
   }
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
   app.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>codex(b.dataset.t)));
@@ -606,7 +617,7 @@ function howTo(){fit(1);sceneFx();
    +'<h3>路線</h3><p>每一層有 6 步，最後一步是魔王。整層的地圖一開始就看得到，包含每個節點是什麼、怪物的數值和特性。每走一步只能前往跟目前位置相連的節點，所以要先看好整條路線。</p>'
    +'<h3>怪物</h3><p>每種怪物有自己的能力，例如墨水史萊姆只出英翻中、金幣小偷會在你答錯時偷金幣。進入戰鬥前，在地圖上點節點就能先看到。越下層會出現越多種怪物。</p><h3>開始戰鬥</h3><p>進入戰鬥後會先停在準備畫面，可以慢慢看場景和怪物的能力。按「開始戰鬥」才會出第一題、開始倒數。</p><h3>事件</h3><p>地圖上的寶箱節點是事件，共 20 種，有賭運氣的、有交換的、也有考你題目的。每一種都可以選擇離開。同一局裡，全部遇過一輪才會重複。</p><h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
    +'<h3>題目</h3><p>開局選難度，決定單字等級（共 5 級）。第 1 層只考單字，第 2 層加入搭配詞，第 3 層加入文法。答錯的單字會記進錯題本，之後更常出現，答對兩次才會移除。</p>'
-   +'<h3>無限迴廊</h3><p>打倒魔王後繼續往下，沒有盡頭，比誰走得遠。所有怪物和魔王都會出現。第 4 層起怪物可能有兩種能力，每 3 層多一條整局有效的詛咒。</p><h3>存檔</h3><p>每次回到地圖畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
+   +'<h3>無限迴廊</h3><p>打倒魔王後繼續往下，沒有盡頭，比誰走得遠。所有怪物和魔王都會出現。第 4 層起怪物可能有兩種能力，每 3 層多一條整局有效的詛咒。</p><h3>存檔</h3><p>每次回到地圖畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p><p>鑑定師、狂戰士、機關師要達成條件才能使用，條件和目前進度寫在選職業的畫面和圖鑑裡。</p></div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
 }
 function wrongBook(){fit(1);sceneFx();
@@ -620,8 +631,8 @@ function wrongBook(){fit(1);sceneFx();
 let MODE="normal";
 function classPick(mode){fit(1);sceneFx();if(typeof mode==="string")MODE=mode;
   let h='<h2>'+(MODE==="endless"?"無限迴廊　":"")+'選擇職業</h2><div class="list cgrid">';
-  CLASSES.forEach((c,i)=>{
-    h+='<button class="pick cc" data-c="'+i+'">'+(hasArt(ART_HERO[c.name])?'<img class="px cport" src="'+artUrl(ART_HERO[c.name])+'" alt="">':'<span class="cport">'+heroSvg(c.col)+'</span>')+'<span class="t">'+esc(c.name)+'</span><span class="tag">生命 '+c.hp+'　攻擊 '+c.atk+'</span><span class="sub">'+esc(c.desc)+'</span></button>';
+  classOrder().forEach(([c,i])=>{const ok=unlocked(c),l=LOCK[c.id];
+    h+='<button class="pick cc'+(ok?'':' lk')+'" data-c="'+i+'"'+(ok?'':' disabled')+'>'+(hasArt(ART_HERO[c.name])?'<img class="px cport" src="'+artUrl(ART_HERO[c.name])+'" alt="">':'<span class="cport">'+heroSvg(c.col)+'</span>')+'<span class="t">'+esc(c.name)+'</span><span class="tag">'+(ok?'生命 '+c.hp+'　攻擊 '+c.atk:'未解鎖')+'</span><span class="sub">'+esc(ok?c.desc:l.t+'（'+l.p()+'）')+'</span></button>';
   });
   app.innerHTML=h+'</div><button class="btn ghost" id="bk">回到首頁</button>';
   app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{const c=CLASSES[+b.dataset.c];if(MODE==="endless")startRun(c,0,"endless");else diffPick(c)}));
@@ -637,7 +648,7 @@ function diffPick(c){fit(1);sceneFx();
 }
 function startRun(c,diff,mode){
   tk++;
-  R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
+  R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.filter(unlocked).map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
   R.scenes=pickScenes(R.mode);
   if(c.id==="hr")R.gold+=15;
   c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
@@ -889,6 +900,7 @@ function turnEnd(e,fb){
   updBars();
 }
 function winBattle(){
+  if(B&&B.e&&B.e.kind==="boss")M.bossKills=(M.bossKills||0)+1;
   stopT();tk++;
   const e=B.e,kind=e.kind;B=null;
   const g=gain((7+R.floor*4+rnd(6))*(kind==="boss"?3:(kind==="elite"?2:1))*(ht(e,"fat")?2:1)+(has("purse")?5:0))+(ht(e,"hoard")?(R.gold+=20,20):0);
@@ -1019,6 +1031,7 @@ function endRun(win){fit(1);sceneFx();
   const en=endless(),st=Math.min(R.step,STEPS);let endRec=false;
   if(en&&endBetter(fl,st,R.score)){endRec=true;M.endF=fl;M.endS=st;M.endScore=R.score}
   const rec=!en&&R.score>R.best0;if(!en){M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,win?3:fl)}
+  CLASSES.forEach(c=>{if(unlocked(c)&&(R.unl0||[]).indexOf(c.id)<0)newU.push(c.name)});
   saveM();
   const seen=[];R.missed.forEach(x=>{if(seen.indexOf(x)<0)seen.push(x)});
   let h='<h2>'+(win?'通關！你打倒了'+esc(R.lastBoss||"魔王"):(en?'無限迴廊：你走到第 '+fl+' 層 '+st+'/'+STEPS:'你倒在第 '+fl+' 層'))+'</h2>'+(en?'<p class="sub">'+(endRec?'這是你的新紀錄。':'你的最遠紀錄是第 '+M.endF+' 層 '+M.endS+'/'+STEPS+'。')+'</p>':'')
