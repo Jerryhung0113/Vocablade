@@ -774,7 +774,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="18f8eb655f2c";
+const BUILD="9df7be759f4c";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -990,22 +990,26 @@ function mkEnemy(kind,st,force){
 }
 function traitLines(e){return [e.trait,e.trait2].filter(Boolean).map(t=>esc(TRAITS[t][0]+"："+TRAITS[t][1])).join("<br>")}
 function traitText(e){return [e.trait,e.trait2].filter(Boolean).map(t=>TRAITS[t][0]+"："+TRAITS[t][1]).join("　")}
-/* Avoiding repeats: RECENT remembers the last 80 words asked; DECK deals collocation and grammar questions like a shuffled deck, so none comes back until all have been used. */
+/* Avoiding repeats: RECENT remembers the last 400 words asked; DECK deals collocation and grammar questions like a shuffled deck, so none comes back until all have been used. */
 const RECENT=[],DECK={};
 function seenRecently(k,n){return RECENT.slice(-n).indexOf(k)>=0}
-function markSeen(k){RECENT.push(k);if(RECENT.length>80)RECENT.shift()}
+function markSeen(k){RECENT.push(k);if(RECENT.length>400)RECENT.shift()}
 function draw(type,src){
   let d=DECK[type];
   if(!d||!d.length){d=DECK[type]=shuf(src.map((x,i)=>i));if(d.length>1&&d[d.length-1]===DECK[type+"Last"]){const t=d[0];d[0]=d[d.length-1];d[d.length-1]=t}}
   const i=d.pop();DECK[type+"Last"]=i;return src[i];
 }
 function pickWord(f,minLen){
-  const wk=Object.keys(M.wrong).filter(k=>M.wrong[k].t==="w"&&!seenRecently(k,12)&&(!minLen||(k.length>=minLen&&k.indexOf(" ")<0)));
-  if(wk.length&&Math.random()<0.3){const k=wk[rnd(wk.length)];return [k,M.wrong[k].b]}
+  /* Review from the wrong book: 15% of word questions, and never a word asked in the last 60 word questions (it used to be 30% and 12, which made a short wrong book come round again and again). */
+  const wk=Object.keys(M.wrong).filter(k=>M.wrong[k].t==="w"&&!seenRecently(k,60)&&(!minLen||(k.length>=minLen&&k.indexOf(" ")<0)));
+  if(wk.length&&Math.random()<0.15){const k=wk[rnd(wk.length)];return [k,M.wrong[k].b]}
   for(let i=0;i<40;i++){
-    let tier=Math.min(4,((R&&R.diff)||0)+f-1);if(tier>0&&Math.random()<0.3)tier--;
+    /* Word level. Deep in 無限迴廊 (floor 4 on) the top level alone is only a few hundred words, so mix in the two levels below it: 45% / 30% / 25%. */
+    let tier=Math.min(4,((R&&R.diff)||0)+f-1);
+    if(R&&R.mode==="endless"&&f>=4){const x=Math.random();tier=Math.max(0,tier-(x<0.45?0:(x<0.75?1:2)))}
+    else if(tier>0&&Math.random()<0.3)tier--;
     const w=VT[tier][rnd(VT[tier].length)];
-    if(seenRecently(w[0],80)&&i<30)continue;
+    if(seenRecently(w[0],400)&&i<30)continue;
     if(!minLen||(w[0].length>=minLen&&w[0].indexOf(" ")<0))return w;
   }
   if(minLen){for(let t=0;t<VT.length;t++){const c=VT[t].filter(w=>w[0].length>=minLen&&w[0].indexOf(" ")<0);if(c.length)return c[rnd(c.length)]}}
