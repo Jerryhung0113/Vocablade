@@ -183,6 +183,11 @@ img.ico{object-fit:contain;margin-right:6px;vertical-align:-6px}
 /* No fixed height on html/body here: on phones, 100% is measured with the browser's address bar showing, which is shorter than the real screen once the bar hides, and would cut off the bottom. */
 html.fit{overflow:hidden;overscroll-behavior:none}
 html.fit body{overscroll-behavior:none}
+html.fit.loose{overflow:auto}
+html.fit.loose #app{height:auto;min-height:100vh;overflow:visible}
+html.fit.loose #app>*,html.fit.loose #app>.list,html.fit.loose #app>.card.grow,html.fit.loose #app>.card.wl,html.fit.loose #app>.card.long{flex-shrink:0;min-height:auto;overflow:visible}
+html.fit.loose .dragon.td .title-art{height:clamp(110px,40vw,200px)}
+html.fit.loose .btn{white-space:normal;height:auto}
 html.fit #app{height:100vh;height:100dvh;box-sizing:border-box;padding-bottom:14px;overflow:hidden;gap:10px}
 html.fit #app>*{flex-shrink:0}
 html.fit #app>.list,html.fit #app>.card.grow,html.fit #app>.card.wl,html.fit #app>.card.long{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -524,7 +529,18 @@ const app=document.getElementById("app");
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function rnd(n){return Math.floor(Math.random()*n)}
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a}
-function fit(v){document.documentElement.classList.toggle('fit',!!v);if(v)window.scrollTo(0,0)}
+function fit(v){document.documentElement.classList.toggle('fit',!!v);document.documentElement.classList.remove('loose');if(v)window.scrollTo(0,0)}
+/* Safety net for one-screen layouts: if something does not fit (large system font, browser text zoom, a very short screen), let that screen scroll normally instead of cutting buttons off. */
+function fitCheck(){
+  const d=document.documentElement;if(!d.classList.contains('fit'))return;
+  d.classList.remove('loose');
+  const clipped=app.scrollHeight>app.clientHeight+2;
+  const squeezed=[...app.children].some(el=>getComputedStyle(el).overflowY==='auto'&&el.scrollHeight>el.clientHeight+2&&el.clientHeight<140);
+  if(clipped||squeezed)d.classList.add('loose');
+}
+new MutationObserver(()=>fitCheck()).observe(app,{childList:true});
+window.addEventListener('resize',()=>fitCheck());
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitCheck());
 function sceneFx(){app.classList.remove("fadein");void app.offsetWidth;app.classList.add("fadein")}
 /* Full-screen card shown briefly between scenes (entering a battle, arriving on a new floor). Tap to skip. */
 function overlay(html,bg,ms,done){
