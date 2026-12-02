@@ -315,13 +315,13 @@ function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz
 function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
 const FLY=["吞天巨鯨","災厄黑天鵝","黃金智龍"]; /* wide bosses: float in the upper middle instead of standing on the ground */
 const BOSS=["末日曆魔","四臂書魔","鐵面巨人","審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","黃金智龍","三首魔蛇","紅筆死神"];
-const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],spell:["拼字","只出拼字題"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["貪婪","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],
+const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],ink:["墨跡","只出英翻中"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["貪婪","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],
  retry:["黏人","答錯的那一題會馬上再考一次"],regen:["再生","每 3 回合回復 4 生命"],slow:["慢吞吞","作答時間 +3 秒，但生命多三成五"],hoard:["囤積","開場偷走你 10 金幣，打倒牠還你 20"],staple:["釘住","你答錯後，下一次攻擊傷害減半"],undead:["打不死","生命多七成，但攻擊 -2"],
- jam:["迷霧","每題隨機遮住一個選項的後半段"],punch:["催促","超過一半時間才答對，傷害減半"],updown:["上上下下","攻擊力每回合在高、低之間切換"],tax:["吸金","你每攻擊一次，扣 1 金幣"],inflate:["膨脹","每過一回合攻擊 +1"],swing:["波動","你受到的傷害隨機變成一半或 1.5 倍"],lock:["封印","只出拼字題，而且是比較長的字"],spam:["轟炸","你每連續答對一題，下一題時間再少 1 秒（最多 4 秒），答錯才重置"],
+ jam:["迷霧","每題隨機遮住一個選項的後半段"],punch:["催促","超過一半時間才答對，傷害減半"],updown:["上上下下","攻擊力每回合在高、低之間切換"],tax:["吸金","你每攻擊一次，扣 1 金幣"],inflate:["膨脹","每過一回合攻擊 +1"],swing:["波動","你受到的傷害隨機變成一半或 1.5 倍"],lock:["封印","只出 8 個字母以上的長單字"],spam:["轟炸","你每連續答對一題，下一題時間再少 1 秒（最多 4 秒），答錯才重置"],
  shred:["粉碎","你答錯時，隨機一件道具在這場戰鬥失效"],revive:["復活","被打倒時復活一次，回復三成生命"],copy:["分身","生命剩一半時回復一半生命（一次）"],chain:["連環問","要連續答對 2 題才打得出傷害，第 2 題傷害 1.5 倍"],trap:["幻象","錯誤選項都是長得很像的字"],target:["倒數","5 回合內沒打倒，攻擊加倍"],
- season:["輪轉","每 3 題換一種題型：單字、拼字、搭配詞"],audit2:["掠奪","開場扣你三成金幣，之後每答錯再扣 10"],wall:["三道防線","你的前 3 次攻擊會被擋下"],absorb:["吞噬","你每答錯一次，牠回復 6 生命"],shock:["厄運","每題有兩成機率只有 4 秒"],heads:["三個頭","三條血，依序要用單字、搭配詞、文法題打掉"],review:["審判","沒有暴擊的攻擊，傷害減半"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"]};
+ season:["輪轉","每 3 題換一種題型：單字、搭配詞、文法"],audit2:["掠奪","開場扣你三成金幣，之後每答錯再扣 10"],wall:["三道防線","你的前 3 次攻擊會被擋下"],absorb:["吞噬","你每答錯一次，牠回復 6 生命"],shock:["厄運","每題有兩成機率只有 4 秒"],heads:["三個頭","三條血，依序要用單字、搭配詞、文法題打掉"],review:["審判","沒有暴擊的攻擊，傷害減半"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"]};
 /* Each monster has its own fixed ability. FLOORS lists which monsters can appear on each floor, so harder question types only show up deeper. */
-const SIG={"墨水史萊姆":"spell","蛀書蟲":"armor","不眠惡靈":"quick","泥沼怪":"mud","討債小鬼":"rage","顛倒幽靈":"rev","貪吃獸":"fat","符文石像":"gram","雙生鬼":"col","金幣小偷":"steal",
+const SIG={"墨水史萊姆":"ink","蛀書蟲":"armor","不眠惡靈":"quick","泥沼怪":"mud","討債小鬼":"rage","顛倒幽靈":"rev","貪吃獸":"fat","符文石像":"gram","雙生鬼":"col","金幣小偷":"steal",
  "紙片精靈":"retry","沸騰壺怪":"regen","瞌睡樹懶":"slow","囤貨倉鼠":"hoard","鐵鉗蟹":"staple","不死殭屍":"undead","吐紙怪":"jam","時鐘怪":"punch","鐵箱怪":"updown","索命幽靈":"tax","膨脹氣球":"inflate","吸血蝙蝠":"swing","封印鎖怪":"lock","聒噪鳥":"spam","碎牙鱷":"shred","紙符妖":"revive","分身怪":"copy","質問者":"chain","契約書妖":"trap","榜單怪":"target",
  "末日曆魔":"quick","審判黑騎士":"armor","黃金智龍":"final","四臂書魔":"season","鐵面巨人":"audit2","三盾機兵":"wall","吞天巨鯨":"absorb","災厄黑天鵝":"shock","三首魔蛇":"heads","紅筆死神":"review"};
 const F1=["墨水史萊姆","蛀書蟲","不眠惡靈","討債小鬼","金幣小偷","貪吃獸","紙片精靈","沸騰壺怪","瞌睡樹懶","囤貨倉鼠","鐵鉗蟹","不死殭屍"];
@@ -358,7 +358,7 @@ function overlay(html,bg,ms,done){
 }
 function floorIntro(done){
   const f=R.floor,b=bgFloor(),bg=hasArt("bg_floor"+b)?artUrl("bg_floor"+b):"";
-  let d=f===1?"答對才能出手。先看好整條路線再出發。":(f===2?"從這一層開始，會出現搭配詞和拼字題。":(f===3?(endless()?"文法題也會出現。":"最後一層。文法題也會出現。"):"怪物越來越強。"));
+  let d=f===1?"答對才能出手。先看好整條路線再出發。":(f===2?"從這一層開始，會出現搭配詞題。":(f===3?(endless()?"文法題也會出現。":"最後一層。文法題也會出現。"):"怪物越來越強。"));
   if(endless()){
     if(f>=4&&(f-1)%3===0){const ks=Object.keys(CURSES),k=ks[rnd(ks.length)];R.curses=(R.curses||[]).concat([k]);d="新的迴廊詛咒「"+CURSES[k][0]+"」："+CURSES[k][1]+"（整局有效）"}
     else if(f===4)d="從這一層開始，怪物可能同時有兩種能力。";
@@ -472,18 +472,6 @@ function mkEnemy(kind,st){
 }
 function traitLines(e){return [e.trait,e.trait2].filter(Boolean).map(t=>esc(TRAITS[t][0]+"："+TRAITS[t][1])).join("<br>")}
 function traitText(e){return [e.trait,e.trait2].filter(Boolean).map(t=>TRAITS[t][0]+"："+TRAITS[t][1]).join("　")}
-function misspell(w){
-  const out=[],V="aeiou";let g=0;
-  while(out.length<3&&g++<300){
-    const i=1+rnd(w.length-2),op=rnd(4);let m=null;
-    if(op===0)m=w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2);
-    else if(op===1)m=w.slice(0,i)+w[i]+w.slice(i);
-    else if(op===2)m=w.slice(0,i)+w.slice(i+1);
-    else if(V.indexOf(w[i])>=0){const v=V[rnd(5)];if(v!==w[i])m=w.slice(0,i)+v+w.slice(i+1)}
-    if(m&&m!==w&&out.indexOf(m)<0)out.push(m);
-  }
-  return out;
-}
 /* Avoiding repeats: RECENT remembers the last 80 words asked; DECK deals collocation and grammar questions like a shuffled deck, so none comes back until all have been used. */
 const RECENT=[],DECK={};
 function seenRecently(k,n){return RECENT.slice(-n).indexOf(k)>=0}
@@ -502,19 +490,17 @@ function pickWord(f,minLen){
     if(seenRecently(w[0],80)&&i<30)continue;
     if(!minLen||(w[0].length>=minLen&&w[0].indexOf(" ")<0))return w;
   }
+  if(minLen){for(let t=0;t<VT.length;t++){const c=VT[t].filter(w=>w[0].length>=minLen&&w[0].indexOf(" ")<0);if(c.length)return c[rnd(c.length)]}}
   return VT[0][0];
 }
 function makeQ(types,f){
-  let type=types[rnd(types.length)],q;const long=type==="spell8",sim=type==="e2zS"||type==="z2eS";
-  if(long)type="spell";if(sim)type=type.slice(0,3);
+  let type=types[rnd(types.length)],q;const long=type==="e2zL"||type==="z2eL",sim=type==="e2zS"||type==="z2eS";
+  if(long||sim)type=type.slice(0,3);
   if(type==="gram"||type==="col"){
     const src=type==="gram"?GRAM:COL,it=draw(type,src),opts=shuf([it[1]].concat(it[2].split(",")));
     q={type:type,label:type==="gram"?"文法：選出正確的字":"填空：選出最自然的說法",big:it[0],en:true,opts:opts,ans:opts.indexOf(it[1]),exp:it[0].replace("___",it[1])+"\n"+it[3],say:it[0].replace("___",it[1]),key:it[0],secs:type==="gram"?16:14};
-  }else if(type==="spell"){
-    const w=pickWord(f,long?8:6),opts=shuf([w[0]].concat(misspell(w[0])));
-    q={type:type,label:"拼字：哪一個拼對了？",big:w[1],en:false,opts:opts,ans:opts.indexOf(w[0]),exp:w[0]+"："+w[1],say:w[0],word:w,secs:10};
   }else{
-    const w=pickWord(f,0),toZh=type==="e2z";
+    const w=pickWord(f,long?8:0),toZh=type==="e2z";
     let cand=ALLV.filter(b=>b[0]!==w[0]&&b[1]!==w[1]);
     if(sim){const a=w[0].toLowerCase(),near=cand.filter(b=>b[0].slice(0,2).toLowerCase()===a.slice(0,2)&&Math.abs(b[0].length-a.length)<=3);if(near.length>=3)cand=near;else{const n1=cand.filter(b=>b[0][0].toLowerCase()===a[0]&&Math.abs(b[0].length-a.length)<=2);if(n1.length>=3)cand=n1}}
     const others=shuf(cand).slice(0,3),all=shuf([w].concat(others));
@@ -526,15 +512,15 @@ function makeQ(types,f){
 function qTypes(e){
   const f=R.floor;
   if(ht(e,"heads")){const ph=e.hp>e.max*2/3?0:(e.hp>e.max/3?1:2);return ph===0?["e2z","z2e"]:(ph===1?["col"]:["gram"])}
-  if(ht(e,"season")){const ph=Math.floor(B.turn/3)%3;return ph===0?["e2z","z2e"]:(ph===1?["spell"]:["col"])}
+  if(ht(e,"season")){const ph=Math.floor(B.turn/3)%3;return ph===0?["e2z","z2e"]:(ph===1?["col"]:["gram"])}
   if(ht(e,"rev"))return ["z2e"];
   if(ht(e,"col"))return ["col"];
   if(ht(e,"gram"))return ["gram"];
-  if(ht(e,"lock"))return ["spell8"];
-  if(ht(e,"spell"))return f===1?["spell","e2z"]:["spell"];
+  if(ht(e,"lock"))return ["e2zL","z2eL"];
+  if(ht(e,"ink"))return ["e2z"];
   if(ht(e,"trap"))return ["e2zS","z2eS"];
-  if(e.kind==="boss")return f===1?["e2z","z2e","col"]:(f===2?["z2e","col","spell","gram"]:["gram","gram","col","spell","z2e"]);
-  return f===1?["e2z","e2z","z2e"]:(f===2?["e2z","z2e","col","spell"]:["e2z","z2e","col","spell","gram"]);
+  if(e.kind==="boss")return f===1?["e2z","z2e","col"]:(f===2?["z2e","col","gram"]:["gram","gram","col","z2e"]);
+  return f===1?["e2z","e2z","z2e"]:(f===2?["e2z","z2e","col"]:["e2z","z2e","col","gram"]);
 }
 /* Wrong answers, time-outs, skipped and swapped questions all go into the wrong book, and it is saved at once so leaving in the middle of a battle does not lose them. */
 function bookIt(q){
@@ -597,8 +583,8 @@ function codex(tab){fit(1);sceneFx();
 function howTo(){fit(1);sceneFx();
   app.innerHTML='<h2>怎麼玩</h2><div class="card long"><h3>戰鬥</h3><p>每一回合出一題。答對，你攻擊怪物；答錯或超過時間，怪物攻擊你。</p><p>2.5 秒內答對是暴擊，傷害加倍。連續答對會累積連擊：從連續第 2 題起，每多答對一題傷害 +1，最多 +5，答錯就歸零。</p>'
    +'<h3>路線</h3><p>每一層有 6 步，最後一步是魔王。整層的地圖一開始就看得到，包含每個節點是什麼、怪物的數值和特性。每走一步只能前往跟目前位置相連的節點，所以要先看好整條路線。</p>'
-   +'<h3>怪物</h3><p>每種怪物有自己的能力，例如墨水史萊姆專出拼字題、金幣小偷會在你答錯時偷金幣。進入戰鬥前，在地圖上點節點就能先看到。越下層會出現越多種怪物。</p><h3>開始戰鬥</h3><p>進入戰鬥後會先停在準備畫面，可以慢慢看場景和怪物的能力。按「開始戰鬥」才會出第一題、開始倒數。</p><h3>事件</h3><p>地圖上的寶箱節點是事件，共 20 種，有賭運氣的、有交換的、也有考你題目的。每一種都可以選擇離開。同一局裡，全部遇過一輪才會重複。</p><h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
-   +'<h3>題目</h3><p>開局選難度，決定單字等級（共 5 級）。第 1 層只考單字，第 2 層加入搭配詞和拼字，第 3 層加入文法。答錯的單字會記進錯題本，之後更常出現，答對兩次才會移除。</p>'
+   +'<h3>怪物</h3><p>每種怪物有自己的能力，例如墨水史萊姆只出英翻中、金幣小偷會在你答錯時偷金幣。進入戰鬥前，在地圖上點節點就能先看到。越下層會出現越多種怪物。</p><h3>開始戰鬥</h3><p>進入戰鬥後會先停在準備畫面，可以慢慢看場景和怪物的能力。按「開始戰鬥」才會出第一題、開始倒數。</p><h3>事件</h3><p>地圖上的寶箱節點是事件，共 20 種，有賭運氣的、有交換的、也有考你題目的。每一種都可以選擇離開。同一局裡，全部遇過一輪才會重複。</p><h3>成長</h3><p>打贏可以選獎勵。道具會改變打法，例如延長作答時間或強化暴擊，每一局拿到的組合都不同。</p>'
+   +'<h3>題目</h3><p>開局選難度，決定單字等級（共 5 級）。第 1 層只考單字，第 2 層加入搭配詞，第 3 層加入文法。答錯的單字會記進錯題本，之後更常出現，答對兩次才會移除。</p>'
    +'<h3>無限迴廊</h3><p>打倒魔王後繼續往下，沒有盡頭，比誰走得遠。所有怪物和魔王都會出現。第 4 層起怪物可能有兩種能力，每 3 層多一條整局有效的詛咒。</p><h3>存檔</h3><p>每次回到地圖畫面會自動存檔。按「存檔離開」可以下次再繼續；戰鬥中離開的話，那一場會重打。</p><p>用電腦玩可以按數字鍵 1 到 4 作答，答錯後按 Enter 繼續。</p><h3>結束</h3><p>生命歸零就結束，道具和金幣都不保留。保留的只有紀錄、錯題本和解鎖的職業。打倒第 3 層魔王就通關。</p></div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
 }
