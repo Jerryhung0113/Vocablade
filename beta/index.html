@@ -537,13 +537,20 @@ let FITBUSY=false;
 function fitCheck(){
   if(FITBUSY)return;FITBUSY=true;
   const d=document.documentElement;
-  app.style.zoom="";app.style.height="";
+  ["zoom","height","width","maxWidth","transform","transformOrigin","marginLeft","marginRight"].forEach(k=>{app.style[k]=""});
   if(d.classList.contains('fit')){
     d.classList.add('measure');
     const avail=(window.visualViewport?visualViewport.height:innerHeight);
     const need=app.scrollHeight;
     d.classList.remove('measure');
-    if(need>avail+2){const k=Math.max(0.55,avail/need);app.style.zoom=String(k);app.style.height=(avail/k)+"px"}
+    if(need>avail+2){
+      /* Scale with transform (same result in every browser; CSS zoom is laid out differently by older Chromium, e.g. Samsung Internet).
+         The box is made 1/k as wide and tall, then scaled by k from its top-left corner and centered by hand. */
+      const k=Math.max(0.55,avail/need),vw=d.clientWidth,w=Math.min(520,vw);
+      app.style.maxWidth="none";app.style.width=(w/k)+"px";app.style.height=(avail/k)+"px";
+      app.style.marginLeft=((vw-w)/2)+"px";app.style.marginRight="0";
+      app.style.transformOrigin="0 0";app.style.transform="scale("+k+")";
+    }
   }
   FITBUSY=false;
 }
