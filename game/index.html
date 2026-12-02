@@ -319,7 +319,10 @@ const CLASSES=[
  {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店7折且多一件商品，休息多恢復50%，每層送 15 金幣。"}
 ];
 const OLDCLS={"會計師": "守護者", "交易員": "狂戰士", "稽核員": "鑑定師", "行銷企劃": "劍舞者", "工程師": "機關師", "人資": "旅行商人"}; /* class names before the 2026-12 rename, for saved runs */
-function fixRun(r){if(!r)return;const c=CLASSES.find(x=>x.id===r.cid);if(c)r.cls=c.name;else if(OLDCLS[r.cls])r.cls=OLDCLS[r.cls]}
+function fixRun(r){if(!r)return;
+  /* Rename monsters already placed on a saved map, so their art and codex entry match. */
+  if(r.map)r.map.forEach(row=>row.forEach(n=>{if(n&&n.e&&n.e.name)n.e.name=monName(n.e.name)}));if(r.lastBoss)r.lastBoss=monName(r.lastBoss);
+  const c=CLASSES.find(x=>x.id===r.cid);if(c)r.cls=c.name;else if(OLDCLS[r.cls])r.cls=OLDCLS[r.cls]}
 function cid(){if(!R)return "";if(R.cid)return R.cid;const c=CLASSES.find(x=>x.name===R.cls);return c?c.id:""}
 const ICONS={
  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><path stroke-width="2.6" d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',
@@ -339,6 +342,10 @@ const ICONS={
 };
 const ART_DIR="art/",ART={};
 const ART_ICON={mibao:"icon_mibao_call",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_gold_pen",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
+/* Monsters that were renamed. Saved runs and codex entries made before the rename still use the old names. */
+const RENAMED={"沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"};
+function baseMon(n){const b=String(n).replace(/^菁英/,"");return RENAMED[b]||b}
+function monName(n){n=String(n);return (n.indexOf("菁英")===0?"菁英":"")+baseMon(n)}
 const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_sleepy_mushroom","泡泡魚":"monster_bubble_fish","影子貓":"monster_shadow_cat","毒沼蛙":"monster_poison_frog","冰晶精靈":"monster_frost_sprite","魔術兔":"monster_magic_rabbit","石甲蠍":"monster_stone_scorpion","玻璃魔像":"monster_glass_golem","吸魂燈籠":"monster_soul_lantern","古樹精靈":"boss_ancient_treant","鏡之女王":"boss_mirror_queen","時之龍":"boss_time_dragon","墨水史萊姆":"monster_typo_slime","蛀書蟲":"monster_report_worm","不眠惡靈":"monster_overtime_ghost","泥沼怪":"monster_meeting_swamp","討債小鬼":"monster_overdue_imp","顛倒幽靈":"monster_fx_ghost","貪吃獸":"monster_budget_beast","符文石像":"monster_grammar_golem","雙生鬼":"monster_mismatch_ghost","金幣小偷":"monster_petty_thief","末日曆魔":"boss_month_end","審判黑騎士":"boss_audit","黃金智龍":"boss_dragon_900","紙片精靈":"monster_sticky_sprite","咖啡暴徒":"monster_coffee_machine","瞌睡樹懶":"monster_sloth","囤貨倉鼠":"monster_hamster","釘釘蟹":"monster_stapler_crab","不死殭屍":"monster_debt_zombie","吐紙怪":"monster_printer","時鐘怪":"monster_time_clock","鐵箱怪":"monster_elevator","索命幽靈":"monster_tax_ghost","膨脹氣球":"monster_inflation_balloon","吸血蝙蝠":"monster_fx_bat","封印鎖怪":"monster_lock","聒噪鳥":"monster_spam_bird","碎牙鱷":"monster_shredder_croc","紙符妖":"monster_invoice_wraith","分身怪":"monster_copy_clone","審問梟":"monster_interviewer","契約書妖":"monster_contract","暴跌看板":"monster_sales_board","四臂書魔":"boss_quarterly","鐵面巨人":"boss_tax_giant","三盾機兵":"boss_control_robot","吞天巨鯨":"boss_merger_whale","災厄黑天鵝":"boss_black_swan","三首魔龍":"boss_board_hydra","斷罪者":"boss_reviewer"};
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
@@ -354,7 +361,7 @@ function loadArt(done){
   setTimeout(end,4000);
 }
 function heroArt(cls,col){const f=ART_HERO[cls];return hasArt(f)?'<img class="px" src="'+artUrl(f)+'" alt="你的角色">':heroSvg(col)}
-function monArt(e,sz){const f=ART_MON[String(e.name).replace(/^菁英/,"")],big=e.kind==="boss";return hasArt(f)?'<img class="px'+(big?' boss':'')+'" src="'+artUrl(f)+'" alt="'+esc(e.name)+'">':monSvg(e.look,big,sz)}
+function monArt(e,sz){const f=ART_MON[baseMon(e.name)],big=e.kind==="boss";return hasArt(f)?'<img class="px'+(big?' boss':'')+'" src="'+artUrl(f)+'" alt="'+esc(e.name)+'">':monSvg(e.look,big,sz)}
 function stageCls(){const f=bgFloor();return hasArt("bg_floor"+f)?'stage fbg':'stage'}
 function stageBg(){const f=bgFloor();return hasArt("bg_floor"+f)?' style="background-image:url('+artUrl("bg_floor"+f)+')"':''}
 function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz||18)+8);return '<img class="ico" src="'+artUrl(af)+'" width="'+z+'" height="'+z+'" alt="">'}return '<svg class="ico" viewBox="0 0 24 24" width="'+(sz||18)+'" height="'+(sz||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[id]||'<path d="M12 3l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>')+'</svg>'}
@@ -438,7 +445,7 @@ function floorIntro(done){
   overlay('<span class="k">'+(endless()?"無限迴廊　":"")+'第 '+f+' 層</span><span class="n">'+(FLOORNAME[b]||"")+'</span><span class="bar2"></span><span class="d">'+esc(d)+'</span>',bg,endless()&&f>=4?2400:1500,done);
 }
 function battleIntro(e,done){
-  const f=ART_MON[String(e.name).replace(/^菁英/,"")],boss=e.kind==="boss";
+  const f=ART_MON[baseMon(e.name)],boss=e.kind==="boss";
   overlay('<span class="k">'+(boss?"魔王":(e.kind==="elite"?"菁英怪":"遭遇"))+'</span>'+(hasArt(f)?'<img src="'+artUrl(f)+'" alt="">':'')+'<span class="n">'+esc(e.name)+'</span>'+(e.trait?'<span class="d">'+traitLines(e)+'</span>':''),hasArt("bg_floor"+bgFloor())?artUrl("bg_floor"+bgFloor()):"",boss?1700:1150,done);
 }
 function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("click",f)}
@@ -451,7 +458,7 @@ if(!M.seenM||typeof M.seenM!=="object")M.seenM={};
 if(!M.seenR||typeof M.seenR!=="object")M.seenR={};
 if(!M.seenS||typeof M.seenS!=="object")M.seenS={};
 /* Renamed monsters keep their codex entry. */
-Object.entries({"沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"}).forEach(([o,n])=>{if(M.seenM[o]){M.seenM[n]=1;delete M.seenM[o]}});
+Object.entries(RENAMED).forEach(([o,n])=>{if(M.seenM[o]){M.seenM[n]=1;delete M.seenM[o]}});
 /* Class unlocks. Classes without a rule are open from the start; gated classes are listed after them. */
 if(typeof M.bossKills!=="number")M.bossKills=(Number(M.wins)||0)*3; /* older saves: each clear means 3 bosses beaten */
 const seenCount=()=>Object.keys(M.seenM).length;
@@ -860,7 +867,7 @@ function advance(){
 
 function startBattle(e){
   e.max=e.hp;
-  B={e:e,combo:0,q:null,t0:0,lock:false,off:[],turn:0,hits:0};see("seenM",String(e.name).replace(/^菁英/,""));
+  B={e:e,combo:0,q:null,t0:0,lock:false,off:[],turn:0,hits:0};see("seenM",baseMon(e.name));
   B.shield=has("shield");B.skip=has("dict");B.eraser=has("eraser");B.hg=has("hourglass");B.reroll=cid()==="eng"?(R.rr||0):0;
   B.poison=R.poison>0;R.poison=0;B.tutor=R.tutor>0;if(R.tutor>0)R.tutor--;
   if(has("bento"))heal(3);
