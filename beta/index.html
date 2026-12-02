@@ -362,7 +362,7 @@ const RELICS={
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 5% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，時間到不算答錯，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
- mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，使用後道具消失。","u"]
+ mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，一場遊戲只能使用一次。","u"]
 };
 /* Flavor lines for items, shown in the codex under the effect. */
 const RELICLORE={mibao:"米寶呼叫遊戲開發者爸比救援。"};
@@ -415,9 +415,9 @@ function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=[].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)),["title_td_body","title_td_wing_l","title_td_wing_r"]);
+  const all=["title_td_body","title_td_wing_l","title_td_wing_r"].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
-  all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
+  all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(fin&&f.indexOf("title_td_")===0&&ART.title_td_body&&ART.title_td_wing_l&&ART.title_td_wing_r&&!R&&document.querySelector(".dragon:not(.td)"))title();if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
 }
 function heroArt(cls,col){const f=ART_HERO[cls];return hasArt(f)?'<img class="px" src="'+artUrl(f)+'" alt="你的角色">':heroSvg(col)}
@@ -693,10 +693,12 @@ function ht(e,k){return !!e&&(e.trait===k||e.trait2===k)}
 function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
 function curse(k){return R&&R.curses?R.curses.filter(x=>x===k).length:0}
 function heal(n){R.hp=Math.min(R.maxhp,R.hp+n)}
-function addRelic(id){if(R.relics.indexOf(id)>=0)return;R.relics.push(id);see("seenR",id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}}
+/* An item can be offered if the player does not hold it. 米寶的呼喚 comes at most once per run: after it is obtained it never shows up again, even once used. */
+function canGet(k){return R.relics.indexOf(k)<0&&!(k==="mibao"&&R.mibaoGot)}
+function addRelic(id){if(!canGet(id))return;if(id==="mibao")R.mibaoGot=1;R.relics.push(id);see("seenR",id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}}
 /* Pick n relics the player does not own yet. w = chance weights for [普通, 稀有, 傳說]; needL forces one 傳說 into the result when any is left. */
 function freeRelics(n,w,needL){
-  w=w||[60,32,8];const left=Object.keys(RELICS).filter(k=>R.relics.indexOf(k)<0),out=[];
+  w=w||[60,32,8];const left=Object.keys(RELICS).filter(canGet),out=[];
   const take=r=>{const c=left.filter(k=>RELICS[k][2]===r&&out.indexOf(k)<0);if(!c.length)return false;out.push(c[rnd(c.length)]);return true};
   if(needL&&n>0)take("l");
   let guard=0;
@@ -1095,7 +1097,7 @@ function nextQ(){fit(1);
   on("skip",()=>{if(B.lock)return;B.skip=false;stopT();bookIt(B.q);nextQ()});
   B.note="";
   on("mibao",()=>{if(B.lock||!has("mibao")||e.kind!=="boss")return;B.lock=true;stopT();const my2=tk;
-    R.relics=R.relics.filter(x=>x!=="mibao");
+    R.relics=R.relics.filter(x=>x!=="mibao");R.mibaoGot=1;
     app.querySelectorAll("[data-a]").forEach(b=>{b.disabled=true;b.classList.add("gone")});const mb=document.getElementById("mibao");if(mb)mb.remove();
     mibaoFx(()=>{if(my2!==tk||!B)return;
       e.hp=0;updBars();
@@ -1386,7 +1388,7 @@ function eventScene(){fit(1);sceneFx();
   else if(id===9){t="收舊貨的行商";d="一個行商在路邊擺攤收購舊貨，每件 40 金幣。";ops=shuf(tradable()).slice(0,3).map(r=>["賣掉"+RELICS[r][0]+"（得 40 金幣）",true,()=>{removeRelic(r);R.gold+=40;done("你賣掉了「"+RELICS[r][0]+"」，拿到 40 金幣。")}]);ops.push(["不賣",true,()=>done("你捨不得。")])}
   else if(id===10){t="鍛造大師";d="「付我 30 金幣，我把你的武器磨到削鐵如泥。」";ops=[["付 30 金幣（攻擊 +2）",R.gold>=30,()=>{R.gold-=30;R.atk+=2;done("武器變得鋒利無比。攻擊 +2。")}],["婉拒",true,()=>done("你點頭致意，繼續趕路。")]]}
   else if(id===11){t="巫醫的診斷";d="巫醫看了看你的氣色：「你需要好好休息。休息完會恢復精神，但體力回不到從前了。」";ops=[["好好休息（生命上限 -4，生命回滿）",R.maxhp>8,()=>{R.maxhp-=4;R.hp=R.maxhp;done("你睡了很久。生命回滿，生命上限 -4。")}],["再說吧",true,()=>done("你謝過巫醫，繼續上路。")]]}
-  else if(id===12){t="愛交換的妖精";d="「我用我的跟你換一件同等級的，換到什麼看運氣。」";ops=shuf(tradable()).slice(0,3).map(r=>["交出"+RELICS[r][0]+"（"+rar(r)[0]+"）",true,()=>{const lv=RELICS[r][2],c=Object.keys(RELICS).filter(k=>RELICS[k][2]===lv&&R.relics.indexOf(k)<0);if(!c.length){done("妖精翻了翻口袋，沒有同等級的東西可以換。");return}const g=c[rnd(c.length)];removeRelic(r);addRelic(g);done("你用「"+RELICS[r][0]+"」換到了"+rn(g))}]);ops.push(["不換",true,()=>done("你覺得手上的比較好。")])}
+  else if(id===12){t="愛交換的妖精";d="「我用我的跟你換一件同等級的，換到什麼看運氣。」";ops=shuf(tradable()).slice(0,3).map(r=>["交出"+RELICS[r][0]+"（"+rar(r)[0]+"）",true,()=>{const lv=RELICS[r][2],c=Object.keys(RELICS).filter(k=>RELICS[k][2]===lv&&canGet(k));if(!c.length){done("妖精翻了翻口袋，沒有同等級的東西可以換。");return}const g=c[rnd(c.length)];removeRelic(r);addRelic(g);done("你用「"+RELICS[r][0]+"」換到了"+rn(g))}]);ops.push(["不換",true,()=>done("你覺得手上的比較好。")])}
   else if(id===13){t="隱居的賢者";d="「20 金幣，我教你幾個答題技巧。」";ops=[["付 20 金幣（接下來 3 場戰鬥每題 +2 秒）",R.gold>=20,()=>{R.gold-=20;R.tutor=(R.tutor||0)+3;done("你學到了一些訣竅。接下來 3 場戰鬥每題作答時間 +2 秒。")}],["不用了",true,()=>done("你覺得靠自己就夠了。")]]}
   else if(id===14){t="守護符小販";d="「20 金幣一張守護符。出事的時候你會感謝我。」"+(R.ins?"（你已經有一張守護符了。）":"");ops=[["付 20 金幣買守護符",R.gold>=20&&!R.ins,()=>{R.gold-=20;R.ins=true;done("你把守護符貼身收好。下一次受到致命傷時會留下 1 點生命，只有一次。")}],["不買",true,()=>done("你說要回去考慮看看。")]]}
   else if(id===15){t="路邊的野果";d="路邊的樹上結著一顆熟透的果子。";ops=[["吃掉（回復 8 生命）",true,()=>{heal(8);done("很甜。回復 8 生命。")}],["留給別人",true,()=>done("你忍住了。")]]}
