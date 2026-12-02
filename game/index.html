@@ -651,13 +651,6 @@ async function googleDone(token,raw){
     account("Google 登入沒有完成，請再試一次。");
   }
 }
-async function googleGo(link){
-  if(!SB)return;
-  try{if(DOC)await DOC.set({json:JSON.stringify(M)})}catch(e){}
-  const o={provider:"google",options:{redirectTo:homeUrl()}};
-  const r=link?await SB.auth.linkIdentity(o):await SB.auth.signInWithOAuth(o);
-  if(r&&r.error)account(link&&/already/i.test(r.error.message)?"這個 Google 帳號之前已經綁定過一份紀錄。按下面的「登入並合併紀錄」，兩邊的紀錄會合併（每一項取比較好的）。":"沒辦法連到 Google，請稍後再試。");
-}
 function account(msg,busy,editing){fit(1);sceneFx();
   let h='<h2>帳號</h2><div class="card">';
   if(!SB)h+='<p><b>雲端同步沒有連上</b></p><p class="sub">紀錄目前只存在這台裝置。請確認網路後重新整理。</p>';
@@ -675,18 +668,19 @@ function account(msg,busy,editing){fit(1);sceneFx();
     if(ISLINE)h+='<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(homeUrl())+'?openExternalBrowser=1">用手機瀏覽器開啟</a>';
   }else if(SB&&busy){
   }else if(SB&&isGuest()){
-    h+='<div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><p class="sub" style="text-align:center">之前在別的裝置綁定過？一樣按這顆，兩邊的紀錄會自動合併。</p>'+(msg&&msg.indexOf("登入並合併")>=0?'<button class="btn" id="li">登入並合併紀錄</button>':'')+'<p class="sub" style="text-align:center;font-size:12px">上面沒有出現 Google 按鈕？<a href="#" id="gfb" style="color:var(--gold)">改用這個方式登入</a></p>';
+    h+='<div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><p class="sub" style="text-align:center">之前在別的裝置綁定過？一樣按這顆，兩邊的紀錄會自動合併。</p><p class="sub" id="gfail" style="display:none;text-align:center;color:#ffd76a">Google 按鈕沒有載入成功。請改用 Chrome 或 Safari 開啟遊戲，或關掉瀏覽器的廣告／追蹤阻擋功能後重新整理。</p>';
   }else if(SB){
     h+='<button class="btn ghost" id="lo">登出</button>';
   }
-  h+='<button class="btn ghost" id="bk">返回</button></div><p class="sub" style="font-size:12px">只會保存遊戲進度，以及 Google 提供的名字和信箱，不會拿來做別的用途。</p>';
+  h+='<button class="btn ghost" id="bk">返回</button></div><p class="sub" style="font-size:12px">只會保存遊戲進度，以及 Google 提供的名字和信箱，不會拿來做別的用途。<a href="../privacy.html" target="_blank" rel="noopener" style="color:var(--gold)">隱私權政策</a></p>';
   app.innerHTML=h;
-  on("bk",title);on("li",()=>googleGo(false));on("nmed",()=>account("",false,true));
+  on("bk",title);on("nmed",()=>account("",false,true));
   const nm=document.getElementById("nm"),nmok=document.getElementById("nmok");
   if(nmok)nmok.addEventListener("click",()=>{nmok.disabled=true;saveName(nm.value)});
   if(nm)nm.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&nmok&&!nmok.disabled){nmok.disabled=true;saveName(nm.value)}});
-  const gb=document.getElementById("gbtn");if(gb)googleButton(gb).catch(()=>{const f=document.getElementById("gfb");if(f)f.textContent="改用這個方式登入（Google 按鈕載入失敗）"});
-  const fb=document.getElementById("gfb");if(fb)fb.addEventListener("click",ev=>{ev.preventDefault();googleGo(true)});
+  /* Only Google's own button is offered, so Google's screen always names vocablade.github.io. If the button cannot load, say what to do instead. */
+  const gb=document.getElementById("gbtn"),gf=()=>{const f=document.getElementById("gfail");if(f)f.style.display=""};
+  if(gb){googleButton(gb).catch(gf);setTimeout(()=>{if(document.body.contains(gb)&&!gb.querySelector("iframe"))gf()},6000)}
   let sure=false;
   on("lo",async ev=>{if(!sure){sure=true;ev.currentTarget.textContent="再按一次確認登出（這台裝置的紀錄會清空，帳號裡的不受影響）";return}
     try{await SB.auth.signOut()}catch(e){}try{localStorage.removeItem(KEY)}catch(e){}location.replace(homeUrl())});
