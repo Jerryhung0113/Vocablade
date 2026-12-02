@@ -45,6 +45,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pick .tag{font-size:12px;color:var(--gold);font-weight:500}
 .pick[disabled]{opacity:.45;cursor:default}
 .pick.cc.lk{opacity:.75}
+select{flex:1;min-width:0;background:var(--card,#1b2328);color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit}
+details label{align-items:flex-start;padding:4px 0}
+details label .sub{font-size:12px}
 .pick.cc.lk .cport{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.45))}
 .hud{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -398,7 +401,9 @@ const LOCK={
  eng:{t:"怪物圖鑑收集 20 種",ok:()=>seenCount()>=20,p:()=>"目前 "+Math.min(20,seenCount())+"/20"}};
 function unlocked(c){const l=LOCK[c.id];return !l||l.ok()}
 function classOrder(){return CLASSES.map((c,i)=>[c,i]).sort((a,b)=>(LOCK[a[0].id]?1:0)-(LOCK[b[0].id]?1:0)||a[1]-b[1])}
-function see(box,k){if(!k||M[box][k])return;M[box][k]=1;try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}}
+/* Test mode: open the page with ?dev=1. Nothing is saved, so records, codex and unlocks stay untouched. */
+const DEV=/[?&]dev=1(&|$)/.test(location.search);
+function see(box,k){if(DEV||!k||M[box][k])return;M[box][k]=1;try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}}
 /* Pronunciation uses the browser's built-in speech. Where it is missing (some in-app browsers) the buttons are hidden and nothing is spoken. */
 const TTS=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
 /* LINE in-app browser on Android reports speech support but stays silent (confirmed by the owner on 2026-12-02). */
@@ -407,6 +412,7 @@ function say(t,force){if(!TTS||!t||(M.mute&&!force))return;try{speechSynthesis.c
 function spk(t){return TTS&&!NOSND?'<button class="spk" data-s="'+esc(t)+'" aria-label="聽發音">🔊</button>':''}
 function wireSpk(){app.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();say(b.dataset.s,true)}))}
 let DOC=null,syncNote="正在連線同步⋯";
+if(DEV)saveM=function(){setNote("測試模式：這次的遊玩不會存檔。")};
 function setNote(t){syncNote=t;const e=document.getElementById("sync");if(e)e.textContent=t}
 function hhmm(){const d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function mergeM(o){
@@ -479,14 +485,14 @@ function monSvg(look,big,sz){
 }
 function newLook(){return {c:MCOL[rnd(MCOL.length)],s:rnd(4),e:rnd(3)===0?1:2,h:rnd(2),m:rnd(2)}}
 function endless(){return !!(R&&R.mode==="endless")}
-function mkEnemy(kind,st){
+function mkEnemy(kind,st,force){
   const f=R.floor,en=endless();st=st||R.step;
   const deep=en&&f>3?f-3:0,hpx=Math.pow(1.2,deep)*(1+0.15*curse("hp")),atkx=Math.round(1.5*deep)+curse("atk");
   if(kind==="boss"){
-    const pool=en?BOSS:BOSSES[Math.min(3,Math.max(1,f))-1],nm=pool[rnd(pool.length)];
+    const pool=en?BOSS:BOSSES[Math.min(3,Math.max(1,f))-1],nm=force||pool[rnd(pool.length)];
     return {kind:kind,name:nm,hp:Math.round((28+f*18)*hpx*(SIG[nm]==="review"||SIG[nm]==="wall"?0.85:1)),atk:4+f*3+atkx,trait:SIG[nm]||null,look:newLook()};
   }
-  const pool=en?F3:FLOORS[Math.min(FLOORS.length,Math.max(1,f))-1],nm=pool[rnd(pool.length)];
+  const pool=en?F3:FLOORS[Math.min(FLOORS.length,Math.max(1,f))-1],nm=force||pool[rnd(pool.length)];
   const e={kind:kind,name:nm,hp:Math.round((7+f*7+st*2)*hpx),atk:3+f*3+atkx,trait:SIG[nm]||null,look:newLook()};
   if(en&&f>=4&&Math.random()<0.5){const c=EXTRA.filter(t=>t!==e.trait);e.trait2=c[rnd(c.length)]}
   if(ht(e,"glass")){e.hp=Math.max(1,Math.round(e.hp*0.5));e.atk*=2}
@@ -584,7 +590,8 @@ function title(){fit(1);sceneFx();fixRun(M.run);
    +'<div class="list">'+(M.run?'<button class="btn res2" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn'+(M.run?' ghost':'')+'" id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost" id="end">無限迴廊</button></div>'
    +'<div class="row" style="gap:8px"><button class="btn ghost b3" id="wb">錯題本</button><button class="btn ghost b3" id="cdx">圖鑑</button><button class="btn ghost b3" id="how">怎麼玩</button></div></div><div class="row"><p class="sub" id="sync">'+esc(syncNote)+'</p>'+(TTS&&!NOSND?'<button class="mini" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:right;white-space:nowrap;flex:none;margin-left:8px">'+(NOSND?'LINE 裡沒有發音<br>請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div>';
-  on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
+  if(DEV){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn" id="dev" style="background:#b04a6a">測試模式</button>')}
+  on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
   on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
 }
@@ -627,6 +634,33 @@ function wrongBook(){fit(1);sceneFx();
   ks.forEach(k=>{const e=M.wrong[k];h+=e.t==="w"?'<p><b>'+esc(k)+'</b>'+spk(k)+'　'+esc(e.b)+'</p>':'<p style="white-space:pre-wrap">'+esc(e.b)+spk(String(e.b).split("\n")[0])+'</p>'});
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);wireSpk();window.scrollTo(0,0);
+}
+let DEVSEL={c:0,f:1,s:1,m:"墨水史萊姆",el:false,god:true,kill:false,d:0,rel:[]};
+function devPanel(msg){fit(1);sceneFx();stopT();tk++;R=null;B=null;
+  const d=DEVSEL,opt=(v,t,sel)=>'<option value="'+esc(String(v))+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';
+  const grp=(t,a)=>'<optgroup label="'+t+'">'+a.map(n=>opt(n,n+"（"+(SIG[n]?TRAITS[SIG[n]][0]:"無")+"）",n===d.m)).join("")+'</optgroup>';
+  const lb=t=>'<span class="sub" style="min-width:56px">'+t+'</span>';
+  let h='<h2>測試模式</h2>'+(msg?'<p class="fb good">'+esc(msg)+'</p>':'')+'<p class="sub">不會存檔，紀錄、圖鑑和解鎖都不受影響。所有職業都能選。</p><div class="card">'
+   +'<div class="row">'+lb("職業")+'<select id="dc">'+CLASSES.map((c,i)=>opt(i,c.name,i===d.c)).join("")+'</select></div>'
+   +'<div class="row">'+lb("敵人")+'<select id="dm">'+grp("第 1 層起",F1)+grp("第 2 層起",F2.filter(n=>F1.indexOf(n)<0))+grp("第 3 層起",F3.filter(n=>F2.indexOf(n)<0))+BOSSES.map((g,i)=>grp("第 "+(i+1)+" 層魔王",g)).join("")+'</select></div>'
+   +'<div class="row">'+lb("層數")+'<select id="df">'+[1,2,3].map(f=>opt(f,"第 "+f+" 層（數值和題型）",f===d.f)).join("")+'</select></div>'
+   +'<div class="row">'+lb("場景")+'<select id="ds">'+FLOORNAME.slice(1).map((n,i)=>opt(i+1,n,i+1===d.s)).join("")+'</select></div>'
+   +'<div class="row">'+lb("難度")+'<select id="dd">'+DIFFS.map((x,i)=>opt(i,x[0],i===d.d)).join("")+'</select></div>'
+   +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="del"'+(d.el?' checked':'')+'>菁英（不適用魔王）</label>'
+   +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="dg"'+(d.god?' checked':'')+'>無敵（生命不會減少）</label>'
+   +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="dk"'+(d.kill?' checked':'')+'>一擊必殺（答對直接打倒）</label>'
+   +'<details><summary class="sub">道具（已選 '+d.rel.length+' 件）</summary>'+Object.keys(RELICS).map(id=>'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-r="'+id+'"'+(d.rel.indexOf(id)>=0?' checked':'')+'>'+esc(RELICS[id][0])+'<span class="sub">'+esc(RELICS[id][1])+'</span></label>').join("")+'</details></div>'
+   +'<div class="list"><button class="btn" id="dgo">開始戰鬥</button><button class="btn ghost" id="bk">回到首頁</button></div>';
+  app.innerHTML=h;
+  const v=id=>document.getElementById(id);
+  on("dgo",()=>{
+    Object.assign(d,{c:+v("dc").value,m:v("dm").value,f:+v("df").value,s:+v("ds").value,d:+v("dd").value,el:v("del").checked,god:v("dg").checked,kill:v("dk").checked,rel:[...app.querySelectorAll("[data-r]")].filter(x=>x.checked).map(x=>x.dataset.r)});
+    const c=CLASSES[d.c],boss=BOSS.indexOf(d.m)>=0;
+    R={mode:"normal",curses:[],diff:d.d,hadT:true,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:[],hp:c.hp,maxhp:c.hp,atk:c.atk,gold:50,relics:[],floor:d.f,step:boss?STEPS:3,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null,scenes:[d.s],dev:{god:d.god,kill:d.kill}};
+    c.relics.concat(d.rel).forEach(addRelic);R.rr=c.id==="eng"?2:0;
+    startBattle(mkEnemy(boss?"boss":(d.el?"elite":"battle"),R.step,d.m));
+  });
+  on("bk",title);window.scrollTo(0,0);
 }
 let MODE="normal";
 function classPick(mode){fit(1);sceneFx();if(typeof mode==="string")MODE=mode;
@@ -840,6 +874,7 @@ function answer(k){
     if(B.venom){B.cure=(B.cure||0)+1;if(B.cure>=2){B.venom=false;B.cure=0;extra+="毒解了。"}}
     if(ht(e,"root")&&!e.uprooted&&B.combo>=3){e.uprooted=true;extra+="樹根被拔起，"+e.name+"不再回復。"}
     if(ht(e,"tax")&&R.gold>0){R.gold--;extra+="被吸走 1 金幣。"}
+    if(R.dev&&R.dev.kill&&dmg>0)dmg=Math.max(dmg,e.hp);
     e.hp-=dmg;R.score+=Math.round((10*R.floor)*(1+0.5*(R.diff||0)));
     if(crit&&has("pen"))heal(2);
     if(crit&&has("goldpen"))heal(1);
@@ -877,6 +912,7 @@ function answer(k){
     if(ht(e,"frost")){B.frost=true;msg+="你被凍住了，下一題時間少 3 秒。"}
     if(ht(e,"soul")&&R.atk-(B.drain||0)>1){B.drain=(B.drain||0)+1;msg+="攻擊被吸走 1。"}
     if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","espresso","goldpen"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
+    if(R.dev&&R.dev.god)R.hp=R.maxhp;
     if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
     if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
     if(R.hp<=0&&he)he.classList.add("dead");
@@ -889,6 +925,7 @@ function answer(k){
 }
 /* Things that happen at the end of every turn, whether the answer was right or wrong. */
 function turnEnd(e,fb){
+  if(R.dev&&R.dev.god)R.hp=R.maxhp;
   if(e.hp<=0)return;
   if(ht(e,"regen")&&B.turn%3===0){e.hp=Math.min(e.max,e.hp+4);fb.textContent+="　"+e.name+"再生，回復 4 生命。"}
   if(ht(e,"inflate")){e.atk++;e.atk0=e.atk}
@@ -900,6 +937,7 @@ function turnEnd(e,fb){
   updBars();
 }
 function winBattle(){
+  if(R&&R.dev){stopT();tk++;const n=B&&B.e?B.e.name:"";B=null;devPanel("打倒了"+n+"。");return}
   if(B&&B.e&&B.e.kind==="boss")M.bossKills=(M.bossKills||0)+1;
   stopT();tk++;
   const e=B.e,kind=e.kind;B=null;
@@ -1024,6 +1062,7 @@ function eventScene(){fit(1);sceneFx();
   wire();
 }
 function endRun(win){fit(1);sceneFx();
+  if(R&&R.dev){stopT();tk++;B=null;devPanel("你被打倒了。");return}
   stopT();tk++;
   const fl=R.floor,newU=[];
   const hadT=R.hadT,hadA=M.correct-R.correct>=100;
