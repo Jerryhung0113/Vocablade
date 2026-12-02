@@ -294,7 +294,7 @@ const GRAM=["The manager reviewed the report ___.|carefully|careful,care,careful
 /* id: [name, effect, rarity]. Rarity: c = 普通, r = 稀有, l = 傳說. */
 const RELICS={
  calc:["計算機","攻擊 +2","c"],coffee:["清醒藥水","每題作答時間 +3 秒","c"],amulet:["護身符","生命上限 +8，立刻回復 8","c"],
- kit:["治療藥草","每場戰鬥後回復 4 生命","c"],dict:["智者手札","每場戰鬥可以跳過一題","c"],thorn:["荊棘之書","答錯時怪物也受 2 點傷害","c"],
+ kit:["治療藥草","每場戰鬥後回復 4 生命","c"],dict:["智者手札","每場戰鬥可以跳過一題","c"],thorn:["荊棘之書","答錯時怪物也扣 5% 生命（至少 2 點）","l"],
  bento:["旅人乾糧","每場戰鬥開始回復 3 生命","c"],purse:["幸運錢袋","每場戰鬥多得 5 金幣","c"],eraser:["遺忘石","每場戰鬥第一次答錯，連擊不中斷","c"],
  alarm:["晨鐘","每場戰鬥第一題時間 +5 秒","c"],stone:["磨刀石","每場戰鬥第一次攻擊傷害 +3","c"],card:["商會徽章","商店打八折","c"],
  glove:["疾風手套","連擊的額外傷害加倍","r"],shield:["皮革盾","每場戰鬥第一次答錯不受傷","r"],lens:["真視之鏡","每題先劃掉一個錯誤選項","r"],
@@ -1000,7 +1000,7 @@ function answer(k){
     else if(ht(e,"sleepy")&&B.turn<=2){msg+=e.name+"還在睡，沒有攻擊。"}
     else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):e.atk;R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
     if(ht(e,"rage")){e.atk++;e.atk0=(e.atk0||e.atk-1)+1}
-    if(has("thorn"))e.hp-=2;
+    if(has("thorn")&&e.hp>0){const td=Math.max(2,Math.ceil(e.max*0.05));e.hp-=td;msg+="荊棘之書讓"+e.name+"受到 "+td+" 點傷害。"}
     if(ht(e,"steal")&&R.gold>0){const st=Math.min(5,R.gold);R.gold-=st;msg+="被偷走 "+st+" 金幣。"}
     if(ht(e,"audit2")&&R.gold>0){const st=Math.min(10,R.gold);R.gold-=st;msg+="被扣 "+st+" 金幣。"}
     if(ht(e,"absorb")&&e.hp>0){e.hp=Math.min(e.max,e.hp+6);msg+=e.name+"回復 6 生命。"}
