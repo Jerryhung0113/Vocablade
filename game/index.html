@@ -207,6 +207,8 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .zimg.shadow{filter:brightness(0) drop-shadow(0 0 2px rgba(255,255,255,.5))}
 .zimg.wide.shadow{filter:brightness(.12) grayscale(1)}
 .zcard p{margin:2px 0}
+.ci .zonly{display:none}
+.zcard .zonly{display:block;text-align:left;line-height:1.6;margin-top:4px}
 @keyframes zin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .ci:first-child{border-top:0}
 .cimg{flex:none;width:56px;height:56px;object-fit:contain;display:flex;align-items:center;justify-content:center}
@@ -360,6 +362,28 @@ const EXTRA=["quick","armor","rage","steal","regen","staple","punch","tax","infl
 /* Scenes 1-10 use bg_floor1..10. Scene 3 (the vault) is kept for the last floor. A scene whose picture is missing is left out. */
 const FLOORNAME=["","商店街","辦公大樓","地下金庫","霓虹街頭","地鐵站","雨天街角","咖啡街","夜市巷弄","空中大廳","天台夜景","運河碼頭","海港市集","彩色街區","雪夜小鎮","古城石巷","沙漠市集","熱帶夜市","港口貨櫃區","櫻花河岸","玻璃溫室"];
 const NSCENE=FLOORNAME.length-1;
+/* Where each scene's look came from. Shown only in the codex's enlarged view. */
+const SCENESRC=["",
+ "台灣老街和日本昭和商店街的混合：條紋遮雨棚、紅燈籠、電線桿、自動販賣機和停在路邊的偉士牌。",
+ "黃昏的都市辦公室：一排排老式電腦辦公桌，落地窗外是夕陽下的城市天際線。",
+ "老派銀行的地下金庫：巨大的圓形金庫門、堆滿金條的架子和綠色檯燈。",
+ "日本東京：新宿一帶的霓虹後巷，直立招牌、自動販賣機和交錯的電線。",
+ "美國紐約：地鐵月台，白色磁磚牆、鋼柱和進站的列車。",
+ "英國倫敦：下雨的街角，紅磚建築、濕亮的石板路和街燈。",
+ "法國巴黎：街角咖啡館，奶油色石造公寓、紅色遮雨棚和露天座位。",
+ "韓國首爾：傳統市場的夜市巷弄，小吃攤、塑膠椅和一串串燈泡。",
+ "阿聯杜拜：摩天大樓裡的高空大廳，金色挑高天花板、水晶吊燈和落地窗外的城市。",
+ "香港：舊式唐樓的天台夜景，水塔、晾衣架和遠方密集的高樓燈火。",
+ "荷蘭阿姆斯特丹：運河邊的窄長磚屋、靠在欄杆上的腳踏車和繫在岸邊的小船。",
+ "土耳其伊斯坦堡：港口邊的香料市集，彩色玻璃燈籠，對岸是圓頂和尖塔的剪影。",
+ "巴西里約熱內盧：山坡上層層疊疊的彩色房子、塗鴉牆和棕櫚樹。",
+ "挪威北部（像特羅姆瑟）：積雪的紅黃木屋商店街，夜空中的極光。",
+ "義大利羅馬：老城區的石板小巷，赭紅色牆面、爬牆藤蔓、獅頭噴泉和偉士牌。",
+ "摩洛哥馬拉喀什：舊城區的拱門市集，陶器、地毯和鏤空銅燈。",
+ "泰國曼谷：街頭夜市，嘟嘟車、冒著熱氣的小吃攤和遠方的寺廟屋頂。",
+ "鹿特丹、新加坡這類大型貨櫃港：堆高的彩色貨櫃、巨型起重機和夕陽。",
+ "日本京都：鴨川、白川一帶的櫻花河岸，木造町屋、石燈籠和踏腳石。",
+ "新加坡濱海灣花園：巨大的玻璃溫室、熱帶植物、瀑布和空中步道。"];
 function pickScenes(mode){
   const ok=Array.from({length:NSCENE},(x,i)=>i+1).filter(i=>i!==3&&hasArt("bg_floor"+i)),v=hasArt("bg_floor3");
   let a=shuf(ok);
@@ -630,7 +654,7 @@ function codex(tab){fit(1);sceneFx();
   }else if(tab==="scene"){
     const ids=Array.from({length:NSCENE},(x,i)=>i+1);
     h=h.replace('<div class="card long cdx">',cnt(ids.filter(i=>DEV||M.seenS[i]).length,NSCENE)+'<div class="card long cdx">');
-    ids.forEach(i=>{const ok=DEV||!!M.seenS[i],f="bg_floor"+i;h+=item(hasArt(f)?'<img class="cimg wide'+(ok?'':' shadow')+'" src="'+artUrl(f)+'" alt="">':'',ok?FLOORNAME[i]:"???",i===3?"最後一層":"",ok?"":"還沒去過")});
+    ids.forEach(i=>{const ok=DEV||!!M.seenS[i],f="bg_floor"+i;h+=item(hasArt(f)?'<img class="cimg wide'+(ok?'':' shadow')+'" src="'+artUrl(f)+'" alt="">':'',ok?FLOORNAME[i]:"???","",ok?"":"還沒去過").replace(/<\/div><\/div>$/,(ok&&SCENESRC[i]?'<p class="sub zonly">靈感來源：'+esc(SCENESRC[i])+'</p>':'')+'</div></div>')});
   }else{
     classOrder().forEach(([c])=>{const ok=DEV||unlocked(c),l=LOCK[c.id];h+=item(pic(ART_HERO[c.name],ok),c.name,ok?"生命 "+c.hp+"　攻擊 "+c.atk:"未解鎖",ok?c.desc:"解鎖條件："+l.t+"（"+l.p()+"）")});
   }
