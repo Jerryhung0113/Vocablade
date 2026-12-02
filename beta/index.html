@@ -33,22 +33,14 @@ h3{font-size:15px;font-weight:700;margin:8px 0 0;color:var(--gold)}
 p{margin:0}
 .sub{color:var(--muted);font-size:14px}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-/* Pixel fonts (both SIL OFL, in vendor/):
-   - Cubic 11 (俐方體11號), cut down to the characters this page uses, for headings, buttons and labels. Drawn on an 11px grid, so sizes are 11 or 22px to stay sharp.
-   - Pixelify Sans Bold for the big English title, with a yellow and orange stacked shadow.
-   Questions, answer options and long text keep the regular font so they stay easy to read. */
-@font-face{font-family:"VPixel";src:url(vendor/cubic11.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"VTitle";src:url(vendor/pixelify-700.woff2) format("woff2");font-weight:700;font-display:swap}
-h1,h2,h3,.btn,.mini,.ov .n{font-family:"VPixel",var(--body);font-weight:400!important;letter-spacing:0}
-h1{font-family:"VTitle","VPixel",var(--body);font-weight:700!important;font-size:38px!important;letter-spacing:2px;color:#f2c14e;text-shadow:2px 2px 0 #c4472f,4px 4px 0 #5a2214}
+/* Titles, headings and buttons use the same bold sans-serif as the class names on the class selection screen. */
+h1,h2,h3,.btn,.mini,.ov .n{font-family:var(--body);letter-spacing:0}
+h1{font-weight:900;font-size:38px!important;letter-spacing:1px;color:#f2c14e;text-shadow:2px 2px 0 #7a3b12}
+h1 .mini{text-shadow:none;letter-spacing:0;color:var(--gold);font-weight:500}
 /* Home title centered; in the test version the 測試版 tag sits in the top-right corner so the title itself stays centered. */
 h1.ttl{text-align:center;position:relative}h1.ttl .mini{position:absolute;top:-4px;right:0;font-size:11px;line-height:1.4;min-height:0;padding:1px 6px}
-h1 .mini{text-shadow:none;letter-spacing:0;color:var(--gold)}
-h2{font-size:22px}
-h3{font-size:22px}
-.btn,.btn.b3{font-size:22px}
-.mini{font-size:11px}
-.btn.res2 small{font-family:"VPixel",var(--body);font-size:11px}
+.btn{font-size:17px}
+.btn.res2 small{font-size:12.5px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
@@ -59,7 +51,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* Home screen: each menu button has its own color. */
 .btn.ghost.hc{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 /* Home screen buttons in the pixel-art style: square corners with notched pixel corners, a light top edge, a dark bottom edge and a solid drop shadow; they press down when tapped. */
-#app .btn.pxb{border:none;border-radius:0;margin:3px 3px 5px;width:calc(100% - 6px);color:color-mix(in srgb,var(--c) 85%,#fff);background:color-mix(in srgb,var(--c) 20%,#141a1d);font-weight:400;text-shadow:none;
+#app .btn.pxb{border:none;border-radius:0;margin:3px 3px 5px;width:calc(100% - 6px);color:color-mix(in srgb,var(--c) 85%,#fff);background:color-mix(in srgb,var(--c) 20%,#141a1d);font-weight:700;text-shadow:none;
   box-shadow:0 -3px 0 var(--c),0 3px 0 var(--c),-3px 0 0 var(--c),3px 0 0 var(--c),0 6px 0 rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.16),inset 0 -4px 0 rgba(0,0,0,.32);transition:transform .05s}
 #app .btn.pxb.fill{background:var(--c);color:#1b1608;text-shadow:none;box-shadow:0 -3px 0 color-mix(in srgb,var(--c) 60%,#000),0 3px 0 color-mix(in srgb,var(--c) 60%,#000),-3px 0 0 color-mix(in srgb,var(--c) 60%,#000),3px 0 0 color-mix(in srgb,var(--c) 60%,#000),0 6px 0 rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(0,0,0,.22)}
 #app .btn.pxb:active{transform:translateY(3px)}
@@ -218,6 +210,11 @@ html.fit .btn{min-height:46px;padding:8px 16px}
 @keyframes flapL{0%,100%{transform:rotate(-6deg)}45%{transform:rotate(9deg)}}
 @keyframes flapR{0%,100%{transform:rotate(6deg)}45%{transform:rotate(-9deg)}}
 .dragon.td .lt{left:38%;top:21%}
+/* Bigger time dragon; the stats card overlaps its lower body. */
+.dragon.td .title-art{height:210px}
+html.fit .dragon.td .title-art{height:clamp(110px,calc(100vh - 445px),230px)}
+.mon:has(.dragon.td){margin-bottom:-44px;padding-bottom:0}
+.mon:has(.dragon.td)+.card{position:relative;z-index:1}
 @media (prefers-reduced-motion: reduce){.dragon,.dragon .title-art,.dragon .lt,.tdbox,.dragon .tdbox .tdw{animation:none}}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .stats .row{font-size:14px}
@@ -230,7 +227,7 @@ html.fit #app .btn.pxb.res2{min-height:44px;line-height:1.15}
 html.fit .stats{gap:0 16px;padding-top:8px;padding-bottom:8px}
 html.fit .stats .row{line-height:1.5}
 @media (max-height:700px){html.fit .title-art{height:clamp(56px,12vh,150px)}html.fit h1{margin-top:2px}}
-.btn.b3{padding:8px 4px;font-size:22px;white-space:nowrap}
+.btn.b3{padding:8px 4px;font-size:16px;white-space:nowrap}
 html.fit #sync{font-size:12.5px;line-height:1.5}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:max-content;align-content:start}
 .pick.cc{align-items:center;text-align:center;padding:8px 6px 10px;min-height:auto;gap:1px}
