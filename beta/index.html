@@ -364,7 +364,7 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .pgsp i:nth-child(5){left:-60px;top:35px;width:60px;height:90px;border-radius:45% 45% 50% 50%}
 @keyframes pgsplat{0%,57%{transform:scale(0)}61%{transform:scale(4.5)}66%{transform:scale(14)}86%{transform:scale(14);opacity:1}100%{transform:translateY(60vh) scale(14,18);opacity:0}}
 .pgt{position:absolute;top:22%;left:0;right:0;text-align:center;opacity:0;animation:pgtx 2.8s ease forwards;padding:0 12px}
-.pgt p{margin:0;font-size:44px;line-height:1.25;font-weight:900;color:#e8f8ff;text-shadow:0 0 18px #4fb8ff,0 3px 0 #1d4f7a}
+.pgt p{margin:0;white-space:nowrap;font-size:min(44px,10vw);line-height:1.25;font-weight:900;color:#e8f8ff;text-shadow:0 0 18px #4fb8ff,0 3px 0 #1d4f7a}
 .pgt img{height:min(22vh,150px);width:auto;margin-top:14px;image-rendering:pixelated;transform:rotate(-8deg);animation:pgwob .5s ease-in-out infinite alternate}
 @keyframes pgwob{to{transform:rotate(8deg)}}
 @keyframes pgtx{0%,64%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.12)}75%,88%{opacity:1;transform:scale(1)}100%{opacity:0}}
@@ -747,7 +747,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="87514985cd46";
+const BUILD="30b24cc72fed";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1430,7 +1430,7 @@ function addCheer(){const h=document.getElementById("hero");if(!h||h.querySelect
 function penguinFx(){
   if(!hasArt("fx_penguin")||!hasArt("fx_penguin_up")||!hasArt("fx_penguin_throw")||!hasArt("fx_icecream"))return;
   const z=document.createElement("div");z.className="pgfx";
-  z.innerHTML='<div class="pgw"><img class="pg1" src="'+artUrl("fx_penguin")+'" alt="小君企鵝"><img class="pg2" src="'+artUrl("fx_penguin_up")+'" alt=""><img class="pg3" src="'+artUrl("fx_penguin_throw")+'" alt=""></div><img class="pgc" src="'+artUrl("fx_icecream")+'" alt=""><div class="pgsp"><i></i><i></i><i></i><i></i><i></i></div><div class="pgt"><p>你有被冰淇淋<br>丟過嗎？</p>'+(hasArt("fx_penguin_face")?'<img src="'+artUrl("fx_penguin_face")+'" alt="">':'')+'</div>';
+  z.innerHTML='<div class="pgw"><img class="pg1" src="'+artUrl("fx_penguin")+'" alt="小君企鵝"><img class="pg2" src="'+artUrl("fx_penguin_up")+'" alt=""><img class="pg3" src="'+artUrl("fx_penguin_throw")+'" alt=""></div><img class="pgc" src="'+artUrl("fx_icecream")+'" alt=""><div class="pgsp"><i></i><i></i><i></i><i></i><i></i></div><div class="pgt"><p>你<br>有被冰淇淋丟過嗎？</p>'+(hasArt("fx_penguin_face")?'<img src="'+artUrl("fx_penguin_face")+'" alt="">':'')+'</div>';
   document.body.appendChild(z);const t=setTimeout(()=>z.remove(),2800);
   z.addEventListener("click",()=>{clearTimeout(t);z.remove()});
 }
