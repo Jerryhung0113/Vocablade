@@ -774,7 +774,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="162637aea9ba";
+const BUILD="4ca894b2d79e";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1088,7 +1088,7 @@ function title(){devRestore();fit(1);sceneFx();fixRun(M.run);
   on("stt",()=>{STATS=!STATS;const c=document.getElementById("stats"),b=document.getElementById("stt");if(c)c.hidden=!STATS;if(b){b.textContent="我的紀錄 "+(STATS?"▴":"▾");b.setAttribute("aria-expanded",STATS?"true":"false")}});
   on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("acct",()=>account());on("inst",installApp);on("log",changelog);on("pn",()=>account());on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
-  on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
+  on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;logPlay(0);map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
 }
 /* Codex: every monster, boss, item and class with what it does. Built from the same tables the game uses, so it cannot go out of date. */
 function codex(tab){fit(1);sceneFx();
@@ -1259,6 +1259,19 @@ function bringPick(c,diff,mode){fit(1);sceneFx();
   };
   draw();window.scrollTo(0,0);
 }
+/* Daily player count. One row per player per day in the Supabase table "plays": which day (Taiwan time) and how many runs were started.
+   Nothing else is recorded. Read the totals in Supabase: Table Editor > plays_daily. Test mode and offline play are not counted. */
+function logPlay(inc){
+  try{
+    if(!SB||!SBU||DEV||(R&&R.dev))return;
+    const d=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+    let p={};try{p=JSON.parse(localStorage.getItem(KEY+"_plays")||"{}")||{}}catch(e){}
+    if(p.d!==d||p.u!==SBU.id)p={d:d,u:SBU.id,n:0};
+    p.n=(Number(p.n)||0)+(inc||0);
+    try{localStorage.setItem(KEY+"_plays",JSON.stringify(p))}catch(e){}
+    SB.from("plays").upsert({day:d,user_id:SBU.id,env:BETA?"beta":"game",runs:p.n,updated_at:new Date().toISOString()}).then(()=>{},()=>{});
+  }catch(e){}
+}
 function startRun(c,diff,mode,bring){
   tk++;
   R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.filter(unlocked).map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
@@ -1266,6 +1279,7 @@ function startRun(c,diff,mode,bring){
   if(c.id==="hr")R.gold+=15;
   c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
   if(bring){addRelic(bring);R.bring=bring;saveM()}
+  logPlay(1);
   floorIntro(()=>map());
 }
 function mkMap(){
