@@ -424,11 +424,11 @@ const RELICS={
  pen:["吸血之筆","暴擊時回復 5% 生命上限","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
  carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%，但每題作答時間 -2 秒","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣 5 生命","r"],
- hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
+ hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，使用後消失。","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
  mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，使用後消失，因為米寶要回家了。","u"],
- granny:["阿粉的守護","受到致命傷時，回復一半生命，這場戰鬥接下來攻擊力變2倍。每層只能觸發一次。","u"]
+ granny:["阿粉的守護","受到致命傷時，回復一半生命，這場戰鬥接下來攻擊力變2倍，使用後消失。","u"]
 };
 /* Flavor lines for items, shown in the codex under the effect. */
 const RELICLORE={mibao:"米寶呼叫遊戲開發者爸比救援。",granny:"乖孫欸，阿嬤保護你。"};
@@ -683,7 +683,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="4a044f81510e";
+const BUILD="8009cb388021";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -836,8 +836,8 @@ function ht(e,k){return !!e&&(e.trait===k||e.trait2===k)}
 function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
 function curse(k){return R&&R.curses?R.curses.filter(x=>x===k).length:0}
 function heal(n){R.hp=Math.min(R.maxhp,R.hp+n)}
-/* An item can be offered if the player does not hold it. 米寶的呼喚 comes at most once per run: after it is obtained it never shows up again, even once used. */
-function canGet(k){return R.relics.indexOf(k)<0&&!(k==="mibao"&&R.mibaoGot)}
+/* An item can be offered if the player does not hold it. Items that vanish when used (鳳凰羽毛, 米寶的呼喚, 阿粉的守護) can turn up again later in the same run. */
+function canGet(k){return R.relics.indexOf(k)<0}
 function addRelic(id){if(!canGet(id))return;if(id==="mibao")R.mibaoGot=1;R.relics.push(id);see("seenR",id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}}
 /* Pick n relics the player does not own yet. w = chance weights for [普通, 稀有, 史詩]; needL forces one 史詩 into the result when any is left. */
 function freeRelics(n,w,needL){
@@ -1441,7 +1441,7 @@ function answer(k){
     /* The rest of a wrong answer. It runs at once, or after the player has answered the 阿粉的守護 question below. */
     const fin=()=>{
       if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
-      if(R.hp<=0&&has("phoenix")&&!R.phoenix&&!B.saved){B.saved=true;R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
+      if(R.hp<=0&&has("phoenix")&&!B.saved){B.saved=true;removeRelic("phoenix");R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命，然後消失了。"}
       if(R.hp<=0&&he)he.classList.add("dead");
       fb.className="fb bad";fb.textContent=msg;
       turnEnd(e,fb);
@@ -1449,13 +1449,13 @@ function answer(k){
       document.getElementById("after").innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><button class="btn" id="cont" style="margin-top:8px">繼續</button>';
       on("cont",()=>{if(my!==tk||!B)return;if(R.hp<=0)endRun(false);else if(e.hp<=0)winBattle();else nextQ()});
     };
-    /* 阿粉的守護 is the player's choice: on a fatal hit they are asked whether to use it (once per floor). Saying no leaves it for later;
+    /* 阿粉的守護 is the player's choice: on a fatal hit they are asked whether to use it. Using it removes the item; saying no keeps it for later;
        then the 守護符 or 鳳凰羽毛 may still save them, or they fall. 阿粉 and 鳳凰羽毛 never both fire in the same battle (B.saved). */
-    if(R.hp<=0&&has("granny")&&R.grannyF!==R.floor&&!B.saved){
+    if(R.hp<=0&&has("granny")&&!B.saved){
       fb.className="fb bad";fb.textContent=msg+"這是致命傷。";updBars();
       document.getElementById("after").innerHTML='<p class="exp" style="white-space:pre-wrap">'+esc(q.exp)+'</p><p style="margin:8px 0 6px;text-align:center;color:#f0b94a;font-weight:700">要使用「阿粉的守護」嗎？</p><div class="row" style="gap:8px"><button class="btn" id="gyes" style="flex:1">使用</button><button class="btn ghost" id="gno" style="flex:1">不使用</button></div>';
       let picked=false;
-      on("gyes",()=>{if(picked||my!==tk||!B)return;picked=true;B.saved=true;R.grannyF=R.floor;R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer();fin()});
+      on("gyes",()=>{if(picked||my!==tk||!B)return;picked=true;B.saved=true;removeRelic("granny");R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer();fin()});
       on("gno",()=>{if(picked||my!==tk||!B)return;picked=true;fin()});
     }else fin();
   }
