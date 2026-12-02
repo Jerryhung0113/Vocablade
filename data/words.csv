@@ -3596,3 +3596,1427 @@ equity stake,股權,5
 promissory note,本票,5
 receivership,破產管理,5
 retained earnings,保留盈餘,5
+mattress,床墊,2
+closet,衣櫃,2
+couch,長沙發,2
+faucet,水龍頭,2
+toilet paper,衛生紙,2
+shampoo,洗髮精,2
+toothbrush,牙刷,2
+toothpaste,牙膏,2
+razor,刮鬍刀,2
+hair dryer,吹風機,2
+washing machine,洗衣機,2
+dryer,烘乾機,2
+microwave,微波爐,2
+kettle,熱水壺,2
+trash can,垃圾桶,2
+broom,掃把,2
+mop,拖把,2
+bucket,水桶,2
+vacuum,吸塵器,2
+detergent,洗衣精,2
+hanger,衣架,2
+air conditioner,冷氣,2
+heater,暖氣機,2
+remote control,遙控器,2
+charger,充電器,2
+plug,插頭,2
+light bulb,燈泡,2
+doorbell,門鈴,2
+mailbox,信箱,2
+attic,閣樓,2
+roommate,室友,2
+do the laundry,洗衣服,2
+make the bed,鋪床,2
+set the table,擺餐具,2
+clear the table,收拾餐桌,2
+sweep the floor,掃地,2
+mop the floor,拖地,2
+water the plants,澆花,2
+walk the dog,遛狗,2
+feed the cat,餵貓,2
+take a bath,泡澡,2
+brush my teeth,刷牙,2
+wash my face,洗臉,2
+get dressed,穿衣服,2
+go to bed,上床睡覺,2
+fall asleep,睡著,2
+plug in,插上插頭,2
+put away,收好,2
+throw away,丟掉,2
+clean up,打掃乾淨,2
+tidy up,整理,2
+lock the door,鎖門,2
+run errands,跑腿辦事,2
+go grocery shopping,去買菜,2
+cook dinner,煮晚餐,2
+order takeout,叫外帶,2
+stay home,待在家,2
+T-shirt,T 恤,2
+hoodie,連帽上衣,2
+shorts,短褲,2
+pajamas,睡衣,2
+sneakers,運動鞋,2
+sandals,涼鞋,2
+slippers,拖鞋,2
+boots,靴子,2
+raincoat,雨衣,2
+swimsuit,泳衣,2
+sunglasses,太陽眼鏡,2
+necklace,項鍊,2
+earrings,耳環,2
+bracelet,手鍊,2
+zipper,拉鍊,2
+sleeve,袖子,2
+collar,領子,2
+forehead,額頭,2
+cheek,臉頰,2
+chin,下巴,2
+elbow,手肘,2
+chest,胸部,2
+ankle,腳踝,2
+skin,皮膚,2
+toothache,牙痛,2
+stomachache,肚子痛,2
+sneeze,打噴嚏,2
+runny nose,流鼻水,2
+sore throat,喉嚨痛,2
+sunny,晴朗的,2
+cloudy,多雲的,2
+rainy,下雨的,2
+windy,風大的,2
+foggy,起霧的,2
+snowy,下雪的,2
+freezing,很冷的,2
+chilly,冷颼颼的,2
+bus stop,公車站,2
+train station,火車站,2
+taxi stand,計程車招呼站,2
+crosswalk,斑馬線,2
+traffic light,紅綠燈,2
+block,街區,2
+turn left,左轉,2
+turn right,右轉,2
+go straight,直走,2
+coworker,同事,2
+printer,印表機,2
+keyboard,鍵盤,2
+folder,資料夾,2
+stapler,釘書機,2
+whiteboard,白板,2
+name tag,名牌,2
+business card,名片,2
+lunch break,午休,2
+day shift,日班,2
+night shift,夜班,2
+password,密碼,2
+username,使用者名稱,2
+website,網站,2
+upload,上傳,2
+text message,簡訊,2
+phone call,電話,2
+selfie,自拍,2
+headphones,耳機,2
+laptop,筆記型電腦,2
+nice to meet you,很高興認識你,2
+long time no see,好久不見,2
+how's it going,最近如何,2
+not bad,還不錯,2
+see you later,待會見,2
+have a good one,祝你有美好的一天,2
+my bad,我的錯,2
+no worries,沒關係,2
+good luck,祝好運,2
+congratulations,恭喜,2
+bless you,保重（對打噴嚏的人說）,2
+after you,你先請,2
+just kidding,開玩笑的,2
+I see,我懂了,2
+sounds good,聽起來不錯,2
+me too,我也是,2
+me neither,我也不,2
+what's up,怎麼了、最近好嗎,2
+guess what,你猜怎麼了,2
+no way,不會吧,2
+for sure,當然,2
+not really,不太算是,2
+kind of,有一點,2
+umbrella stand,傘架,2
+shoe rack,鞋櫃,2
+nightstand,床頭櫃,2
+bookshelf,書櫃,2
+dining table,餐桌,2
+coffee table,茶几,2
+alarm clock,鬧鐘,2
+lunchbox,便當盒,2
+water bottle,水壺,2
+paper towel,廚房紙巾,2
+wet wipes,濕紙巾,2
+cotton swab,棉花棒,2
+nail clippers,指甲剪,2
+bath towel,浴巾,2
+shower gel,沐浴乳,2
+conditioner,潤髮乳,2
+lotion,乳液,2
+lip balm,護唇膏,2
+perfume,香水,2
+makeup,化妝品,2
+utility bill,水電費帳單,3
+dishwasher,洗碗機,3
+rice cooker,電鍋,3
+blender,果汁機,3
+toaster,烤麵包機,3
+cutting board,砧板,3
+spatula,鍋鏟,3
+ladle,湯勺,3
+peeler,削皮器,3
+can opener,開罐器,3
+corkscrew,開瓶器,3
+groceries,食品雜貨,3
+expiration date,保存期限,3
+seasoning,調味料,3
+soy sauce,醬油,3
+vinegar,醋,3
+garlic,大蒜,3
+ginger,薑,3
+scallion,青蔥,3
+cabbage,高麗菜,3
+spinach,菠菜,3
+lettuce,萵苣,3
+cucumber,小黃瓜,3
+eggplant,茄子,3
+mushroom,蘑菇,3
+broccoli,花椰菜,3
+carrot,紅蘿蔔,3
+sweet potato,地瓜,3
+porridge,粥,3
+lamb,羊肉,3
+bacon,培根,3
+sausage,香腸,3
+shrimp,蝦子,3
+crab,螃蟹,3
+squid,魷魚,3
+salmon,鮭魚,3
+tuna,鮪魚,3
+oyster,牡蠣,3
+seafood,海鮮,3
+grape,葡萄,3
+watermelon,西瓜,3
+pineapple,鳳梨,3
+mango,芒果,3
+cherry,櫻桃,3
+peanut,花生,3
+yogurt,優格,3
+pancake,鬆餅,3
+dough,麵團,3
+stir-fry,快炒,3
+bake,烘烤,3
+grill,燒烤,3
+roast,烘烤（肉類）,3
+simmer,小火慢燉,3
+chop,切碎,3
+peel,削皮,3
+sprinkle,撒,3
+marinate,醃漬,3
+defrost,解凍,3
+reheat,重新加熱,3
+crispy,酥脆的,3
+chewy,有嚼勁的,3
+juicy,多汁的,3
+greasy,油膩的,3
+bland,清淡無味的,3
+salty,鹹的,3
+stale,不新鮮的,3
+ripe,成熟的,3
+rotten,腐爛的,3
+well-done,全熟的,3
+medium rare,三分熟,3
+delivery fee,外送費,3
+food stall,小吃攤,3
+bubble tea,珍珠奶茶,3
+soft drink,汽水,3
+sparkling water,氣泡水,3
+tap water,自來水,3
+decaf,低咖啡因咖啡,3
+refill,續杯,3
+appetizer,開胃菜,3
+set meal,套餐,3
+all-you-can-eat,吃到飽,3
+vegetarian,素食者、素食的,3
+doggy bag,打包袋,3
+service charge,服務費,3
+do the chores,做家事,3
+fold the laundry,摺衣服,3
+hang out the laundry,晾衣服,3
+change the sheets,換床單,3
+wipe the table,擦桌子,3
+scrub the bathroom,刷浴室,3
+sort the recycling,做資源回收分類,3
+unclog the drain,疏通排水孔,3
+change a light bulb,換燈泡,3
+pay the bills,繳帳單,3
+oversleep,睡過頭,3
+toss and turn,翻來覆去,3
+sleep like a log,睡得很沉,3
+night owl,夜貓子,3
+early bird,早起的人,3
+set an alarm,設鬧鐘,3
+hit the snooze button,按貪睡鍵,3
+running late,快遲到了,3
+in a rush,趕時間,3
+grab a bite,隨便吃點東西,3
+skip breakfast,不吃早餐,3
+have a sweet tooth,愛吃甜食,3
+picky eater,挑食的人,3
+eat like a bird,食量很小,3
+clogged,堵住的,3
+mold,黴菌,3
+cluttered,雜亂的,3
+spotless,一塵不染的,3
+stuffy,悶的,3
+damp,濕濕的,3
+dehumidifier,除濕機,3
+air purifier,空氣清淨機,3
+water dispenser,飲水機,3
+extension cord,延長線,3
+power outage,停電,3
+fuse,保險絲,3
+plumber,水電工,3
+locksmith,鎖匠,3
+handyman,修繕工人,3
+renovation,翻修,3
+move in,搬進來,3
+move out,搬出去,3
+housewarming,喬遷派對,3
+security guard,警衛,3
+staircase,樓梯間,3
+hallway,走廊,3
+rooftop,頂樓,3
+baggy,寬垮的,3
+casual wear,休閒服,3
+formal wear,正式服裝,3
+dress code,服裝規定,3
+down jacket,羽絨外套,3
+windbreaker,防風外套,3
+cardigan,開襟毛衣,3
+leggings,內搭褲,3
+high heels,高跟鞋,3
+flip-flops,夾腳拖,3
+shoelace,鞋帶,3
+wrinkled,皺皺的,3
+faded,褪色的,3
+stretchy,有彈性的,3
+waterproof,防水的,3
+second-hand,二手的,3
+brand-new,全新的,3
+out of stock,缺貨,3
+in stock,有現貨,3
+price tag,價格標籤,3
+window shopping,只逛不買,3
+shopping cart,購物車,3
+checkout counter,結帳櫃檯,3
+plastic bag,塑膠袋,3
+reusable bag,環保袋,3
+gift wrap,禮物包裝,3
+store credit,購物金,3
+loyalty card,會員集點卡,3
+membership fee,會員費,3
+buy one get one free,買一送一,3
+clearance sale,出清特賣,3
+flash sale,限時特賣,3
+pre-order,預購,3
+free shipping,免運費,3
+cash on delivery,貨到付款,3
+tracking number,貨運追蹤號碼,3
+parcel,包裹,3
+flea market,跳蚤市場,3
+hardware store,五金行,3
+stationery,文具,3
+vending machine,自動販賣機,3
+self-checkout,自助結帳,3
+contactless payment,感應支付,3
+mobile payment,行動支付,3
+swipe,刷（卡）、滑動,3
+PIN,密碼（提款卡）,3
+ATM,自動提款機,3
+withdraw cash,提款,3
+bank transfer,銀行轉帳,3
+savings account,儲蓄帳戶,3
+small change,零錢,3
+break a bill,把大鈔換開,3
+pay in installments,分期付款,3
+overcharge,多收錢,3
+living expenses,生活費,3
+tight budget,預算很緊,3
+splurge,揮霍,3
+save up for,為了⋯存錢,3
+rainy day fund,急用金,3
+stuffy nose,鼻塞,3
+itchy,癢的,3
+swollen,腫起來的,3
+blister,水泡,3
+rash,疹子,3
+cramp,抽筋,3
+sprain,扭傷,3
+stiff neck,脖子僵硬,3
+backache,背痛,3
+heatstroke,中暑,3
+sunburn,曬傷,3
+hay fever,花粉症,3
+painkiller,止痛藥,3
+cough syrup,咳嗽糖漿,3
+eye drops,眼藥水,3
+ointment,藥膏,3
+band-aid,OK 繃,3
+thermometer,溫度計、體溫計,3
+face mask,口罩、面膜,3
+hand sanitizer,乾洗手,3
+over-the-counter,不需處方的,3
+side effect,副作用,3
+dosage,劑量,3
+checkup,健康檢查,3
+blood pressure,血壓,3
+blood test,驗血,3
+X-ray,X 光,3
+injection,打針,3
+vaccine,疫苗,3
+stitches,縫線,3
+crutches,拐杖,3
+wheelchair,輪椅,3
+emergency room,急診室,3
+surgeon,外科醫師,3
+pediatrician,小兒科醫師,3
+cavity,蛀牙,3
+braces,牙套,3
+contact lenses,隱形眼鏡,3
+nearsighted,近視的,3
+hearing aid,助聽器,3
+waiting room,候診室,3
+make an appointment,預約,3
+health insurance,健康保險,3
+medical record,病歷,3
+sick leave,病假,3
+contagious,會傳染的,3
+chronic,慢性的,3
+allergic to,對⋯過敏,3
+diaper,尿布,3
+stroller,嬰兒車,3
+pacifier,奶嘴,3
+baby formula,配方奶,3
+crib,嬰兒床,3
+toddler,學步的幼兒,3
+daycare,托嬰中心,3
+babysitter,保母,3
+gym membership,健身房會員,3
+treadmill,跑步機,3
+dumbbell,啞鈴,3
+push-up,伏地挺身,3
+sit-up,仰臥起坐,3
+warm up,暖身,3
+cool down,緩和運動,3
+hike,健行,3
+out of shape,體能變差,3
+in good shape,體能很好,3
+lose weight,減重,3
+gain weight,變胖,3
+go on a diet,節食,3
+stay hydrated,保持水分,3
+sore muscles,肌肉痠痛,3
+burn calories,燃燒卡路里,3
+binge-watch,追劇,3
+streaming service,串流平台,3
+subscription,訂閱,3
+podcast,播客節目,3
+playlist,播放清單,3
+board game,桌遊,3
+jigsaw puzzle,拼圖,3
+karaoke,卡拉 OK,3
+amusement park,遊樂園,3
+roller coaster,雲霄飛車,3
+Ferris wheel,摩天輪,3
+aquarium,水族館,3
+go camping,去露營,3
+sleeping bag,睡袋,3
+campfire,營火,3
+barbecue,烤肉,3
+go fishing,去釣魚,3
+catch up,敘舊、趕上進度,3
+get together,聚會,3
+throw a party,辦派對,3
+potluck,一人一菜聚餐,3
+long weekend,連假,3
+lazy Sunday,慵懶的星期天,3
+me time,自己的時間,3
+recharge,充電、恢復精神,3
+unwind,放鬆,3
+chill out,放輕鬆,3
+drizzle,毛毛雨,3
+downpour,傾盆大雨,3
+pouring,下大雨,3
+heat wave,熱浪,3
+cold front,冷鋒,3
+muggy,悶熱的,3
+scorching,炎熱的,3
+breezy,有微風的,3
+overcast,陰天的,3
+clear up,放晴,3
+weather forecast,天氣預報,3
+chance of rain,降雨機率,3
+UV index,紫外線指數,3
+typhoon day off,颱風假,3
+rainy season,雨季,3
+soaked,濕透的,3
+slippery,滑的,3
+puddle,水坑,3
+landslide,土石流,3
+aftershock,餘震,3
+departure lounge,候機室,3
+overweight baggage,超重行李,3
+checked baggage,託運行李,3
+luggage tag,行李吊牌,3
+luggage cart,行李推車,3
+security check,安檢,3
+metal detector,金屬探測門,3
+immigration officer,入境審查官,3
+arrival card,入境卡,3
+visa on arrival,落地簽證,3
+entry permit,入境許可,3
+purpose of visit,入境目的,3
+length of stay,停留天數,3
+return ticket,回程票,3
+e-ticket,電子機票,3
+boarding time,登機時間,3
+final call,最後登機廣播,3
+middle seat,中間座位,3
+legroom,腿部空間,3
+overhead bin,頭頂置物櫃,3
+seat belt,安全帶,3
+tray table,餐桌板,3
+flight attendant,空服員,3
+cabin crew,機組人員,3
+landing,降落,3
+runway,跑道,3
+red-eye flight,紅眼班機,3
+direct flight,直飛班機,3
+transit passenger,過境旅客,3
+delayed,延誤的,3
+canceled flight,取消的班機,3
+standby,候補,3
+economy class,經濟艙,3
+business class,商務艙,3
+first class,頭等艙,3
+in-flight meal,機上餐點,3
+in-flight entertainment,機上娛樂,3
+airplane mode,飛航模式,3
+life jacket,救生衣,3
+oxygen mask,氧氣面罩,3
+motion sickness bag,嘔吐袋,3
+earplugs,耳塞,3
+neck pillow,頸枕,3
+eye mask,眼罩,3
+frequent flyer,常飛旅客,3
+mileage,里程數,3
+low-cost airline,廉價航空,3
+airport shuttle,機場接駁車,3
+pick-up service,接送服務,3
+check-in counter,報到櫃檯,3
+self check-in kiosk,自助報到機,3
+travel adapter,旅行轉接頭,3
+power bank,行動電源,3
+SIM card,SIM 卡,3
+roaming,漫遊,3
+pocket Wi-Fi,隨身 Wi-Fi,3
+travel agency,旅行社,3
+package tour,套裝行程,3
+tour guide,導遊,3
+backpacker,背包客,3
+solo travel,獨自旅行,3
+road trip,公路旅行,3
+honeymoon,蜜月,3
+family trip,家庭旅遊,3
+tourist trap,專坑觀光客的地方,3
+hidden gem,私房景點,3
+must-see,必看的景點,3
+off the beaten path,人煙稀少的地方,3
+bucket list,人生願望清單,3
+twin room,雙床房,3
+suite,套房,3
+family room,家庭房,3
+non-smoking room,禁菸房,3
+ocean view,海景,3
+room rate,房價,3
+per night,每晚,3
+fully booked,訂滿了,3
+early check-in,提早入住,3
+key card,房卡,3
+wake-up call,晨喚服務,3
+housekeeping,房務,3
+do not disturb,請勿打擾,3
+minibar,房內小冰箱,3
+extra bed,加床,3
+baby cot,嬰兒床（飯店）,3
+bathtub,浴缸,3
+amenities,備品、設施,3
+toiletries,盥洗用品,3
+bathrobe,浴袍,3
+laundry service,洗衣服務,3
+luggage storage,行李寄放,3
+concierge,禮賓人員,3
+bellhop,行李員,3
+receptionist,接待人員,3
+hostel,青年旅館,3
+guesthouse,小旅館,3
+dorm room,多人房,3
+resort,度假村,3
+hot spring,溫泉,3
+breakfast included,含早餐,3
+buffet,自助餐,3
+incidental charges,雜項費用,3
+security deposit,保證金,3
+cancellation policy,取消政策,3
+non-refundable,不可退款的,3
+confirmation number,確認編號,3
+book in advance,提前預訂,3
+intersection,十字路口,3
+overpass,天橋,3
+underpass,地下道,3
+one-way street,單行道,3
+within walking distance,走路就到,3
+around the corner,就在轉角,3
+day pass,一日券,3
+top up,加值,3
+ticket machine,售票機,3
+ticket gate,驗票閘門,3
+timetable,時刻表,3
+last train,末班車,3
+express train,快車,3
+local train,區間車,3
+high-speed rail,高鐵,3
+reserved seat,對號座,3
+non-reserved seat,自由座,3
+priority seat,博愛座,3
+standing room,站位,3
+sleeper train,臥鋪火車,3
+ferry,渡輪,3
+cable car,纜車,3
+tram,路面電車,3
+rental car,租來的車,3
+driver's license,駕照,3
+fill up,加滿,3
+parking space,停車位,3
+toll,過路費,3
+highway,高速公路,3
+speed limit,速限,3
+flat tire,爆胎,3
+pull over,靠邊停車,3
+hail a taxi,招計程車,3
+ride-hailing app,叫車 App,3
+keep the change,不用找了,3
+scooter,機車、滑板車,3
+helmet,安全帽,3
+bike lane,自行車道,3
+shared bike,共享單車,3
+scenic spot,風景區,3
+observation deck,觀景台,3
+old town,老城區,3
+shrine,神社,3
+cathedral,大教堂,3
+ruins,遺跡,3
+heritage site,文化遺產,3
+art gallery,美術館,3
+botanical garden,植物園,3
+national park,國家公園,3
+waterfall,瀑布,3
+hiking trail,登山步道,3
+sunrise,日出,3
+sunset,日落,3
+night view,夜景,3
+fireworks,煙火,3
+street food,街頭小吃,3
+local specialty,當地特產,3
+souvenir shop,紀念品店,3
+postcard,明信片,3
+entrance fee,門票費用,3
+opening hours,營業時間,3
+closed on Mondays,週一公休,3
+audio guide,語音導覽,3
+no photography,禁止拍照,3
+selfie stick,自拍棒,3
+photo spot,拍照景點,3
+skip the line,免排隊,3
+tax refund,退稅,3
+tax-free,免稅的,3
+currency exchange,換匯,3
+traveler,旅客,3
+pickpocket,扒手,3
+scam,詐騙,3
+lost passport,遺失護照,3
+police report,報案紀錄,3
+language barrier,語言隔閡,3
+culture shock,文化衝擊,3
+homesick,想家的,3
+jet-lagged,有時差的,3
+travel light,輕便旅行,3
+unpack,打開行李整理,3
+check the weather,查天氣,3
+book a table,訂位,3
+table for two,兩位的桌子,3
+wait list,候位名單,3
+today's special,今日特餐,3
+chef's recommendation,主廚推薦,3
+still water,無氣泡水,3
+on the side,另外放,3
+no cilantro,不要香菜,3
+less sugar,少糖,3
+no ice,去冰,3
+for here,內用,3
+to go,外帶,3
+separate checks,分開結帳,3
+my treat,我請客,3
+go Dutch,各付各的,3
+food allergy,食物過敏,3
+beach towel,海灘巾,3
+sunscreen,防曬乳,3
+snorkeling,浮潛,3
+scuba diving,水肺潛水,3
+surfing,衝浪,3
+lifeguard,救生員,3
+seashell,貝殼,3
+ski resort,滑雪場,3
+snowboard,滑雪板,3
+cruise,郵輪旅遊,3
+island hopping,跳島旅行,3
+cubicle,辦公隔間,3
+break room,茶水間,3
+conference room,會議室,3
+front office,前台部門,3
+open-plan office,開放式辦公室,3
+hot desk,共用辦公桌,3
+photocopier,影印機,3
+paper jam,卡紙,3
+ink cartridge,墨水匣,3
+shredder,碎紙機,3
+sticky note,便利貼,3
+paper clip,迴紋針,3
+highlighter,螢光筆,3
+binder,活頁夾,3
+filing cabinet,檔案櫃,3
+employee badge,員工識別證,3
+clock in,打卡上班,3
+clock out,打卡下班,3
+punch card,打卡單,3
+work from home,在家工作,3
+remote work,遠距工作,3
+hybrid work,混合辦公,3
+flexible hours,彈性工時,3
+overtime pay,加班費,3
+work overtime,加班,3
+call in sick,請病假,3
+take a day off,請一天假,3
+annual leave,特休,3
+maternity leave,產假,3
+parental leave,育嬰假,3
+personal leave,事假,3
+unpaid leave,無薪假,3
+public holiday,國定假日,3
+make-up workday,補班日,3
+out of office,不在辦公室,3
+on duty,值班中,3
+off duty,下班了,3
+on call,待命中,3
+cover for,幫⋯代班,3
+fill in for,暫代,3
+hand over,交接,3
+handover notes,交接筆記,3
+job title,職稱,3
+job description,工作內容說明,3
+new hire,新進員工,3
+intern,實習生,3
+part-timer,兼職人員,3
+full-time,全職的,3
+temp,臨時人員,3
+freelancer,自由工作者,3
+team lead,組長,3
+department head,部門主管,3
+direct report,直屬部屬,3
+higher-ups,高層,3
+branch office,分公司,3
+human resources,人力資源部,3
+general affairs,總務,3
+IT support,資訊支援,3
+help desk,服務台,3
+front line,第一線,3
+back office,後勤部門,3
+onboarding,新人到職流程,3
+orientation,新人訓練,3
+probation period,試用期,3
+performance review,績效考核,3
+pay raise,加薪,3
+pay cut,減薪,3
+year-end bonus,年終獎金,3
+payday,發薪日,3
+pay slip,薪資單,3
+take-home pay,實領薪水,3
+starting salary,起薪,3
+benefits package,福利方案,3
+company trip,員工旅遊,3
+year-end party,尾牙,3
+team building,團隊凝聚活動,3
+get promoted,升遷,3
+get laid off,被裁員,3
+get fired,被開除,3
+hand in my notice,提出辭呈,3
+two weeks' notice,兩週前的離職預告,3
+job hunting,找工作,3
+job opening,職缺,3
+job offer,錄取通知,3
+cover letter,求職信,3
+career change,轉換跑道,3
+side job,副業,3
+headhunter,獵人頭,3
+work-life balance,工作與生活平衡,3
+burnout,職業倦怠,3
+workaholic,工作狂,3
+office politics,辦公室政治,3
+micromanage,事事都要管,3
+dress down,穿得較休閒,3
+casual Friday,便服星期五,3
+agenda item,議程項目,3
+meeting minutes,會議紀錄,3
+take notes,做筆記,3
+action items,待辦事項,3
+follow-up,後續追蹤,3
+kick-off meeting,啟動會議,3
+weekly meeting,週會,3
+one-on-one,一對一面談,3
+stand-up meeting,站立會議,3
+conference call,電話會議,3
+video call,視訊通話,3
+share my screen,分享螢幕,3
+on mute,靜音中,3
+unmute,取消靜音,3
+bad connection,連線不良,3
+breaking up,聲音斷斷續續,3
+dial in,撥入會議,3
+push back,延後,3
+move up,提前,3
+run over,超過時間,3
+wrap up,收尾,3
+go over,仔細看過,3
+sort out,處理好,3
+follow up on,追蹤後續,3
+get back to,回覆（某人）,3
+touch base,聯絡一下,3
+keep me posted,有消息跟我說,3
+keep in the loop,讓⋯掌握最新狀況,3
+loop in,把⋯拉進討論,3
+reach out,主動聯絡,3
+circle back,之後再回來討論,3
+on the same page,有共識,3
+pitch an idea,提案,3
+give feedback,給回饋,3
+sign off on,核准,3
+green light,批准,3
+heads-up,事先提醒,3
+as soon as possible,盡快,3
+by the end of the day,今天下班前,3
+at your earliest convenience,在你方便時盡早,3
+for your reference,供你參考,3
+please find attached,請見附件,3
+cc,副本,3
+bcc,密件副本,3
+reply all,全部回覆,3
+inbox,收件匣,3
+spam folder,垃圾郵件匣,3
+out-of-office reply,不在辦公室的自動回覆,3
+subject line,信件主旨,3
+typo,打錯字,3
+proofread,校對,3
+final version,最終版本,3
+hard copy,紙本,3
+soft copy,電子檔,3
+shared folder,共用資料夾,3
+back up,備份,3
+spreadsheet,試算表,3
+slide deck,簡報檔,3
+pie chart,圓餅圖,3
+bar chart,長條圖,3
+bullet point,條列重點,3
+handout,講義,3
+laser pointer,雷射筆,3
+projector,投影機,3
+Q and A session,問答時間,3
+keynote speaker,主講人,3
+trade show,商展,3
+booth,攤位,3
+leaflet,傳單,3
+small talk,閒聊,3
+icebreaker,破冰活動,3
+networking event,交流活動,3
+exchange business cards,交換名片,3
+client visit,拜訪客戶,3
+site visit,實地訪查,3
+swamped,忙翻了,3
+tied up,忙得抽不開身,3
+have a lot on my plate,手上事情很多,3
+on track,照進度進行,3
+on hold,暫緩,3
+in progress,進行中,3
+up in the air,還沒決定,3
+last-minute,最後一刻的,3
+tight deadline,很趕的期限,3
+meet a deadline,趕上期限,3
+miss a deadline,錯過期限,3
+extend the deadline,延長期限,3
+rush job,急件,3
+top priority,第一優先,3
+to-do list,待辦清單,3
+multitask,同時處理多件事,3
+prioritize,排定優先順序,3
+take over,接手,3
+pitch in,一起幫忙,3
+step up,站出來承擔,3
+go the extra mile,多付出一點,3
+pull an all-nighter,熬夜趕工,3
+burn the midnight oil,挑燈夜戰,3
+coffee run,去買咖啡,3
+slack off,偷懶,3
+cut corners,偷工減料,3
+drop the ball,搞砸、出包,3
+mess up,搞砸,3
+double-check,再確認一次,3
+start from scratch,從頭開始,3
+back to square one,回到原點,3
+think outside the box,跳脫框架思考,3
+learn the ropes,學會訣竅,3
+get the hang of,抓到訣竅,3
+hit the ground running,一上手就全力衝刺,3
+win-win,雙贏的,3
+game plan,行動計畫,3
+ballpark figure,粗估數字,3
+bottom line,最終結果、盈虧,3
+big picture,整體情況,3
+red tape,繁瑣的手續,3
+paperwork,文書作業,3
+rubber stamp,橡皮圖章,3
+expense report,費用報銷單,3
+petty cash,零用金,3
+purchase request,請購單,3
+walk-in,未預約的客人,3
+regular customer,常客,3
+customer complaint,客訴,3
+after-sales service,售後服務,3
+hotline,專線,3
+put someone through,幫⋯轉接,3
+hold the line,電話先別掛,3
+leave a message,留言,3
+extension number,分機號碼,3
+wrong number,打錯電話,3
+voicemail,語音信箱,3
+busy signal,忙線,3
+log in,登入,3
+log out,登出,3
+sign up,註冊、報名,3
+verification code,驗證碼,3
+reset my password,重設密碼,3
+two-factor authentication,雙重驗證,3
+screenshot,螢幕截圖,3
+screen time,螢幕使用時間,3
+home screen,主畫面,3
+notification,通知,3
+pop-up,彈出視窗,3
+app update,App 更新,3
+storage space,儲存空間,3
+low battery,電量不足,3
+out of battery,沒電了,3
+charging cable,充電線,3
+wireless charger,無線充電器,3
+earbuds,入耳式耳機,3
+speaker,喇叭、講者,3
+touchscreen,觸控螢幕,3
+cracked screen,螢幕裂了,3
+phone case,手機殼,3
+screen protector,螢幕保護貼,3
+data plan,上網方案,3
+unlimited data,上網吃到飽,3
+hotspot,熱點,3
+no reception,沒訊號,3
+Wi-Fi password,Wi-Fi 密碼,3
+go offline,離線,3
+lag,延遲、卡頓,3
+frozen,當機的、結冰的,3
+restart,重新啟動,3
+shut down,關機、停業,3
+unplug,拔掉插頭,3
+troubleshoot,排除故障,3
+glitch,小故障,3
+bug,程式錯誤、蟲,3
+browser,瀏覽器,3
+bookmark,書籤,3
+search engine,搜尋引擎,3
+scroll down,往下滑,3
+swipe left,往左滑,3
+zoom in,放大,3
+zoom out,縮小,3
+copy and paste,複製貼上,3
+drag and drop,拖放,3
+attachment,附件,3
+file format,檔案格式,3
+compress,壓縮,3
+cloud storage,雲端儲存,3
+sync,同步,3
+delete,刪除,3
+recycle bin,資源回收筒,3
+group chat,群組聊天,3
+voice message,語音訊息,3
+sticker,貼圖、貼紙,3
+emoji,表情符號,3
+read receipt,已讀標記,3
+leave on read,已讀不回,3
+unfollow,取消追蹤,3
+go viral,爆紅,3
+trending,熱門的,3
+hashtag,主題標籤,3
+influencer,網紅,3
+livestream,直播,3
+subscriber,訂閱者,3
+content creator,內容創作者,3
+comment section,留言區,3
+clickbait,騙點閱的標題,3
+fake news,假新聞,3
+phishing,釣魚詐騙,3
+online shopping,網購,3
+add to cart,加入購物車,3
+wish list,願望清單,3
+customer review,顧客評價,3
+five-star rating,五星評價,3
+smart watch,智慧手錶,3
+dash cam,行車紀錄器,3
+drone,空拍機,3
+voice assistant,語音助理,3
+facial recognition,臉部辨識,3
+fingerprint,指紋,3
+QR code,QR 碼,3
+you bet,當然,3
+fair enough,有道理,3
+that makes sense,說得通,3
+I'm not sure,我不確定,3
+I have no idea,我完全不知道,3
+beats me,我也不知道,3
+it slipped my mind,我忘了,3
+speaking of which,說到這個,3
+in that case,那樣的話,3
+as far as I know,就我所知,3
+if you ask me,依我看,3
+believe it or not,信不信由你,3
+long story short,長話短說,3
+the thing is,問題是,3
+what a coincidence,真巧,3
+what a relief,鬆了一口氣,3
+what a shame,真可惜,3
+good for you,真為你高興,3
+you deserve it,這是你應得的,3
+I'm all ears,我洗耳恭聽,3
+count me in,算我一份,3
+I'll pass,我就不用了,3
+rain check,改天再約,3
+I'm on my way,我在路上了,3
+running a bit late,會晚到一點,3
+no rush,不急,3
+hang in there,撐著點,3
+give it a shot,試試看,3
+go for it,放手去做吧,3
+it's worth a try,值得一試,3
+better safe than sorry,小心為上,3
+easier said than done,說比做容易,3
+not my cup of tea,不是我的菜,3
+once in a blue moon,很少、難得一次,3
+cost an arm and a leg,貴得要命,3
+break the ice,打破僵局,3
+hit it off,一見如故,3
+lose touch,失去聯絡,3
+stand someone up,放鴿子,3
+bail on,臨時爽約,3
+make up,和好、編造,3
+fall out with,和⋯鬧翻,3
+have a crush on,暗戀,3
+ask someone out,約⋯出去,3
+blind date,相親、盲目約會,3
+get engaged,訂婚,3
+get married,結婚,3
+wedding banquet,喜宴,3
+red envelope,紅包,3
+in-laws,姻親,3
+mother-in-law,岳母、婆婆,3
+sibling,兄弟姊妹,3
+only child,獨生子女,3
+stepmother,繼母,3
+grandchild,孫子女,3
+family reunion,家族團聚,3
+Lunar New Year,農曆新年,3
+Mid-Autumn Festival,中秋節,3
+Dragon Boat Festival,端午節,3
+tomb sweeping,掃墓,3
+lantern,燈籠,3
+firecracker,鞭炮,3
+bring up a child,養育小孩,3
+well-behaved,乖巧的,3
+naughty,頑皮的,3
+tantrum,鬧脾氣,3
+bedtime story,床邊故事,3
+kindergarten,幼兒園,3
+elementary school,小學,3
+cram school,補習班,3
+tuition,學費,3
+scholarship,獎學金,3
+midterm,期中考,3
+final exam,期末考,3
+pop quiz,隨堂小考,3
+report card,成績單,3
+homework,回家作業,3
+parent-teacher meeting,親師座談會,3
+summer vacation,暑假,3
+graduation ceremony,畢業典禮,3
+over the moon,樂翻了,3
+in a good mood,心情好,3
+in a bad mood,心情不好,3
+stressed out,壓力很大,3
+fed up,受夠了,3
+freak out,嚇壞、抓狂,3
+burst into tears,突然哭出來,3
+crack up,大笑,3
+get on my nerves,讓我很煩,3
+drive me crazy,把我逼瘋,3
+let off steam,發洩情緒,3
+cool off,冷靜下來,3
+cheer someone up,幫⋯打氣,3
+feel down,心情低落,3
+feel left out,覺得被冷落,3
+butterflies in my stomach,緊張得胃在翻,3
+homebody,宅在家的人,3
+outgoing,外向的,3
+easygoing,隨和的,3
+laid-back,悠哉的,3
+down-to-earth,踏實的,3
+open-minded,心胸開闊的,3
+moody,情緒化的,3
+bossy,愛指使人的,3
+nosy,愛管閒事的,3
+talkative,話多的,3
+thoughtful,體貼的,3
+absent-minded,心不在焉的,3
+short-tempered,脾氣暴躁的,3
+two-faced,雙面人的,3
+stingy,小氣的,3
+show off,炫耀,3
+brag,吹噓,3
+gossip,八卦,3
+white lie,善意的謊言,3
+post office,郵局,3
+registered mail,掛號信,3
+express delivery,快遞,3
+zip code,郵遞區號,3
+return address,寄件人地址,3
+sign for a package,簽收包裹,3
+pick-up notice,領件通知,3
+bank teller,銀行櫃員,3
+take a number,抽號碼牌,3
+open an account,開戶,3
+passbook,存摺,3
+debit card,簽帳金融卡,3
+annual fee,年費,3
+fill out a form,填表格,3
+ID card,身分證,3
+photocopy,影本,3
+trim,修剪,3
+bangs,瀏海,3
+perm,燙髮,3
+dye my hair,染頭髮,3
+hair salon,髮廊,3
+manicure,修指甲,3
+dry cleaning,乾洗,3
+alteration,修改（衣服）,3
+repair shop,維修店,3
+warranty card,保固卡,3
+under warranty,在保固期內,3
+spare key,備用鑰匙,3
+lost and found office,失物招領中心,3
+recycling,資源回收,3
+garbage truck,垃圾車,3
+neighborhood,社區、鄰近地區,3
+community center,社區活動中心,3
+city hall,市政府,3
+fire station,消防局,3
+police station,警察局,3
+pet hospital,動物醫院,3
+vet,獸醫,3
+leash,牽繩,3
+litter box,貓砂盆,3
+stray dog,流浪狗,3
+mosquito bite,蚊子叮咬,3
+insect repellent,防蚊液,3
+cockroach,蟑螂,3
+ant,螞蟻,3
+fruit fly,果蠅,3
+air freshener,芳香劑,3
+scented candle,香氛蠟燭,3
+storage box,收納箱,3
+shoe polish,鞋油,3
+sewing kit,針線包,3
+safety pin,安全別針,3
+duct tape,大力膠帶,3
+screwdriver,螺絲起子,3
+wrench,扳手,3
+first-aid kit,急救箱,3
+fire extinguisher,滅火器,3
+smoke detector,煙霧偵測器,3
+evacuation route,逃生路線,3
+assembly point,集合地點,3
+fire drill,消防演習,3
+night shift allowance,夜班津貼,3
+meal allowance,伙食津貼,3
+transportation allowance,交通津貼,3
+business expense,公務支出,3
+company car,公務車,3
+parking permit,停車證,3
+visitor pass,訪客證,3
+sign in,簽到、登入,3
+reception desk,接待櫃台,3
+meeting invite,會議邀請,3
+calendar invite,行事曆邀請,3
+time slot,時段,3
+double-booked,時間撞期的,3
+time zone,時區,3
+working hours,上班時間,3
+lunch meeting,午餐會議,3
+business lunch,商務午餐,3
+coffee chat,咖啡閒聊,3
+farewell party,歡送會,3
+welcome party,迎新會,3
+group photo,團體照,3
+window display,櫥窗陳列,3
+price list,價目表,3
+quote request,詢價單,3
+lead time,交貨前置時間,3
+bulk order,大量訂單,3
+rush order,急單,3
+back order,缺貨待補的訂單,3
+shipping label,出貨標籤,3
+packing list,裝箱單,3
+loading dock,卸貨區,3
+forklift,堆高機,3
+pallet,棧板,3
+stockroom,庫房,3
+shelf life,保存期限（商品）,3
+best before,最佳賞味期限,3
+drive-through,得來速,3
+food court,美食街,3
+rooftop bar,頂樓酒吧,3
+happy hour,優惠時段,3
+last order,最後點餐,3
+corkage fee,開瓶費,3
+cover charge,入場費（酒吧、餐廳）,3
+booster seat,兒童加高座椅,3
+high chair,兒童餐椅,3
+kids' menu,兒童餐,3
+nursing room,哺乳室,3
+changing table,尿布台,3
+family restroom,親子廁所,3
+baby carrier,嬰兒揹帶,3
+car seat,汽車安全座椅,3
+sandbox,沙坑,3
+picture book,繪本,3
+building blocks,積木,3
+stuffed animal,絨毛玩偶,3
+bib,圍兜,3
+sippy cup,學習杯,3
+teething,長牙,3
+potty training,如廁訓練,3
+nap time,午睡時間,3
+screen-free,不看螢幕的,3
+playdate,小孩的玩伴約會,3
+hand-me-downs,別人穿過留下的衣服,3
+growth spurt,快速長高期,3
+terrible twos,兩歲的叛逆期,3
+peekaboo,躲貓貓（遮臉遊戲）,3
+hide-and-seek,捉迷藏,3
+piggyback ride,揹著走,3
+tuck in,幫⋯蓋好被子,3
+lullaby,搖籃曲,3
+visa waiver,免簽證,4
+quarantine,檢疫、隔離,4
+customs duty,關稅,4
+prohibited items,違禁品,4
+excess baggage fee,行李超重費,4
+connecting gate,轉機登機門,4
+disembark,下機、下船,4
+boarding priority,優先登機,4
+code-share flight,共掛班號航班,4
+travel advisory,旅遊警示,4
+per diem,每日出差津貼,4
+business trip,出差,4
+accommodation,住宿,4
+complimentary upgrade,免費升等,4
+no-show,訂了沒到,4
+blackout dates,不適用日期,4
+breathtaking,令人屏息的,4
+overrated,名過其實的,4
+touristy,觀光客很多的,4
+getaway,短期度假,4
+staycation,在地度假,4
+wanderlust,旅行的渴望,4
+workflow,工作流程,4
+turnaround time,處理時間,4
+deliverable,交付成果,4
+milestone,里程碑,4
+cross-functional,跨部門的,4
+alignment,共識、對齊,4
+buy-in,支持、認同,4
+pushback,反對聲音,4
+escalation,上報,4
+workaround,變通辦法,4
+quick fix,應急辦法,4
+pain point,痛點,4
+best practice,最佳做法,4
+standard operating procedure,標準作業流程,4
+key performance indicator,關鍵績效指標,4
+headcount,人力編制,4
+attrition,人員流失,4
+severance pay,資遣費,4
+non-compete clause,競業條款,4
+confidentiality agreement,保密協議,4
+conflict of interest,利益衝突,4
+whistleblower,吹哨者,4
+downsizing,縮編,4
+restructuring,組織重整,4
+relocation,調派、搬遷,4
+secondment,借調,4
+sabbatical,長假、進修假,4
+mentorship,師徒指導,4
+upskill,提升技能,4
+career ladder,職涯階梯,4
+glass ceiling,玻璃天花板,4
+pecking order,階級順序,4
+chain of command,指揮體系,4
+sign-off,簽核,4
+pending approval,等待核准,4
+on a need-to-know basis,只告知必要的人,4
+off the record,非正式、不公開,4
+by the book,照規定來,4
+across the board,全面地,4
+in the pipeline,進行中、規劃中,4
+low-hanging fruit,容易達成的目標,4
+move the needle,帶來明顯成效,4
+deep dive,深入探討,4
+ramp up,提高、加速,4
+phase out,逐步淘汰,4
+roll out,推出、上線,4
+scale back,縮減,4
+iron out,解決（細節問題）,4
+hammer out,敲定,4
+touch upon,稍微提到,4
+weigh in,發表意見,4
+take the lead,帶頭,4
+pass the buck,推卸責任,4
+throw under the bus,出賣、甩鍋給,4
+jump through hoops,過關斬將,4
+keep a low profile,保持低調,4
+rock the boat,興風作浪,4
+toe the line,守規矩,4
+procrastinate,拖延,4
+juggle,同時兼顧,4
+commute time,通勤時間,4
+errand,差事,4
+chore,家務雜事,4
+declutter,清掉雜物,4
+minimalist,極簡主義者,4
+thrifty,精打細算的,4
+impulse buy,衝動購物,4
+buyer's remorse,買了就後悔,4
+live paycheck to paycheck,當月光族,4
+nest egg,儲備金、老本,4
+down payment,頭期款,4
+out-of-pocket,自掏腰包的,4
+hassle,麻煩事,4
+inconvenience,不便,4
+nuisance,討厭的人事物,4
+pet peeve,特別受不了的事,4
+deal breaker,無法接受的條件,4
+last resort,最後手段,4
+rule of thumb,經驗法則,4
+silver lining,一線希望,4
+blessing in disguise,因禍得福,4
+comfort zone,舒適圈,4
+learning curve,學習曲線,4
+peer pressure,同儕壓力,4
+sleep-deprived,睡眠不足的,4
+well-being,身心健康,4
+mindfulness,正念,4
+picky,挑剔的,4
+gullible,容易受騙的,4
+tactful,說話得體的,4
+blunt,直言不諱的,4
+resourceful,足智多謀的,4
+hectic,忙亂的,4
+nerve-racking,令人緊張的,4
+mind-blowing,令人大開眼界的,4
+heartwarming,暖心的,4
+bittersweet,苦樂參半的,4
+second-guess,事後懷疑,4
+sugarcoat,粉飾,4
+beat around the bush,拐彎抹角,4
+get to the point,講重點,4
+read between the lines,聽出弦外之音,4
+take it with a grain of salt,半信半疑,4
+give the benefit of the doubt,姑且相信,4
+bite off more than you can chew,貪多嚼不爛,4
+burn bridges,自斷後路,4
+sit on the fence,保持中立、觀望,4
+play it by ear,見機行事,4
+cut someone some slack,對⋯寬容一點,4
+get cold feet,臨陣退縮,4
+pull strings,靠關係,4
+call the shots,作主,4
+turn a blind eye,睜一隻眼閉一隻眼,4
+let the cat out of the bag,說溜嘴,4
+the elephant in the room,大家避而不談的問題,4
+a tough nut to crack,難纏的問題,4
+childproof,防止兒童開啟的,4
+milestone moment,重要的成長時刻,4
+sibling rivalry,手足競爭,4
+separation anxiety,分離焦慮,4
+positive reinforcement,正向鼓勵,4
+time-out,暫停反省時間,4
+serendipity,意外的好運,5
+idiosyncrasy,個人怪癖,5
+conundrum,難題,5
+faux pas,失禮的行為,5
+pet project,特別偏愛的計畫,5
+red herring,轉移注意力的東西,5
+double-edged sword,雙面刃,5
+moot point,無實際意義的爭論點,5
+sticking point,爭執點,5
+foregone conclusion,早已注定的結果,5
+uncharted territory,未知的領域,5
+tip of the iceberg,冰山一角,5
+drop in the bucket,杯水車薪,5
+writing on the wall,不祥的預兆,5
+cut to the chase,直接說重點,5
+err on the side of caution,寧可謹慎一點,5
+steer clear of,避開,5
+bend over backwards,竭盡全力,5
+throw in the towel,認輸放棄,5
+run-of-the-mill,很普通的,5
+tongue-in-cheek,半開玩笑的,5
+off the cuff,即興的,5
+wishy-washy,優柔寡斷的,5
+standoffish,冷淡不易親近的,5
+aloof,冷漠疏遠的,5
+frazzled,疲憊不堪的,5
+jaded,厭倦的,5
+ramshackle,搖搖欲墜的,5
+labyrinthine,像迷宮一樣的,5
+layperson,外行人,5
+stopgap,權宜之計,5
+backhanded compliment,明褒暗貶,5
