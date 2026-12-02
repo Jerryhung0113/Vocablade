@@ -282,10 +282,11 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 @keyframes mbbg{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
 .mbimg{width:min(56vw,240px);height:min(56vw,240px);object-fit:contain;image-rendering:pixelated;animation:mbpop .5s cubic-bezier(.3,1.6,.5,1) both,mbshake .14s ease-in-out .5s 6 alternate;position:relative;z-index:2}
 .mbfx.dad{animation-duration:4.3s}
-.mbfx.dad .mbimg{animation:mbpop .5s cubic-bezier(.3,1.6,.5,1) both,mbshake .14s ease-in-out .5s 6 alternate,mbaway .35s ease-in 1.75s forwards}
+.mbfx.dad .mbimg{animation:mbpop .5s cubic-bezier(.3,1.6,.5,1) both,mbshake .14s ease-in-out .5s 6 alternate,mbhide .45s ease-in-out 1.75s forwards}
 .mbfx.dad .mbslash{animation-delay:3.55s}
 .mbfx.dad .mbflash{animation-delay:3.6s}
-@keyframes mbaway{to{opacity:0;transform:scale(.4) translateY(-40px)}}
+/* 米寶 does not leave: she shrinks and tucks in behind 爸比, peeking out at his side. */
+@keyframes mbhide{to{transform:translate(-34%,44%) scale(.5)}}
 .mbdad{position:absolute;left:50%;top:46%;width:min(52vw,220px);height:min(75vw,318px);transform:translate(-50%,-50%);z-index:3;pointer-events:none}
 .mbdad img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;opacity:0}
 .mbdad .d1{animation:mbdin .45s cubic-bezier(.3,1.5,.5,1) 2.05s both,mbdoff .01s linear 2.95s forwards}
@@ -712,7 +713,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="b4fe597d9059";
+const BUILD="818ca5ca65ba";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
