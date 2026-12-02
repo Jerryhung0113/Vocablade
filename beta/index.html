@@ -367,6 +367,14 @@ html.fit .btop .stage.bossf .px.boss{height:calc(var(--sh) - 6px);max-width:calc
 html.fit .btop .stage.big.bossf #hero .px{height:calc(var(--sh)*0.32)}
 html.fit .btop .stage.big.bossf .px.boss{height:calc(var(--sh) - 12px);max-width:calc(100vw - 60px - var(--sh)*0.27)}
 html.fit .btop .stage.big.bossf.fly .px.boss{max-width:calc(100vw - 88px);object-position:right 15%}
+/* 吞天巨鯨 is very wide: the hero is drawn smaller there so the whale reads as huge and the two never overlap. */
+html.fit .btop .stage.bossf.whale #hero .px{height:calc(var(--sh)*0.27)}
+html.fit .btop .stage.big.bossf.whale #hero .px{height:calc(var(--sh)*0.22)}
+/* Boss fights: the hero is small and pinned to the left, so 阿粉 cheering beside him takes a much smaller step than in normal fights. */
+html.fit .btop .stage.bossf #hero.cheer{margin-left:calc(var(--sh)*0.27)}
+html.fit .btop .stage.bossf .gcheer{left:calc(var(--sh)*-0.28)}
+html.fit .btop .stage.bossf.whale #hero.cheer{margin-left:calc(var(--sh)*0.19)}
+html.fit .btop .stage.bossf.whale .gcheer{left:calc(var(--sh)*-0.2)}
 html.fit .btop .stage .px{height:calc(var(--sh) - 28px)}
 html.fit .btop .stage .px.boss{height:calc(var(--sh) - 14px)}
 html.fit .btop .stage svg{height:calc(var(--sh) - 30px)}
@@ -690,7 +698,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="2ceca7f3e9d7";
+const BUILD="1460dc17c5d1";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1291,7 +1299,7 @@ function battleTop(e,info,big){
   return '<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
    +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,S())+'/'+S()+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
-   +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf"+(FLY.indexOf(e.name)>=0?" fly":""):"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor'+(B&&B.gx2?' cheer':'')+'" id="hero">'+(B&&B.gx2?cheerHtml():'')+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
+   +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf"+(FLY.indexOf(e.name)>=0?" fly":"")+(e.name==="吞天巨鯨"?" whale":""):"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor'+(B&&B.gx2?' cheer':'')+'" id="hero">'+(B&&B.gx2?cheerHtml():'')+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
    +'</div>';
 }
 /* Ready screen: shown when a battle begins. Nothing is timed until the player taps the button, so they can look at the scene first. */
