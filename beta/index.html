@@ -182,7 +182,17 @@ html.fit .btn{min-height:46px;padding:8px 16px}
 @keyframes breathe{0%,100%{transform:scale(1,1) rotate(0)}50%{transform:scale(1.015,1.035) rotate(-1.2deg)}}
 .dragon .lt{position:absolute;left:19%;top:33%;font:700 13px var(--mono);font-style:normal;opacity:0;pointer-events:none;text-shadow:0 0 6px currentColor;animation:spit 3.8s linear infinite}
 @keyframes spit{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.4)}12%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.25)}}
-@media (prefers-reduced-motion: reduce){.dragon,.dragon .title-art,.dragon .lt{animation:none}}
+/* Title: time dragon in three layers (two wings behind the body) so the clock wings can flap. */
+.tdbox{position:relative;display:inline-block;transform-origin:50% 100%;animation:breathe 2.8s ease-in-out infinite;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
+.dragon .tdbox .title-art{animation:none;filter:none;display:block}
+.dragon .tdbox .tdb{position:relative}
+.dragon .tdbox .tdw{position:absolute;left:0;top:0}
+.dragon .tdbox .tdl{transform-origin:39% 39.5%;animation:flapL 1.7s ease-in-out infinite}
+.dragon .tdbox .tdr{transform-origin:61% 39.5%;animation:flapR 1.7s ease-in-out infinite}
+@keyframes flapL{0%,100%{transform:rotate(-6deg)}45%{transform:rotate(9deg)}}
+@keyframes flapR{0%,100%{transform:rotate(6deg)}45%{transform:rotate(-9deg)}}
+.dragon.td .lt{left:38%;top:21%}
+@media (prefers-reduced-motion: reduce){.dragon,.dragon .title-art,.dragon .lt,.tdbox,.dragon .tdbox .tdw{animation:none}}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .stats .row{font-size:14px}
 .btn.b3{padding:8px 4px;font-size:14px;white-space:nowrap}
@@ -400,12 +410,12 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261202f";
+const ART_V="20261202g";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=[].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
+  const all=[].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)),["title_td_body","title_td_wing_l","title_td_wing_r"]);
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
   all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
@@ -809,11 +819,13 @@ function wire(keep){
   if(!keep)window.scrollTo(0,0);
 }
 
+/* The VOCABLADE letters the title dragon breathes out. */
+function titleLetters(){return "VOCABLADE".split("").map((c,i)=>'<i class="lt" style="--dx:'+(-34-((i*37)%46))+'px;--dy:'+(-46+((i*29)%62))+'px;--r:'+(((i*53)%70)-35)+'deg;animation-delay:'+(i*0.42).toFixed(2)+'s;color:'+["#ffd76a","#ff8fb0","#8fd0ff","#b7f08c"][i%4]+'">'+c+'</i>').join("")}
 function title(){fit(1);sceneFx();fixRun(M.run);
   stopT();tk++;R=null;B=null;
   const wn=Object.keys(M.wrong).length;
   app.innerHTML='<h1>Vocablade'+(BETA?' <span class="mini" style="vertical-align:middle">測試版</span>':'')+'</h1><p class="sub">用英文單字斬怪的 Roguelike。</p>'
-   +'<div class="mon">'+(hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+"VOCABLADE".split("").map((c,i)=>'<i class="lt" style="--dx:'+(-34-((i*37)%46))+'px;--dy:'+(-46+((i*29)%62))+'px;--r:'+(((i*53)%70)-35)+'deg;animation-delay:'+(i*0.42).toFixed(2)+'s;color:'+["#ffd76a","#ff8fb0","#8fd0ff","#b7f08c"][i%4]+'">'+c+'</i>').join("")+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
+   +'<div class="mon">'+(hasArt("title_td_body")&&hasArt("title_td_wing_l")&&hasArt("title_td_wing_r")?'<span class="dragon td"><span class="tdbox"><img class="px title-art tdw tdl" src="'+artUrl("title_td_wing_l")+'" alt=""><img class="px title-art tdw tdr" src="'+artUrl("title_td_wing_r")+'" alt=""><img class="px title-art tdb" src="'+artUrl("title_td_body")+'" alt="時之龍"></span>'+titleLetters()+'</span>':hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+titleLetters()+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
    +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+STEPS:'還沒挑戰')+'</span></div></div>'
    +'<div class="list">'+(M.run?'<button class="btn res2" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,STEPS)+'/'+STEPS+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn'+(M.run?' ghost':'')+'" id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost" id="end">無限迴廊</button></div>'
