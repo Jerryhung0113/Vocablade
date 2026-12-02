@@ -511,7 +511,7 @@ function ico(id,sz){const af=ART_ICON[id];if(hasArt(af)){const z=Math.max(24,(sz
 function heroSvg(col){return '<svg viewBox="0 0 80 110" width="84" height="116" role="img" aria-label="你的角色"><path d="M58 20 L74 4 L77 7 L62 24 Z" fill="#e3efe6"/><path d="M56 22 L64 30" stroke="#e2b659" stroke-width="4" stroke-linecap="round"/><path d="M14 104 V66 a22 22 0 0 1 44 0 V104 Z" fill="'+col+'"/><path d="M52 66 L62 28" stroke="'+col+'" stroke-width="9" stroke-linecap="round"/><circle cx="36" cy="30" r="17" fill="#f1d3b3"/><path d="M19 28 a17 17 0 0 1 34 0 Z" fill="#2b3a3c"/><circle cx="41" cy="33" r="2.4" fill="#10201f"/><circle cx="30" cy="33" r="2.4" fill="#10201f"/><path d="M28 82 h16 M28 90 h16" stroke="#10201f" stroke-width="2.5" opacity=".35" stroke-linecap="round"/></svg>'}
 const FLY=["吞天巨鯨","災厄黑天鵝","黃金智龍","時之龍"]; /* wide bosses: float in the upper middle instead of standing on the ground */
 const BOSS=["末日曆魔","四臂書魔","稅吏巨像","審判黑騎士","三盾機兵","吞天巨鯨","災厄黑天鵝","黃金智龍","三首魔龍","斷罪者","古樹精靈","鏡之女王","時之龍"];
-const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],judge:["審判之劍","你每答錯一次，牠下一次攻擊的傷害加倍；連續答錯會一直疊加，答對才恢復"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],ink:["墨跡","只出英翻中"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["貪婪","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],
+const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受到的傷害 -1"],judge:["審判之劍","你每答錯一次，牠下一次攻擊的傷害 +50%；連續答錯會一直疊加，答對才恢復"],rev:["反轉","只出中翻英"],col:["搭配詞","只出搭配詞題"],ink:["墨跡","只出英翻中"],rage:["狂暴","你每答錯一次，牠的攻擊 +1"],gram:["文法","只出文法題"],mud:["泥沼","你的連擊加成無效"],fat:["貪婪","生命比較多，打倒後金幣加倍"],steal:["偷竊","你每答錯一次，偷走 5 金幣"],
  retry:["黏人","答錯的那一題會馬上再考一次"],regen:["再生","每 3 回合回復 4 生命"],slow:["慢吞吞","作答時間 +3 秒，但生命多三成五"],hoard:["囤積","開場偷走你 10 金幣，打倒牠還你 20"],staple:["釘住","你答錯後，下一次攻擊傷害減半"],undead:["打不死","生命多七成，但攻擊 -2"],
  jam:["迷霧","每題隨機遮住一個選項的後半段"],punch:["催促","超過一半時間才答對，傷害減半"],updown:["上上下下","攻擊力每回合在高、低之間切換"],tax:["吸金","你每攻擊一次，扣 1 金幣"],inflate:["膨脹","每過一回合攻擊 +1"],swing:["波動","你受到的傷害隨機變成一半或 1.5 倍"],lock:["封印","只出 8 個字母以上的長單字"],spam:["轟炸","你每連續答對一題，下一題時間再少 1 秒（最多 4 秒），答錯才重置"],
  shred:["粉碎","你答錯時，隨機一件道具在這場戰鬥失效"],revive:["復活","被打倒時復活一次，回復三成生命"],copy:["分身","生命剩一半時回復一半生命（一次）"],chain:["連環問","要連續答對 2 題才打得出傷害，第 2 題傷害 1.5 倍"],trap:["幻象","錯誤選項都是長得很像的字"],target:["倒數","5 回合內沒打倒，攻擊加倍"],
@@ -698,7 +698,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="2e73b2b6380b";
+const BUILD="4e5e30dd048d";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -848,8 +848,8 @@ function saveRun(){if(R&&R.dev)return;try{M.run=JSON.parse(JSON.stringify(Object
 function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
 function has(id){return R.relics.indexOf(id)>=0&&!(B&&B.off&&B.off.indexOf(id)>=0)}
 function ht(e,k){return !!e&&(e.trait===k||e.trait2===k)}
-/* What the monster's next hit will do. 審判之劍 (judge): e.jx doubles with every wrong answer in a row and goes back to 1 on a right answer. */
-function nextHit(e){return e.atk*(ht(e,"judge")?(e.jx||1):1)}
+/* What the monster's next hit will do. 審判之劍 (judge): e.jx counts wrong answers in a row; each one adds half of its attack to the next hit (10, 15, 20, 25 ...). A right answer sets it back to 0. */
+function nextHit(e){return ht(e,"judge")?Math.round(e.atk*(1+0.5*(e.jx||0))):e.atk}
 function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
 function curse(k){return R&&R.curses?R.curses.filter(x=>x===k).length:0}
 function heal(n){R.hp=Math.min(R.maxhp,R.hp+n)}
@@ -1440,7 +1440,7 @@ function answer(k){
   app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
   const sk=document.getElementById("skip");if(sk)sk.remove();
   if(good){
-    B.combo++;R.pstreak=(R.pstreak||0)+1;noteRight(q);if(e.jx>1)e.jx=1;
+    B.combo++;R.pstreak=(R.pstreak||0)+1;noteRight(q);if(e.jx)e.jx=0;
     let dmg=Math.max(1,R.atk-(B.drain||0))*(B.gx2?2:1)+(ht(e,"mud")?0:Math.min(B.combo-1,has("energy")?8:5)*((has("glove")?2:1)+(cid()==="mkt"?1:0)));
     if(has("stone")&&B.hits===0)dmg+=3;
     const crit=el<=(has("glasses")?4.5:2.5);
@@ -1491,7 +1491,7 @@ function answer(k){
     else if(has("redpen")&&Math.random()<0.3){msg+="赦免之筆幫你擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(ht(e,"sleepy")&&B.turn<=2){msg+=e.name+"還在睡，沒有攻擊。"}
     else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):nextHit(e);R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
-    if(ht(e,"judge")){e.jx=(e.jx||1)*2;msg+="審判之劍：牠的下一擊傷害變成 "+nextHit(e)+"。"}
+    if(ht(e,"judge")){e.jx=(e.jx||0)+1;msg+="審判之劍：牠的下一擊傷害變成 "+nextHit(e)+"。"}
     if(ht(e,"rage")){e.atk++;e.atk0=(e.atk0||e.atk-1)+1}
     if(has("thorn")&&e.hp>0){const td=Math.max(2,Math.ceil(e.max*0.1));e.hp-=td;msg+="荊棘之書讓"+e.name+"受到 "+td+" 點傷害。"}
     if(ht(e,"steal")&&R.gold>0){const st=Math.min(5,R.gold);R.gold-=st;msg+="被偷走 "+st+" 金幣。"}
