@@ -246,6 +246,13 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .cimg.wide.shadow{filter:brightness(.12) grayscale(1)}
 .cimg.shadow{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.45))}
 .cnt{margin:2px 0 0}
+#hero.cheer{margin-left:44px}
+#hero>.px,#hero>svg{position:relative;z-index:1}
+.gcheer{position:absolute;left:-46px;bottom:0;height:78%;width:auto;z-index:0;image-rendering:pixelated;transform-origin:50% 100%;animation:gcheer .46s ease-in-out infinite alternate}
+@keyframes gcheer{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-7px) rotate(4deg)}}
+.gsay{position:absolute;left:-52px;bottom:82%;z-index:2;font-size:11px;font-weight:700;color:#1b1608;background:#f0b94a;padding:1px 6px;border-radius:8px;white-space:nowrap;animation:gsay 2.4s ease-in-out infinite}
+@keyframes gsay{0%,12%{opacity:0;transform:translateY(4px)}22%,62%{opacity:1;transform:none}74%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.gcheer,.gsay{animation:none}.gsay{opacity:1}}
 .gmfx{position:fixed;inset:0;z-index:60;pointer-events:all;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 46%,#5a4520,#1c160c 55%,#07090c 100%);animation:gmbg 3s ease forwards;overflow:hidden}
 @keyframes gmbg{0%{opacity:0}7%{opacity:1}86%{opacity:1}100%{opacity:0}}
 .gmst{position:relative;width:min(88vw,340px);height:min(58vw,224px)}
@@ -676,7 +683,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="8c10a608f408";
+const BUILD="e153bbbdf04f";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1229,7 +1236,7 @@ function battleTop(e,info,big){
   return '<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
    +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,S())+'/'+S()+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+e.atk+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
-   +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf"+(FLY.indexOf(e.name)>=0?" fly":""):"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor" id="hero">'+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
+   +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf"+(FLY.indexOf(e.name)>=0?" fly":""):"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor'+(B&&B.gx2?' cheer':'')+'" id="hero">'+(B&&B.gx2?cheerHtml():'')+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
    +'</div>';
 }
 /* Ready screen: shown when a battle begins. Nothing is timed until the player taps the button, so they can look at the scene first. */
@@ -1284,6 +1291,9 @@ function nextQ(){fit(1);
 /* 米寶的呼喚: the phone rings, 米寶 calls for help, a giant slash cuts across the screen, then the boss falls. About 2.6 seconds; tap does not skip. */
 /* 阿粉的守護: she is wheeled in sitting, there is a flash, she stands up out of the wheelchair and steps toward the hero with open arms.
    About 3 seconds. It can be skipped with a tap from the second time on. Without the pictures nothing is shown. */
+/* After 阿粉的守護 fires, she stands behind the hero for the rest of that battle and cheers. */
+function cheerHtml(){return hasArt("fx_granny_stand")?'<img class="gcheer" src="'+artUrl("fx_granny_stand")+'" alt="阿粉"><span class="gsay">加油！</span>':''}
+function addCheer(){const h=document.getElementById("hero");if(!h||h.querySelector(".gcheer")||!hasArt("fx_granny_stand"))return;h.classList.add("cheer");h.insertAdjacentHTML("afterbegin",cheerHtml())}
 function grannyFx(){
   if(!hasArt("fx_granny_sit")||!hasArt("fx_granny_chair")||!hasArt("fx_granny_stand"))return;
   const z=document.createElement("div");z.className="gmfx";
@@ -1429,7 +1439,7 @@ function answer(k){
     if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
     if(R.dev&&R.dev.god)R.hp=R.maxhp;
     /* 阿粉的守護 and 鳳凰羽毛: only one of the two can fire in the same battle (B.saved). 阿粉 goes first when it is still available on this floor. */
-    if(R.hp<=0&&has("granny")&&R.grannyF!==R.floor&&!B.saved){B.saved=true;R.grannyF=R.floor;R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx()}
+    if(R.hp<=0&&has("granny")&&R.grannyF!==R.floor&&!B.saved){B.saved=true;R.grannyF=R.floor;R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer()}
     if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
     if(R.hp<=0&&has("phoenix")&&!R.phoenix&&!B.saved){B.saved=true;R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
     if(R.hp<=0&&he)he.classList.add("dead");
