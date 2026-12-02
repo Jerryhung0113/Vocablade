@@ -652,16 +652,30 @@ function gmail(){if(!SBU)return "";if(SBU.email)return SBU.email;const i=(SBU.id
 function homeUrl(){return location.origin+location.pathname}
 /* New-version notice. BUILD and version.txt are both written by tools/stamp.py (a short hash of this file).
    When the player comes back to the game or to the front page, version.txt is fetched (at most once every 5 minutes);
-   if it differs from BUILD, the front page shows a button that reloads the game. Nothing reloads by itself. */
-const BUILD="37d51f483cf4";
+   if it differs from BUILD, a screen that cannot be closed asks the player to update. It only appears on the front page
+   and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
+   so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
+   Offline or when the check fails, nothing is shown and the game plays on. */
+const BUILD="9e93603a4207";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
   verT=Date.now();
   fetch("version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
     t=t.trim();if(!/^[0-9a-f]{12}$/.test(t)||t===BUILD)return;
-    NEWVER=t;if(!R&&document.getElementById("go")&&!document.getElementById("newver"))title();
+    /* Safety net: if the player already pressed 更新 for this very version and the page that came back is still not it
+       (a stale copy on the server, or version.txt and the page out of step), do not lock them out; let them play. */
+    try{if(sessionStorage.getItem("updTried")===t)return}catch(e){}
+    NEWVER=t;if(!B&&(document.getElementById("go")||document.getElementById("quit")))showUpdate();
   }).catch(()=>{});
+}
+function showUpdate(){
+  if(!NEWVER||document.getElementById("upd"))return;
+  const d=document.createElement("div");d.id="upd";
+  d.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(5,10,11,.84);display:flex;align-items:center;justify-content:center;padding:24px";
+  d.innerHTML='<div style="background:var(--card);border:2px solid #7fd08c;padding:22px 18px 18px;text-align:center;width:100%;max-width:340px"><p style="font-size:20px;font-weight:700;margin:0 0 8px;color:var(--ink)">有新版本</p><p class="sub" style="margin:0 0 16px;line-height:1.6">'+(M&&M.run?'更新後按「繼續上一局」就能接著玩。':'更新一下就能繼續玩。')+'</p><button class="btn" style="background:#7fd08c;color:#10231a;border:none;border-radius:0;font-weight:700;box-shadow:0 4px 0 #4f9a5e" id="updgo">更新</button></div>';
+  document.body.appendChild(d);
+  document.getElementById("updgo").addEventListener("click",()=>{try{sessionStorage.setItem("updTried",NEWVER)}catch(e){}location.replace(homeUrl()+"?v="+NEWVER)});
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});
 function loadJs(src){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
@@ -938,8 +952,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
    +'<div class="row" style="gap:8px">'+(window.claude||DEV?'':'<button class="btn ghost b3 hc pxb" style="--c:#f28fcb" id="acct">帳號</button>')+'<button class="btn ghost b3 hc pxb" id="log" style="--c:#ffb86b;position:relative">更新紀錄'+(CHANGELOG.length&&M.seenLog!==CHANGELOG[0].d?'<i style="position:absolute;top:2px;right:2px;width:8px;height:8px;background:#ff6f6f"></i>':'')+'</button>'+(TTS&&!NOSND?'<button class="btn ghost b3 hc pxb" style="--c:#a9b4b9" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:center;flex:1">'+(NOSND?'LINE 裡沒有發音，請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div></div>'
    +'<p class="sub" id="sync">'+esc(syncNote)+'</p>';
   if(DEV){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn" id="dev" style="background:#b04a6a">測試模式</button>')}
-  if(NEWVER){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn pxb fill" style="--c:#7fd08c" id="newver">有新版本，點這裡更新</button>')}
-  on("newver",()=>{location.replace(homeUrl()+"?v="+NEWVER)});checkVer();
+  showUpdate();checkVer();
   on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("acct",()=>account());on("inst",installApp);on("log",changelog);on("pn",()=>account());on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
   on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
@@ -996,9 +1009,8 @@ const CHANGELOG=[
   "新的攻擊、暴擊和打倒魔王的特效。地圖上會顯示你目前的位置。",
   "拿掉拼字題；修正 20 多題有兩個正確答案的題目。",
   "題庫擴充到 5021 個單字，加入旅遊和生活情境題。答對後也會顯示解說。",
-  "道具等級改為普通、稀有、史詩、傳說，名字依等級分色：白色、藍色、紫色、金色。原本的傳說道具現在是史詩，米寶的呼喚是傳說。",
-  "有新版本時，首頁會出現「有新版本，點這裡更新」的按鈕。",
-  "龍心寶石：暴擊時回復的生命從 5% 提高到 8%。"
+  "道具等級改為普通、稀有、史詩、傳說，名字依等級分色：白色、藍色、紫色、金色。",
+  "有新版本時，首頁會出現「有新版本，點這裡更新」的按鈕。"
  ]}
 ];
 function changelog(){fit(1);sceneFx();
@@ -1118,7 +1130,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
   stopT();B=null;
   if(!R.path)R.path=[];
   if(!R.map)R.map=mkMap();
-  saveRun();
+  saveRun();showUpdate();
   const can=reach(),cur=R.step-1;
   if(sel==null&&can.length===1)sel=cur+"-"+can[0];
   const STEPS=S(),X=[56,160,264],Y=r=>44+(STEPS-1-r)*66,H=44+(STEPS-1)*66+40+(R.step===1?62:0);
