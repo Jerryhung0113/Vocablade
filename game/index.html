@@ -295,14 +295,14 @@ const GRAM=["The manager reviewed the report ___.|carefully|careful,care,careful
 const RELICS={
  calc:["計算機","攻擊 +2","c"],coffee:["清醒藥水","每題作答時間 +3 秒","r"],amulet:["護身符","生命上限 +8，立刻回復 8","c"],
  kit:["治療藥草","每場戰鬥後回復 4 生命","c"],dict:["智者手札","每場戰鬥可以跳過一題","c"],thorn:["荊棘之書","答錯時怪物也扣 10% 生命（至少 2 點）","l"],
- bento:["旅人乾糧","每場戰鬥開始回復 3 生命","c"],purse:["幸運錢袋","每場戰鬥多得 5 金幣","c"],eraser:["遺忘石","每場戰鬥第一次答錯，連擊不中斷","c"],
+ bento:["旅人便當","每場戰鬥開始回復 3 生命","c"],purse:["幸運錢袋","每場戰鬥多得 5 金幣","c"],eraser:["遺忘石","每場戰鬥第一次答錯，連擊不中斷","c"],
  alarm:["鬧鐘","每場戰鬥前 3 題作答時間 +3 秒","c"],stone:["磨刀石","每場戰鬥第一次攻擊傷害 +3","c"],card:["商會徽章","商店打八折","c"],
  glove:["疾風手套","連擊的額外傷害加倍","r"],shield:["皮革盾","每場戰鬥第一次答錯不受傷","r"],lens:["真視之鏡","每題先劃掉一個錯誤選項","r"],
  pen:["吸血之筆","暴擊時回復 2 生命","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
- carbon:["武功祕笈","暴擊時有兩成五機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +3，但每題作答時間 -2 秒","r"],loan:["惡魔契約","立刻得 60 金幣，之後每場戰鬥開始扣 3 生命","r"],
+ carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣 5 生命","r"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
- goldpen:["黃金之筆","攻擊 +3，暴擊時回復 1 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，時間到不算答錯，換一題重來","l"],
+ goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 5% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，時間到不算答錯，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
  mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，使用後道具消失。","u"]
 };
@@ -341,7 +341,7 @@ const ICONS={
  dict:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'
 };
 const ART_DIR="art/",ART={};
-const ART_ICON={mibao:"icon_mibao_call",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_gold_pen",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
+const ART_ICON={mibao:"icon_mibao_call",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_dragon_heart",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
 /* Monsters that were renamed. Saved runs and codex entries made before the rename still use the old names. */
 const RENAMED={"沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"};
 function baseMon(n){const b=String(n).replace(/^菁英/,"");return RENAMED[b]||b}
@@ -350,7 +350,7 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261202e";
+const ART_V="20261202f";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
@@ -523,7 +523,7 @@ function ht(e,k){return !!e&&(e.trait===k||e.trait2===k)}
 function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
 function curse(k){return R&&R.curses?R.curses.filter(x=>x===k).length:0}
 function heal(n){R.hp=Math.min(R.maxhp,R.hp+n)}
-function addRelic(id){if(R.relics.indexOf(id)>=0)return;R.relics.push(id);see("seenR",id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}if(id==="espresso"||id==="goldpen")R.atk+=3;if(id==="loan")R.gold+=60}
+function addRelic(id){if(R.relics.indexOf(id)>=0)return;R.relics.push(id);see("seenR",id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}}
 /* Pick n relics the player does not own yet. w = chance weights for [普通, 稀有, 傳說]; needL forces one 傳說 into the result when any is left. */
 function freeRelics(n,w,needL){
   w=w||[60,32,8];const left=Object.keys(RELICS).filter(k=>R.relics.indexOf(k)<0),out=[];
@@ -873,8 +873,8 @@ function startBattle(e){
   B.shield=has("shield");B.skip=has("dict");B.eraser=has("eraser");B.hg=has("hourglass");B.reroll=cid()==="eng"?(R.rr||0):0;
   B.poison=R.poison>0;R.poison=0;B.tutor=R.tutor>0;if(R.tutor>0)R.tutor--;
   if(has("bento"))heal(3);
-  if(has("loan"))R.hp=Math.max(1,R.hp-3);
-  e.atk0=e.atk;B.note="";
+  if(has("loan")){R.atk++;R.hp=Math.max(1,R.hp-5)}
+  e.atk0=e.atk;B.note=has("loan")?"惡魔契約：攻擊 +1，生命 -5。":"";
   if(ht(e,"hoard")){const st=Math.min(10,R.gold);R.gold-=st;e.took=st;if(st)B.note="囤貨倉鼠偷走了 "+st+" 金幣。"}
   if(ht(e,"audit2")){const st=Math.floor(R.gold*0.3);R.gold-=st;if(st)B.note="鐵面巨人先扣了你 "+st+" 金幣。"}
   if(ht(e,"wall"))e.block=3;
@@ -905,7 +905,7 @@ function nextQ(){fit(1);
   if(B.again){B.q=B.again;B.again=null;const o=B.q.opts[B.q.ans];B.q.opts=shuf(B.q.opts.slice());B.q.ans=B.q.opts.indexOf(o)}else B.q=makeQ(qTypes(e),R.floor);
   B.lock=false;
   if(ht(e,"updown"))e.atk=Math.max(1,e.atk0+(B.turn%2===0?3:-2));
-  const q=B.q;let secs=(ht(e,"warp")?5+rnd(11):q.secs)+(has("coffee")?3:0)-(has("espresso")?2:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
+  const q=B.q;let secs=(ht(e,"warp")?5+rnd(11):q.secs)+(has("coffee")?3:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
   if(ht(e,"warp")&&e.hp<=e.max/2&&!e.warped){e.warped=true;e.atk+=3;e.atk0=e.atk}
   let shock=false;if(ht(e,"shock")&&Math.random()<0.2){secs=4;shock=true}
   if(ht(e,"final")&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2;e.atk0=e.atk}}
@@ -958,6 +958,7 @@ function answer(k){
     if(has("perfect")&&R.pstreak%6===0){dmg*=3;extra+="完美卷軸，傷害 3 倍。"}
     if(crit&&has("carbon")&&Math.random()<0.25){dmg+=R.atk;extra+="武功祕笈，再補一擊。"}
     if(has("seal")&&B.hits===0){const cut=Math.ceil(e.max/4);dmg+=cut;extra+="王者印記，額外削掉 "+cut+" 生命。"}
+    const pct=(has("espresso")?0.1:0)+(has("goldpen")?0.1:0);if(pct>0&&dmg>0)dmg=Math.ceil(dmg*(1+pct));
     B.hits++;
     if(ht(e,"armor"))dmg=Math.max(1,dmg-1);
     if(ht(e,"punch")&&el>B.secs/2){dmg=Math.ceil(dmg/2);extra+="太慢了，傷害減半。"}
@@ -975,7 +976,7 @@ function answer(k){
     if(R.dev&&R.dev.kill&&dmg>0)dmg=Math.max(dmg,e.hp);
     e.hp-=dmg;R.score+=Math.round((10*R.floor)*(1+0.5*(R.diff||0)));
     if(crit&&has("pen"))heal(2);
-    if(crit&&has("goldpen"))heal(1);
+    if(crit&&has("goldpen"))heal(Math.ceil(R.maxhp*0.05));
     fb.className="fb good";fb.textContent=(crit?"暴擊，":"命中，")+"造成 "+dmg+" 點傷害"+(B.combo>=2?"（連擊 "+B.combo+"）":"")+(extra?"　"+extra:"");
     const m=document.getElementById("mon"),hr=document.getElementById("hero");if(m)m.classList.add("hit");if(hr)hr.classList.add("atk");fx("fx","-"+dmg,crit?"#fff3c4":"var(--gold)",crit);
     cls("#sl1","go");if(crit){cls("#sl2","go");cls(".stage","critf")}else cls(".stage","shake");
@@ -1009,7 +1010,7 @@ function answer(k){
     if(ht(e,"venom")){B.cure=0;if(!B.venom){B.venom=true;msg+="你中毒了。"}}
     if(ht(e,"frost")){B.frost=true;msg+="你被凍住了，下一題時間少 3 秒。"}
     if(ht(e,"soul")&&R.atk-(B.drain||0)>1){B.drain=(B.drain||0)+1;msg+="攻擊被吸走 1。"}
-    if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","espresso","goldpen","mibao"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
+    if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
     if(R.dev&&R.dev.god)R.hp=R.maxhp;
     if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
     if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
