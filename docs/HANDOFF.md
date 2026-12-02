@@ -392,9 +392,9 @@ Vocablade 的檢索結果：
 ## 2026-12-02：帳號綁定（Supabase 訪客＋Google）
 - 擁有者選了 B 方案：訪客帳號＋綁定 Google。合併規則沒有另外指定，採用原本 `mergeM` 的「每一項取比較好的」，並補上圖鑑（seenM/seenR/seenS）、魔王擊殺數、發音設定。
 - Supabase：組織「Jerryhung0113's OrgVocablade」（免費方案），專案 `vocablade`，東京。專案網址和 publishable key 寫在 `game/index.html` 的 `SB_URL`、`SB_KEY`（設計上可以公開）。secret key 和資料庫密碼只有擁有者有，不要索取。
-- Supabase 設定：匿名登入開、手動連結開、Google 開；Site URL `https://jerryhung0113.github.io/Vocablade/game/`，Redirect 白名單 `https://jerryhung0113.github.io/Vocablade/**`。
+- Supabase 設定：匿名登入開、手動連結開、Google 開；Site URL `https://vocablade.github.io/game/`，Redirect 白名單 `https://vocablade.github.io/**`。
 - 資料表 `public.saves`（一人一列，`data` 存整包 `M`），RLS 只允許讀寫自己那列。SQL 在 `docs/supabase.sql`。
-- Google Cloud：擁有者個人帳號下的專案 `vocablade`，OAuth 用戶端「Vocablade Supabase」（網頁應用程式），JS 來源 `https://jerryhung0113.github.io`，重新導向 URI 是 Supabase 的 `/auth/v1/callback`。同意畫面目前是「測試」狀態，測完要請擁有者按「發布應用程式」。
+- Google Cloud：擁有者個人帳號下的專案 `vocablade`，OAuth 用戶端「Vocablade Supabase」（網頁應用程式），JS 來源 `https://vocablade.github.io`，重新導向 URI 是 Supabase 的 `/auth/v1/callback`。同意畫面目前是「測試」狀態，測完要請擁有者按「發布應用程式」。
 - 目前只在測試版（beta/），正式版（game/）還沒有這個功能，等擁有者測過再用 `tools/promote.py` 上線。
 - 遊戲：首頁右下「帳號」按鈕 → 帳號畫面（綁定 Google／用 Google 登入／登出）。LINE、Threads 等 App 內瀏覽器會提示改用 Chrome／Safari（LINE 加 `?openExternalBrowser=1`）。
 - Supabase 程式庫放在 `game/vendor/supabase.js`（2.120.0，MIT），不靠 CDN。
@@ -404,8 +404,13 @@ Vocablade 的檢索結果：
 
 ## 測試版與正式版（2026-12-02 起的規則）
 - 擁有者的規則：**所有新增或修改都先放測試版，擁有者測過說可以，才動正式版。** 不要直接改 `game/index.html`。
-- 測試版：`beta/`，網址 `https://jerryhung0113.github.io/Vocablade/beta/`，標題旁有「測試版」標籤。
-- 正式版：`game/`，網址 `https://jerryhung0113.github.io/Vocablade/game/`（首頁會自動跳過去）。
+- 測試版：`beta/`，網址 `https://vocablade.github.io/beta/`，標題旁有「測試版」標籤。
+- 正式版：`game/`，網址 `https://vocablade.github.io/game/`（首頁會自動跳過去）。
 - 同一份程式在兩個地方都能跑，靠網址判斷（`BETA`）。測試版用自己的本機存檔（`ledger-dungeon-beta`）、自己的雲端資料表（`saves_beta`）、自己的離線快取，美術圖直接用 `game/art/`。
 - 上線：`python3 tools/promote.py`，把 beta/ 的程式檔複製到 game/，然後 commit、push。新的美術圖一律放 `game/art/`（兩邊共用，加圖不影響正式版）。
 - 題庫 `data/words.csv` 和 `LV` 常數的規則不變；改題庫時改的是 `beta/index.html`。
+
+## 2026-12-02：搬到 vocablade.github.io
+- repo 從 `Jerryhung0113/Vocablade` 搬到 GitHub 組織 `vocablade`，改名 `vocablade.github.io`。網址：正式版 `https://vocablade.github.io/`（跳到 game/），測試版 `https://vocablade.github.io/beta/`。
+- Supabase Site URL、Redirect 白名單、Google OAuth 的 JS 來源都已改成新網址，舊網址已從白名單移除。
+- 舊網址 `jerryhung0113.github.io/Vocablade/` 已失效。朋友在舊網址的本機進度不會自動帶過來（瀏覽器存檔依網址分開）；有提議在舊網址做「搬家頁」，擁有者還沒決定。
