@@ -46,3 +46,22 @@ create policy "names: set own" on public.profiles for insert to authenticated
   with check ((select auth.uid()) = user_id);
 create policy "names: change own" on public.profiles for update to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Daily player count. One row per player per day (Taiwan date) and version. Shared by the test and live versions. Applied 2026-12-03.
+-- No foreign key on purpose: when idle guests are purged, the day's count stays.
+create table if not exists public.plays (
+  day date not null,
+  user_id uuid not null default auth.uid(),
+  env text not null default 'game' check (env in ('game','beta')),
+  runs int not null default 1 check (runs between 0 and 100000),
+  updated_at timestamptz not null default now(),
+  primary key (day, user_id, env)
+);
+alter table public.plays enable row level security;
+create policy plays_own_select on public.plays for select to authenticated using (auth.uid() = user_id);
+create policy plays_own_insert on public.plays for insert to authenticated
+  with check (auth.uid() = user_id and day between (now() at time zone 'Asia/Taipei')::date - 1 and (now() at time zone 'Asia/Taipei')::date + 1);
+create policy plays_own_update on public.plays for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+-- Totals per day. security_invoker: a player asking through the game only ever sees their own rows; the dashboard sees everything.
+create or replace view public.plays_daily with (security_invoker = true) as
+  select day, env, count(*) as players, sum(runs) as runs from public.plays group by day, env order by day desc, env;
