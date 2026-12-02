@@ -663,6 +663,7 @@ function mergeM(o){
   if(typeof o.seenLog==="string"&&o.seenLog>(M.seenLog||""))M.seenLog=o.seenLog;
 }
 function saveM(){
+  if(R&&R.dev)return;
   const ks=Object.keys(M.wrong);if(ks.length>150)ks.slice(0,ks.length-150).forEach(k=>{delete M.wrong[k]});
   let local=true;try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){local=false}
   if(DOC)DOC.set({json:JSON.stringify(M)}).then(()=>setNote(SB&&isGuest()?"紀錄已存到雲端（訪客，"+hhmm()+"）。到「帳號」綁定 Google，換裝置也找得回來。":"紀錄已同步到你的帳號（"+hhmm()+" 存檔）。")).catch(()=>setNote("同步失敗，這次的紀錄"+(local?"只存在這台裝置。":"沒有存到，請檢查網路後重新整理。")));
@@ -688,7 +689,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="d37e85ad8c01";
+const BUILD="0aa0c128a17c";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -834,7 +835,7 @@ let R=null,B=null,tk=0,tmr=null;
 function endBetter(f,st,sc){const a=M.endF||0,b=M.endS||0,c=M.endScore||0;return f>a||(f===a&&(st>b||(st===b&&sc>c)))}
 const CURSES={time:["倒數加快","所有題目作答時間 -1 秒"],shop:["物價飛漲","商店價格 +25%"],rest:["淺眠","休息處回復量減半"],atk:["狂暴之月","怪物攻擊 +1"],hp:["怪物增生","怪物生命 +15%"],gold:["貧困","金幣收入 -25%"]};
 function bgFloor(){if(!R)return 0;const a=R.scenes;return a&&a.length?a[(R.floor-1)%a.length]:((R.floor-1)%3)+1}
-function saveRun(){try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
+function saveRun(){if(R&&R.dev)return;try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
 function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
 function has(id){return R.relics.indexOf(id)>=0&&!(B&&B.off&&B.off.indexOf(id)>=0)}
 function ht(e,k){return !!e&&(e.trait===k||e.trait2===k)}
@@ -971,7 +972,7 @@ function wire(keep){
 
 /* The VOCABLADE letters the title dragon breathes out. */
 function titleLetters(){return "VOCABLADE".split("").map((c,i)=>'<i class="lt" style="--dx:'+(-34-((i*37)%46))+'px;--dy:'+(-46+((i*29)%62))+'px;--r:'+(((i*53)%70)-35)+'deg;animation-delay:'+(i*0.42).toFixed(2)+'s;color:'+["#ffd76a","#ff8fb0","#8fd0ff","#b7f08c"][i%4]+'">'+c+'</i>').join("")}
-function title(){fit(1);sceneFx();fixRun(M.run);
+function title(){devRestore();fit(1);sceneFx();fixRun(M.run);
   stopT();tk++;R=null;B=null;
   const wn=Object.keys(M.wrong).length;
   app.innerHTML='<h1 class="ttl">Vocablade'+(BETA?'<span class="mini">測試版</span>':'')+'</h1><div class="row tsub" style="justify-content:center">'
@@ -1072,15 +1073,20 @@ function wrongBook(){fit(1);sceneFx();
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);wireSpk();window.scrollTo(0,0);
 }
-let DEVSEL={c:0,f:1,s:1,m:"墨水史萊姆",el:false,god:true,kill:false,d:0,rel:[]};
-function devPanel(msg){fit(0);sceneFx();stopT();tk++;R=null;B=null;
+let DEVSEL={c:0,f:1,s:1,m:"墨水史萊姆",el:false,god:true,kill:false,d:0,rel:[],md:"normal"};
+/* Test mode can also walk a whole floor from its map (R.dev.tour). Nothing from such a run may be kept: saving is switched off while R.dev is set,
+   and the records in memory are put back to what they were when the walk started (DEVM) as soon as the player is back on the test panel or the front page. */
+let DEVM=null;
+function devRestore(){if(DEVM){try{M=JSON.parse(DEVM)}catch(e){}DEVM=null}}
+function devPanel(msg){fit(0);sceneFx();stopT();tk++;R=null;B=null;devRestore();
   const d=DEVSEL,opt=(v,t,sel)=>'<option value="'+esc(String(v))+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';
   const grp=(t,a)=>'<optgroup label="'+t+'">'+a.map(n=>opt(n,n+"（"+(SIG[n]?TRAITS[SIG[n]][0]:"無")+"）",n===d.m)).join("")+'</optgroup>';
   const lb=t=>'<span class="sub" style="min-width:56px">'+t+'</span>';
   let h='<h2>測試模式</h2>'+(msg?'<p class="fb good">'+esc(msg)+'</p>':'')+'<p class="sub">不會存檔，紀錄、圖鑑和解鎖都不受影響。所有職業都能選。</p><div class="card">'
    +'<div class="row">'+lb("職業")+'<select id="dc">'+CLASSES.map((c,i)=>opt(i,c.name,i===d.c)).join("")+'</select></div>'
    +'<div class="row">'+lb("敵人")+'<select id="dm">'+grp("第 1 層起",F1)+grp("第 2 層起",F2.filter(n=>F1.indexOf(n)<0))+grp("第 3 層起",F3.filter(n=>F2.indexOf(n)<0))+BOSSES.map((g,i)=>grp("第 "+(i+1)+" 層魔王",g)).join("")+'</select></div>'
-   +'<div class="row">'+lb("層數")+'<select id="df">'+[1,2,3].map(f=>opt(f,"第 "+f+" 層（數值和題型）",f===d.f)).join("")+'</select></div>'
+   +'<div class="row">'+lb("層數")+'<select id="df">'+[1,2,3,4,5,6,7,8,9,10].map(f=>opt(f,"第 "+f+" 層"+(f<=3?"（數值和題型）":"（只用於無限迴廊地圖）"),f===d.f)).join("")+'</select></div>'
+   +'<div class="row">'+lb("地圖模式")+'<select id="dmd">'+opt("normal","一般模式",d.md==="normal")+opt("endless","無限迴廊",d.md==="endless")+'</select></div>'
    +'<div class="row">'+lb("場景")+'<select id="ds">'+FLOORNAME.slice(1).map((n,i)=>opt(i+1,n,i+1===d.s)).join("")+'</select></div>'
    +'<div class="row">'+lb("難度")+'<select id="dd">'+DIFFS.map((x,i)=>opt(i,x[0],i===d.d)).join("")+'</select></div>'
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="del"'+(d.el?' checked':'')+'>菁英（不適用魔王）</label>'
@@ -1088,11 +1094,20 @@ function devPanel(msg){fit(0);sceneFx();stopT();tk++;R=null;B=null;
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="dk"'+(d.kill?' checked':'')+'>一擊必殺（答對直接打倒）</label>'
    +'<details><summary class="sub">道具（已選 '+d.rel.length+' 件）</summary>'+Object.keys(RELICS).map(id=>'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-r="'+id+'"'+(d.rel.indexOf(id)>=0?' checked':'')+'><span style="white-space:nowrap;flex:none">'+rnm(id)+'</span><span class="sub" style="flex:1;min-width:0">'+esc(RELICS[id][1])+'</span></label>').join("")+'</details></div>'
    +'<details class="card"><summary class="sub">目前的道具掉落機率</summary>'+[["一般戰鬥","battle","1 格（"+DROP.battleChance+"% 會給）"],["菁英怪","elite","1 格"],["魔王","boss","3 格"],["商店","shop","2 格"]].map(x=>{const w=DROP[x[1]];return '<p class="sub" style="margin:6px 0"><b>'+x[0]+'</b>（'+x[2]+'）<br>普通 '+w[0]+'%　稀有 '+w[1]+'%　史詩 '+w[2]+'%　傳說 '+(w[3]||0)+'%</p>'}).join('')+'<p class="sub" style="margin:6px 0">要修改：到 GitHub 打開 game/index.html，最上面的 DROP 就是這些數字。</p></details>'
-   +'<div class="list"><button class="btn" id="dgo">開始戰鬥</button><button class="btn ghost" id="bk">回到首頁</button></div>';
+   +'<div class="list"><button class="btn" id="dgo">開始戰鬥</button><button class="btn" id="dmap" style="background:#7fb4e6">從這一層的地圖開始</button><p class="sub" style="margin:0;text-align:center">地圖：用上面選的職業、層數、難度和道具，從那一層第 1 步走起，之後和正常遊戲一樣。不會存檔。第 4 層以上一律是無限迴廊。</p><button class="btn ghost" id="bk">回到首頁</button></div>';
   app.innerHTML=h;
   const v=id=>document.getElementById(id);
+  const read=()=>Object.assign(d,{c:+v("dc").value,m:v("dm").value,f:+v("df").value,s:+v("ds").value,d:+v("dd").value,md:v("dmd").value,el:v("del").checked,god:v("dg").checked,kill:v("dk").checked,rel:[...app.querySelectorAll("[data-r]")].filter(x=>x.checked).map(x=>x.dataset.r)});
+  on("dmap",()=>{
+    read();const c=CLASSES[d.c],mode=d.f>3?"endless":d.md;
+    DEVM=JSON.stringify(M);tk++;
+    R={mode:mode,curses:[],diff:d.d,hadT:true,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:50,relics:[],floor:d.f,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null,dev:{god:d.god,kill:d.kill,tour:true}};
+    R.scenes=pickScenes(mode);
+    c.relics.concat(d.rel).forEach(addRelic);R.rr=c.id==="eng"?2:0;
+    floorIntro(()=>map());
+  });
   on("dgo",()=>{
-    Object.assign(d,{c:+v("dc").value,m:v("dm").value,f:+v("df").value,s:+v("ds").value,d:+v("dd").value,el:v("del").checked,god:v("dg").checked,kill:v("dk").checked,rel:[...app.querySelectorAll("[data-r]")].filter(x=>x.checked).map(x=>x.dataset.r)});
+    read();if(d.f>3)d.f=3;
     const c=CLASSES[d.c],boss=BOSS.indexOf(d.m)>=0;
     R={mode:"normal",curses:[],diff:d.d,hadT:true,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:[],hp:c.hp,maxhp:c.hp,atk:c.atk,gold:50,relics:[],floor:d.f,step:boss?stepsOf(d.f):3,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null,scenes:[d.s],dev:{god:d.god,kill:d.kill}};
     c.relics.concat(d.rel).forEach(addRelic);R.rr=c.id==="eng"?2:0;
@@ -1248,7 +1263,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
       setTimeout(()=>{FOGOUT=-1;if(my!==tk||!R)return;R.fog=R.fog.filter(x=>x!==cur);go()},1000);return}
     go();
   });
-  on("quit",title);
+  on("quit",()=>{if(R&&R.dev)devPanel("離開了測試地圖。");else title()});
   wire(sel!=null);
 }
 function advance(){
@@ -1504,7 +1519,7 @@ function turnEnd(e,fb){
   updBars();
 }
 function winBattle(){
-  if(R&&R.dev){stopT();tk++;const n=B&&B.e?B.e.name:"";B=null;devPanel("打倒了"+n+"。");return}
+  if(R&&R.dev&&!R.dev.tour){stopT();tk++;const n=B&&B.e?B.e.name:"";B=null;devPanel("打倒了"+n+"。");return}
   if(B&&B.e&&B.e.kind==="boss")M.bossKills=(M.bossKills||0)+1;
   stopT();tk++;
   const e=B.e,kind=e.kind;B=null;
@@ -1633,7 +1648,7 @@ function eventScene(){fit(1);sceneFx();
   wire();
 }
 function endRun(win){fit(1);sceneFx();
-  if(R&&R.dev){stopT();tk++;B=null;devPanel("你被打倒了。");return}
+  if(R&&R.dev){stopT();tk++;B=null;devPanel(win?"通關了（測試，不列入紀錄）。":"你被打倒了。");return}
   stopT();tk++;
   const fl=R.floor,newU=[];
   const hadT=R.hadT,hadA=M.correct-R.correct>=100;
