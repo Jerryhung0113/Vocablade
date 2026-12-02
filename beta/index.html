@@ -282,19 +282,19 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 @keyframes mbbg{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
 .mbimg{width:min(56vw,240px);height:min(56vw,240px);object-fit:contain;image-rendering:pixelated;animation:mbpop .5s cubic-bezier(.3,1.6,.5,1) both,mbshake .14s ease-in-out .5s 6 alternate;position:relative;z-index:2}
 .mbfx.dad{animation-duration:4.3s}
-.mbfx.dad .mbimg{animation:mbpop .5s cubic-bezier(.3,1.6,.5,1) both,mbshake .14s ease-in-out .5s 6 alternate,mbhide .45s ease-in-out 1.75s forwards}
+.mbfx.dad .mbimg{animation:mbpop .5s cubic-bezier(.3,1.6,.5,1) both,mbshake .14s ease-in-out .5s 6 alternate,mbhide .5s ease-in 1.75s forwards}
 .mbfx.dad .mbslash{animation-delay:3.55s}
 .mbfx.dad .mbflash{animation-delay:3.6s}
-/* 米寶 does not leave: she shrinks and tucks in behind 爸比, peeking out at his side. */
-@keyframes mbhide{to{transform:translate(-34%,44%) scale(.5)}}
-.mbdad{position:absolute;left:50%;top:46%;width:min(52vw,220px);height:min(75vw,318px);transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+/* 米寶 runs to 爸比: her calling picture shrinks toward his leg and fades as the picture of the two of them (she is hugging his leg) appears. */
+@keyframes mbhide{70%{opacity:1}100%{opacity:0;transform:translate(-30%,46%) scale(.45)}}
+.mbdad{position:absolute;left:50%;top:46%;width:min(62vw,254px);height:min(75vw,318px);transform:translate(-50%,-50%);z-index:3;pointer-events:none}
 .mbdad img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;opacity:0}
 .mbdad .d1{animation:mbdin .45s cubic-bezier(.3,1.5,.5,1) 2.05s both,mbdoff .01s linear 2.95s forwards}
 .mbdad .d2{animation:mbdon .01s linear 2.95s forwards}
 @keyframes mbdin{from{opacity:0;transform:translateY(40px) scale(.7)}to{opacity:1;transform:none}}
 @keyframes mbdoff{to{opacity:0}}
 @keyframes mbdon{to{opacity:1}}
-.mbglint{position:absolute;left:50%;top:21%;width:46px;height:46px;margin:-23px 0 0 -23px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:0;animation:mbgl .5s ease-out 3s}
+.mbglint{position:absolute;left:55%;top:22%;width:46px;height:46px;margin:-23px 0 0 -23px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:0;animation:mbgl .5s ease-out 3s}
 @keyframes mbgl{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(40deg)}100%{opacity:0;transform:scale(.6) rotate(90deg)}}
 .mbtxt{display:flex;align-items:center;justify-content:center;font-size:48px;color:#ffb3d4}
 @keyframes mbpop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1)}}
@@ -508,7 +508,7 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261202l";
+const ART_V="20261202m";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
@@ -713,7 +713,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="818ca5ca65ba";
+const BUILD="585731bcdea1";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
