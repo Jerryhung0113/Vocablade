@@ -235,6 +235,14 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .bkban{position:absolute;left:0;right:0;top:50%;z-index:6;transform:translateY(-50%);padding:6px 0;text-align:center;background:linear-gradient(90deg,transparent,rgba(20,12,0,.78) 18%,rgba(20,12,0,.78) 82%,transparent);border-top:2px solid #ffd76a;border-bottom:2px solid #ffd76a;box-shadow:0 0 18px rgba(255,215,106,.55);pointer-events:none;animation:bkb .5s cubic-bezier(.2,1.5,.5,1) 1.1s both}
 .bkban span{display:block;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-size:clamp(28px,9vw,44px);letter-spacing:3px;color:#ffe9a8;text-shadow:0 2px 0 #7a4a00,0 0 16px rgba(255,200,80,.9)}
 @keyframes bkb{0%{opacity:0;transform:translateY(-50%) scale(.6)}100%{opacity:1;transform:translateY(-50%) scale(1)}}
+.afx{position:absolute;pointer-events:none;z-index:4;opacity:0}
+.afx.bcut{transform:rotate(-24deg);animation:afcut .5s ease-out both}
+@keyframes afcut{0%{opacity:1;clip-path:inset(0 100% 0 0)}22%{opacity:1;clip-path:inset(0 0 0 0)}55%{opacity:1;transform:rotate(-24deg) scaleY(1)}100%{opacity:0;clip-path:inset(0 0 0 0);transform:rotate(-24deg) scaleY(.15)}}
+.afx.fleck{width:3px;height:3px;margin:-1.5px;background:#ffe45c;animation:afchip .45s ease-in both}
+@keyframes afchip{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+.afx.claw{transform:rotate(-10deg);animation:afcl .6s ease-out both}
+@keyframes afcl{0%{opacity:1;clip-path:inset(0 0 100% 0)}22%{opacity:1;clip-path:inset(0 0 0 0)}60%{opacity:1;transform:rotate(-10deg) scaleX(1)}100%{opacity:0;clip-path:inset(0 0 0 0);transform:rotate(-10deg) scaleX(.2)}}
+@media (prefers-reduced-motion:reduce){.afx{display:none}}
 .delst{position:absolute;left:0;right:0;top:50%;z-index:6;transform:translateY(-50%) skewY(-6deg);padding:6px 0;background:linear-gradient(90deg,transparent,rgba(4,8,12,.85) 15%,rgba(4,8,12,.85) 85%,transparent);border-top:2px solid #00e5ff;border-bottom:2px solid #00e5ff;box-shadow:0 0 16px rgba(0,229,255,.55);text-align:center;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-style:italic;font-size:clamp(36px,12vw,60px);letter-spacing:4px;color:#fff;text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9);animation:delin .35s cubic-bezier(.2,1.6,.5,1) both,delgl 1.2s steps(1) .35s infinite;pointer-events:none;white-space:nowrap}
 @keyframes delin{0%{opacity:0;transform:translateY(-50%) skewY(-6deg) scaleX(2.4)}100%{opacity:1;transform:translateY(-50%) skewY(-6deg) scaleX(1)}}
 @keyframes delgl{0%,100%{text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9)}48%{text-shadow:-6px 1px #ff2d55,5px -1px #00e5ff,0 0 26px rgba(0,229,255,1)}52%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 14px rgba(0,229,255,.7)}}
@@ -1015,6 +1023,28 @@ function bossKillFx(m){
     cls(".stage","shake");
   },650);
 }
+/* Attack effects. Normal hit: one thin golden blade cut, tapered at both ends. Crit: three tapered cyan claw scratches. Crisp edges, almost no glow. */
+let AFXN=0;
+function atkFx(crit){
+  const st=app.querySelector(".stage"),m=document.getElementById("mon");if(!st||!m)return;
+  const sr=st.getBoundingClientRect(),mr=(m.querySelector(".px,svg")||m).getBoundingClientRect();
+  const mx=mr.left-sr.left+mr.width/2,my=mr.top-sr.top+mr.height*0.5,S=Math.max(100,Math.min(mr.height,mr.width*1.2));
+  const add=(c,css,html,t)=>{const e=document.createElement("i");e.className="afx "+c;e.style.cssText=css;if(html)e.innerHTML=html;st.appendChild(e);setTimeout(()=>e.remove(),t||1000);return e};
+  const id="g"+(++AFXN);
+  if(!crit){
+    const w=S*1.55,h=w*0.16;
+    add("bcut","left:"+(mx-w/2)+"px;top:"+(my-h/2)+"px;width:"+w+"px;height:"+h+"px",
+      '<svg viewBox="0 0 200 32" preserveAspectRatio="none" style="display:block;position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;overflow:visible"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#ffd700" stop-opacity="0"/><stop offset=".25" stop-color="#ffd21a"/><stop offset=".7" stop-color="#ffe45c"/><stop offset="1" stop-color="#fff3a0" stop-opacity=".2"/></linearGradient></defs>'
+      +'<path d="M0 20 Q110 -6 200 14 Q110 12 0 20Z" fill="url(#'+id+')"/><path d="M30 16 Q115 0 192 13.5 Q115 6 30 16Z" fill="#fffbe6"/></svg>',700);
+    for(let i=0;i<4;i++){const d=S*(0.12+Math.random()*0.2);add("fleck","left:"+(mx+(Math.random()-.5)*w*0.5)+"px;top:"+my+"px;--x:"+Math.round((Math.random()-.3)*d)+"px;--y:"+Math.round(d)+"px;animation-delay:"+(0.14+Math.random()*0.08).toFixed(2)+"s","",700)}
+  }else{
+    const ch=S*1.15,cw=ch*0.3,len=[0.86,1,0.8];
+    for(let i=0;i<3;i++){
+      add("claw","left:"+(mx-cw*1.35+i*cw*0.78)+"px;top:"+(my-ch*0.46+(1-len[i])*ch*0.4)+"px;width:"+cw+"px;height:"+(ch*len[i])+"px;animation-delay:"+(i*0.05)+"s",
+        '<svg viewBox="0 0 60 200" preserveAspectRatio="none" style="display:block;position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;overflow:visible"><defs><linearGradient id="'+id+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff3f3" stop-opacity=".2"/><stop offset=".3" stop-color="#3fe0e6"/><stop offset=".75" stop-color="#19b7c6"/><stop offset="1" stop-color="#0e8fa0" stop-opacity="0"/></linearGradient></defs>'
+        +'<path d="M46 0 C14 58 8 140 30 200 C24 140 30 60 46 0Z" fill="url(#'+id+i+')"/><path d="M43 14 C22 66 17 132 28 184 C25 132 28 68 43 14Z" fill="#f0ffff"/></svg>',900)}
+  }
+}
 function updBars(){
   if(!B||!R)return;const e=B.e,set=(id,v)=>{const x=document.getElementById(id);if(x)x.textContent=v},w=(id,p)=>{const x=document.getElementById(id);if(x)x.style.width=Math.max(0,Math.round(p*100))+"%"};
   w("phb",R.hp/R.maxhp);set("pht",Math.max(0,R.hp)+" / "+R.maxhp);w("ehb",e.hp/e.max);set("eht",Math.max(0,e.hp)+" / "+e.max);set("eatk","怪物下一擊 "+e.atk);
@@ -1059,7 +1089,7 @@ function answer(k){
     if(crit&&has("goldpen"))heal(Math.ceil(R.maxhp*0.05));
     fb.className="fb good";fb.textContent=(crit?"暴擊，":"命中，")+"造成 "+dmg+" 點傷害"+(B.combo>=2?"（連擊 "+B.combo+"）":"")+(extra?"　"+extra:"");
     const m=document.getElementById("mon"),hr=document.getElementById("hero");if(m)m.classList.add("hit");if(hr)hr.classList.add("atk");fx("fx","-"+dmg,crit?"#fff3c4":"var(--gold)",crit);
-    cls("#sl1","go");if(crit){cls("#sl2","go");cls(".stage","critf")}else cls(".stage","shake");
+    atkFx(crit);if(crit){cls(".stage","critf")}else cls(".stage","shake");
     if(e.hp<=0&&ht(e,"revive")&&!e.revived){e.revived=true;e.hp=Math.ceil(e.max*0.3);fb.textContent+="　"+e.name+"復活了。"}
     else if(e.hp>0&&e.hp<=e.max/2&&ht(e,"copy")&&!e.copied){e.copied=true;e.hp=Math.min(e.max,e.hp+Math.ceil(e.max/2));fb.textContent+="　"+e.name+"分出分身，回復生命。"}
     turnEnd(e,fb);
