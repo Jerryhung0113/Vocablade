@@ -189,6 +189,8 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .cport{height:clamp(44px,10vh,96px);width:auto;display:flex;align-items:flex-end;justify-content:center;margin-bottom:2px}
 .cport svg{height:100%;width:auto}
 .cdx{gap:0}
+.cimg.shadow{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.45))}
+.cnt{margin:2px 0 0}
 .ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .ci:first-child{border-top:0}
 .cimg{flex:none;width:56px;height:56px;object-fit:contain;display:flex;align-items:center;justify-content:center}
@@ -374,6 +376,10 @@ function on(id,f){const e=document.getElementById(id);if(e)e.addEventListener("c
 let M={runs:0,best:0,bestFloor:0,wins:0,correct:0,wrong:{},endF:0,endS:0,endScore:0};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")M=Object.assign(M,o)}catch(e){}
 if(!M.wrong||typeof M.wrong!=="object")M.wrong={};
+/* Codex: monsters met and items obtained light up; the rest are shown as silhouettes with ??? until then. */
+if(!M.seenM||typeof M.seenM!=="object")M.seenM={};
+if(!M.seenR||typeof M.seenR!=="object")M.seenR={};
+function see(box,k){if(!k||M[box][k])return;M[box][k]=1;try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}}
 /* Pronunciation uses the browser's built-in speech. Where it is missing (some in-app browsers) the buttons are hidden and nothing is spoken. */
 const TTS=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
 /* LINE in-app browser on Android reports speech support but stays silent (confirmed by the owner on 2026-12-02). */
@@ -425,7 +431,7 @@ function ht(e,k){return !!e&&(e.trait===k||e.trait2===k)}
 function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
 function curse(k){return R&&R.curses?R.curses.filter(x=>x===k).length:0}
 function heal(n){R.hp=Math.min(R.maxhp,R.hp+n)}
-function addRelic(id){if(R.relics.indexOf(id)>=0)return;R.relics.push(id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}if(id==="espresso"||id==="goldpen")R.atk+=3;if(id==="loan")R.gold+=60}
+function addRelic(id){if(R.relics.indexOf(id)>=0)return;R.relics.push(id);see("seenR",id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}if(id==="espresso"||id==="goldpen")R.atk+=3;if(id==="loan")R.gold+=60}
 /* Pick n relics the player does not own yet. w = chance weights for [普通, 稀有, 傳說]; needL forces one 傳說 into the result when any is left. */
 function freeRelics(n,w,needL){
   w=w||[60,32,8];const left=Object.keys(RELICS).filter(k=>R.relics.indexOf(k)<0),out=[];
@@ -567,12 +573,18 @@ function codex(tab){fit(1);sceneFx();
   const tabs=[["mon","怪物"],["relic","道具"],["cls","職業"]];
   let h='<h2>圖鑑</h2><div class="row" style="gap:6px">'+tabs.map(t=>'<button class="btn'+(t[0]===tab?'':' ghost')+'" data-t="'+t[0]+'" style="min-height:40px;padding:6px 8px">'+t[1]+'</button>').join("")+'</div><div class="card long cdx">';
   const item=(img,name,tag,desc)=>'<div class="ci">'+(img||'<span class="cimg"></span>')+'<div><p><b>'+esc(name)+'</b>'+(tag?'　<span class="sub">'+esc(tag)+'</span>':'')+'</p><p class="sub">'+esc(desc)+'</p></div></div>';
-  const pic=f=>hasArt(f)?'<img class="cimg" src="'+artUrl(f)+'" alt="">':'';
+  const pic=(f,ok)=>hasArt(f)?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(f)+'" alt="">':'';
+  const cnt=(a,b)=>'<p class="sub cnt">已收集 '+a+' / '+b+'</p>';
   if(tab==="mon"){
-    F3.forEach(n=>{const fl=[1,2,3].filter(f=>FLOORS[f-1].indexOf(n)>=0),t=SIG[n];h+=item(pic(ART_MON[n]),n,"第 "+fl[0]+" 層起",t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力")});
-    BOSSES.forEach((g,i)=>g.forEach(n=>{const t=SIG[n];h+=item(pic(ART_MON[n]),n,"第 "+(i+1)+" 層魔王",t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力")}));
+    const all=F3.concat(BOSSES.reduce((x,g)=>x.concat(g),[])),got=all.filter(n=>M.seenM[n]).length;
+    h=h.replace('<div class="card long cdx">',cnt(got,all.length)+'<div class="card long cdx">');
+    const mon=(n,tag)=>{const ok=!!M.seenM[n],t=SIG[n];h+=item(pic(ART_MON[n],ok),ok?n:"???",tag,ok?(t?TRAITS[t][0]+"："+TRAITS[t][1]:"沒有特殊能力"):"???")};
+    F3.forEach(n=>{const fl=[1,2,3].filter(f=>FLOORS[f-1].indexOf(n)>=0);mon(n,"第 "+fl[0]+" 層起")});
+    BOSSES.forEach((g,i)=>g.forEach(n=>mon(n,"第 "+(i+1)+" 層魔王")));
   }else if(tab==="relic"){
-    Object.keys(RELICS).sort((a,b)=>"crl".indexOf(RELICS[a][2])-"crl".indexOf(RELICS[b][2])).forEach(id=>{h+=item(hasArt(ART_ICON[id])?'<img class="cimg" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg">'+ico(id,28)+'</span>',RELICS[id][0],rar(id)[0],RELICS[id][1])});
+    const ids=Object.keys(RELICS).sort((a,b)=>"crl".indexOf(RELICS[a][2])-"crl".indexOf(RELICS[b][2]));
+    h=h.replace('<div class="card long cdx">',cnt(ids.filter(id=>M.seenR[id]).length,ids.length)+'<div class="card long cdx">');
+    ids.forEach(id=>{const ok=!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???")});
   }else{
     CLASSES.forEach(c=>{h+=item(pic(ART_HERO[c.name]),c.name,"生命 "+c.hp+"　攻擊 "+c.atk,c.desc)});
   }
@@ -711,7 +723,7 @@ function advance(){
 
 function startBattle(e){
   e.max=e.hp;
-  B={e:e,combo:0,q:null,t0:0,lock:false,off:[],turn:0,hits:0};
+  B={e:e,combo:0,q:null,t0:0,lock:false,off:[],turn:0,hits:0};see("seenM",String(e.name).replace(/^菁英/,""));
   B.shield=has("shield");B.skip=has("dict");B.eraser=has("eraser");B.hg=has("hourglass");B.reroll=cid()==="eng"?(R.rr||0):0;
   B.poison=R.poison>0;R.poison=0;B.tutor=R.tutor>0;if(R.tutor>0)R.tutor--;
   if(has("bento"))heal(3);
