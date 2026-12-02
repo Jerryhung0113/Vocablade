@@ -418,10 +418,10 @@ const RELICS={
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
  carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%，但每題作答時間 -2 秒","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣 5 生命","r"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
- goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，時間到不算答錯，換一題重來","l"],
+ goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
  mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，一場遊戲只能使用一次。","u"],
- granny:["阿粉的守護","受到致命傷時，阿嬤出現保護你：回復一半生命，這場戰鬥接下來 3 次答錯不受傷。每層只能觸發一次。","u"]
+ granny:["阿粉的守護","受到致命傷時，阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。每層只能觸發一次。","u"]
 };
 /* Flavor lines for items, shown in the codex under the effect. */
 const RELICLORE={mibao:"米寶呼叫遊戲開發者爸比救援。"};
@@ -676,7 +676,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="f28ddda84109";
+const BUILD="6d40041dc5cc";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1257,7 +1257,7 @@ function nextQ(){fit(1);
   const jam=ht(e,"jam")?rnd(q.opts.length):-1;
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
-  const info=(B.note?B.note+'　':'')+(shock?'厄運降臨！這題只有 4 秒　':'')+(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):'')+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(R.tb?'　作答時間 +'+tbSecs().toFixed(1)+' 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(has("perfect")?'　完美卷軸 '+((R.pstreak||0)%6)+'/6':'')+(B.shield?'　盾牌可用':'')+(B.granny?'　阿粉守護 '+B.granny+' 次':'')+(B.venom?'　中毒中：每回合 -2 生命':'')+(B.drain?'　攻擊被吸走 '+B.drain:'')+(e.shell?'　護盾張開中':'')+(ht(e,"root")&&!e.uprooted?'　樹根回復中（連續答對 '+Math.min(B.combo,3)+'/3）':'');
+  const info=(B.note?B.note+'　':'')+(shock?'厄運降臨！這題只有 4 秒　':'')+(e.trait?(e.mad?'滿分威壓發動中：作答時間 -2 秒，攻擊 +2':traitText(e)):'')+(e.block>0?'　防線剩 '+e.block+' 道':'')+(B.tutor?'　家教：每題 +2 秒':'')+(R.tb?'　作答時間 +'+tbSecs().toFixed(1)+' 秒':'')+(B.poison?'　中毒：每題 -2 秒':'')+(B.off&&B.off.length?'　失效道具：'+B.off.map(id=>RELICS[id][0]).join("、"):'')+(B.combo>=2?'　連擊 '+B.combo:'')+(has("perfect")?'　完美卷軸 '+((R.pstreak||0)%6)+'/6':'')+(B.shield?'　盾牌可用':'')+(B.gx2?'　阿粉守護：攻擊 2 倍':'')+(B.venom?'　中毒中：每回合 -2 生命':'')+(B.drain?'　攻擊被吸走 '+B.drain:'')+(e.shell?'　護盾張開中':'')+(ht(e,"root")&&!e.uprooted?'　樹根回復中（連續答對 '+Math.min(B.combo,3)+'/3）':'');
   app.innerHTML=battleTop(e,info,"")
    +'<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:100%"></i></div><span class="num tn" id="tn">'+Math.ceil(secs)+'</span></div><div class="row"><span class="sub">'+q.label+'</span>'+'<span style="display:flex;gap:6px">'+(B.reroll>0?'<button class="mini" id="rr">換一題（'+B.reroll+'）</button>':'')+(B.skip?'<button class="mini" id="skip">用手札跳過</button>':'')+(e.kind==="boss"&&has("mibao")?'<button class="mini mibao" id="mibao">'+ico("mibao",16)+'米寶的呼喚</button>':'')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+(q.type==="e2z"?spk(q.big):'')+'</p><div class="ops">'+os+'</div><p class="fb" id="fb"></p><div id="after"></div></div>';
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
@@ -1282,12 +1282,12 @@ function nextQ(){fit(1);
   tmr=setInterval(()=>{if(my!==tk){stopT();return}const left=secs-(Date.now()-B.t0)/1000;bar.style.width=Math.max(0,left/secs*100)+"%";tn.textContent=Math.max(0,Math.ceil(left));if(left<=3){tn.classList.add("low");bar.classList.add("low")}if(ht(e,"shuffle")&&!B.shuf&&left<=secs/2){B.shuf=true;const o=app.querySelector(".ops");if(o){shuf([...o.children]).forEach(c=>o.appendChild(c));cls(o,"shk")}}if(left<=0)answer(-1)},100);
 }
 /* 米寶的呼喚: the phone rings, 米寶 calls for help, a giant slash cuts across the screen, then the boss falls. About 2.6 seconds; tap does not skip. */
-/* 阿嬤的守護: she is wheeled in sitting, there is a flash, she stands up out of the wheelchair and steps toward the hero with open arms.
+/* 阿粉的守護: she is wheeled in sitting, there is a flash, she stands up out of the wheelchair and steps toward the hero with open arms.
    About 3 seconds. It can be skipped with a tap from the second time on. Without the pictures nothing is shown. */
 function grannyFx(){
   if(!hasArt("fx_granny_sit")||!hasArt("fx_granny_chair")||!hasArt("fx_granny_stand"))return;
   const z=document.createElement("div");z.className="gmfx";
-  z.innerHTML='<p class="gmt t1">阿嬤來了……</p><p class="gmt t2">阿粉的守護</p><div class="gmst"><img class="gmc" src="'+artUrl("fx_granny_chair")+'" alt=""><img class="gms" src="'+artUrl("fx_granny_sit")+'" alt=""><img class="gmu" src="'+artUrl("fx_granny_stand")+'" alt="阿嬤"></div><div class="gmfl"></div>';
+  z.innerHTML='<p class="gmt t1">乖孫，阿嬤來了……</p><p class="gmt t2">阿粉的守護</p><div class="gmst"><img class="gmc" src="'+artUrl("fx_granny_chair")+'" alt=""><img class="gms" src="'+artUrl("fx_granny_sit")+'" alt=""><img class="gmu" src="'+artUrl("fx_granny_stand")+'" alt="阿粉"></div><div class="gmfl"></div>';
   document.body.appendChild(z);
   const t=setTimeout(()=>z.remove(),3000);
   if(M.seenGranny)z.addEventListener("click",()=>{clearTimeout(t);z.remove()});else{M.seenGranny=1;saveM()}
@@ -1360,13 +1360,13 @@ function cls(sel,c){const x=typeof sel==="string"?app.querySelector(sel):sel;if(
 function answer(k){
   if(!B||B.lock)return;B.lock=true;stopT();
   const q=B.q,e=B.e,el=(Date.now()-B.t0)/1000,good=k===q.ans,fb=document.getElementById("fb"),my=tk;
-  if(k<0&&B.hg){B.hg=false;B.lock=false;bookIt(q);nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動：時間到不算錯，換一題。"}return}
+  if(!good&&B.hg){B.hg=false;B.lock=false;bookIt(q);nextQ();const f0=document.getElementById("fb");if(f0){f0.className="fb good";f0.textContent="時光沙漏發動："+(k<0?"時間到":"答錯")+"不算，換一題。剛才那題："+String(q.exp||"").split("\n")[0]}return}
   R.asked++;B.turn++;say(q.say);
   app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
   const sk=document.getElementById("skip");if(sk)sk.remove();
   if(good){
     B.combo++;R.pstreak=(R.pstreak||0)+1;noteRight(q);
-    let dmg=Math.max(1,R.atk-(B.drain||0))+(ht(e,"mud")?0:Math.min(B.combo-1,has("energy")?8:5)*((has("glove")?2:1)+(cid()==="mkt"?1:0)));
+    let dmg=Math.max(1,R.atk-(B.drain||0))*(B.gx2?2:1)+(ht(e,"mud")?0:Math.min(B.combo-1,has("energy")?8:5)*((has("glove")?2:1)+(cid()==="mkt"?1:0)));
     if(has("stone")&&B.hits===0)dmg+=3;
     const crit=el<=(has("glasses")?4.5:2.5);
     if(crit)dmg*=has("hammer")?3:2;
@@ -1412,8 +1412,7 @@ function answer(k){
     noteWrong(q);
     let msg=k<0?"時間到。":"答錯了。";
     const mo=document.getElementById("mon"),he=document.getElementById("hero");if(mo)mo.classList.add("atkL");
-    if(B.granny>0){B.granny--;msg+="阿嬤幫你擋下了這一擊"+(B.granny?"（還能擋 "+B.granny+" 次）。":"。");fx("fxp","擋下","#f0b94a")}
-    else if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
+    if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(has("redpen")&&Math.random()<0.3){msg+="赦免之筆幫你擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(ht(e,"sleepy")&&B.turn<=2){msg+=e.name+"還在睡，沒有攻擊。"}
     else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):e.atk;R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
@@ -1429,7 +1428,7 @@ function answer(k){
     if(ht(e,"soul")&&R.atk-(B.drain||0)>1){B.drain=(B.drain||0)+1;msg+="攻擊被吸走 1。"}
     if(ht(e,"shred")){const c=R.relics.filter(id=>B.off.indexOf(id)<0&&["calc","amulet","loan","mibao"].indexOf(id)<0);if(c.length){const id=c[rnd(c.length)];B.off.push(id);msg+="「"+RELICS[id][0]+"」在這場戰鬥失效了。"}}
     if(R.dev&&R.dev.god)R.hp=R.maxhp;
-    if(R.hp<=0&&has("granny")&&R.grannyF!==R.floor){R.grannyF=R.floor;R.hp=Math.ceil(R.maxhp/2);B.granny=3;msg+="阿嬤出現保護你：回復一半生命，接下來 3 次答錯不受傷。";fx("fxp","阿粉的守護","#f0b94a");grannyFx()}
+    if(R.hp<=0&&has("granny")&&R.grannyF!==R.floor){R.grannyF=R.floor;R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx()}
     if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
     if(R.hp<=0&&has("phoenix")&&!R.phoenix){R.phoenix=true;R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命。"}
     if(R.hp<=0&&he)he.classList.add("dead");
