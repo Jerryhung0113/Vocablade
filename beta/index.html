@@ -33,6 +33,17 @@ h3{font-size:15px;font-weight:700;margin:8px 0 0;color:var(--gold)}
 p{margin:0}
 .sub{color:var(--muted);font-size:14px}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* Pixel font (Fusion Pixel 12px, Traditional Chinese, SIL OFL; vendor/pixel-tc.woff2, cut down to the characters this page uses) for titles, headings and buttons.
+   Questions, answer options and long text keep the regular font so they stay easy to read. Sizes are 12, 18, 24 or 36px so the pixels stay sharp. */
+@font-face{font-family:"VPixel";src:url(vendor/pixel-tc.woff2) format("woff2");font-display:swap}
+h1,h2,h3,.btn,.mini,.ov .n{font-family:"VPixel",var(--body);font-weight:400!important;letter-spacing:0}
+h1{font-size:36px!important}
+h2{font-size:24px}
+h3{font-size:18px}
+.btn{font-size:18px}
+.btn.b3{font-size:18px}
+.mini{font-size:12px}
+.btn.res2 small{font-family:"VPixel",var(--body);font-size:12px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
