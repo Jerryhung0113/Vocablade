@@ -183,11 +183,11 @@ img.ico{object-fit:contain;margin-right:6px;vertical-align:-6px}
 /* No fixed height on html/body here: on phones, 100% is measured with the browser's address bar showing, which is shorter than the real screen once the bar hides, and would cut off the bottom. */
 html.fit{overflow:hidden;overscroll-behavior:none}
 html.fit body{overscroll-behavior:none}
-html.fit.loose{overflow:auto}
-html.fit.loose #app{height:auto;min-height:100vh;overflow:visible}
-html.fit.loose #app>*,html.fit.loose #app>.list,html.fit.loose #app>.card.grow,html.fit.loose #app>.card.wl,html.fit.loose #app>.card.long{flex-shrink:0;min-height:auto;overflow:visible}
-html.fit.loose .dragon.td .title-art{height:clamp(110px,40vw,200px)}
-html.fit.loose .btn{white-space:normal;height:auto}
+/* While measuring for auto-fit: every block at its natural height, except lists meant to scroll inside their card. */
+html.fit.measure #app{height:auto!important;overflow:visible}
+html.fit.measure #app>*{flex-shrink:0!important}
+html.fit.measure #app>.list,html.fit.measure #app>.card.grow{min-height:auto;overflow:visible}
+html.fit.measure #app>.card.long,html.fit.measure #app>.card.wl{max-height:160px;overflow:hidden}
 html.fit #app{height:100vh;height:100dvh;box-sizing:border-box;padding-bottom:14px;overflow:hidden;gap:10px}
 html.fit #app>*{flex-shrink:0}
 html.fit #app>.list,html.fit #app>.card.grow,html.fit #app>.card.wl,html.fit #app>.card.long{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -529,17 +529,27 @@ const app=document.getElementById("app");
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function rnd(n){return Math.floor(Math.random()*n)}
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a}
-function fit(v){document.documentElement.classList.toggle('fit',!!v);document.documentElement.classList.remove('loose');if(v)window.scrollTo(0,0)}
-/* Safety net for one-screen layouts: if something does not fit (large system font, browser text zoom, a very short screen), let that screen scroll normally instead of cutting buttons off. */
+function fit(v){document.documentElement.classList.toggle('fit',!!v);if(v)window.scrollTo(0,0)}
+/* Auto-fit for one-screen layouts: if a screen does not fit (large system font, browser text zoom, a very short screen),
+   shrink the whole screen evenly with CSS zoom until it fits, so nothing is cut off and nothing needs scrolling.
+   Lists that are meant to scroll inside their card (codex, how-to, wrong-answer book) count at a fixed small height. */
+let FITBUSY=false;
 function fitCheck(){
-  const d=document.documentElement;if(!d.classList.contains('fit'))return;
-  d.classList.remove('loose');
-  const clipped=app.scrollHeight>app.clientHeight+2;
-  const squeezed=[...app.children].some(el=>getComputedStyle(el).overflowY==='auto'&&el.scrollHeight>el.clientHeight+2&&el.clientHeight<140);
-  if(clipped||squeezed)d.classList.add('loose');
+  if(FITBUSY)return;FITBUSY=true;
+  const d=document.documentElement;
+  app.style.zoom="";app.style.height="";
+  if(d.classList.contains('fit')){
+    d.classList.add('measure');
+    const avail=(window.visualViewport?visualViewport.height:innerHeight);
+    const need=app.scrollHeight;
+    d.classList.remove('measure');
+    if(need>avail+2){const k=Math.max(0.55,avail/need);app.style.zoom=String(k);app.style.height=(avail/k)+"px"}
+  }
+  FITBUSY=false;
 }
 new MutationObserver(()=>fitCheck()).observe(app,{childList:true});
 window.addEventListener('resize',()=>fitCheck());
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>fitCheck());
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitCheck());
 function sceneFx(){app.classList.remove("fadein");void app.offsetWidth;app.classList.add("fadein")}
 /* Full-screen card shown briefly between scenes (entering a battle, arriving on a new floor). Tap to skip. */
