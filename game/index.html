@@ -194,6 +194,8 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .cport{height:clamp(44px,10vh,96px);width:auto;display:flex;align-items:flex-end;justify-content:center;margin-bottom:2px}
 .cport svg{height:100%;width:auto}
 .cdx{gap:0}
+.cimg.wide{width:96px;height:54px;object-fit:cover;border-radius:6px}
+.cimg.wide.shadow{filter:brightness(.12) grayscale(1)}
 .cimg.shadow{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.45))}
 .cnt{margin:2px 0 0}
 .ci{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -309,12 +311,12 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261202b";
+const ART_V="20261202c";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
 function loadArt(done){
-  const all=[].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:10},(x,i)=>"bg_floor"+(i+1)));
+  const all=[].concat(Object.values(ART_ICON),Object.values(ART_MON),Object.values(ART_HERO),Object.values(ART_NODE),Array.from({length:20},(x,i)=>"bg_floor"+(i+1)));
   let left=all.length,fin=false;const end=()=>{if(!fin){fin=true;done()}};
   all.forEach(f=>{const im=new Image();im.onload=()=>{ART[f]=true;if(--left===0)end()};im.onerror=()=>{if(--left===0)end()};im.src=artUrl(f)});
   setTimeout(end,4000);
@@ -347,9 +349,10 @@ const BOSSES=[["末日曆魔","四臂書魔","鐵面巨人","古樹精靈"],["�
 /* Second abilities a monster can pick up deep in the endless mode. Only ones that do not change the question type. */
 const EXTRA=["quick","armor","rage","steal","regen","staple","punch","tax","inflate","swing","spam","mud"];
 /* Scenes 1-10 use bg_floor1..10. Scene 3 (the vault) is kept for the last floor. A scene whose picture is missing is left out. */
-const FLOORNAME=["","商店街","辦公大樓","地下金庫","霓虹街頭","地鐵站","雨天街角","咖啡街","夜市巷弄","空中大廳","天台夜景"];
+const FLOORNAME=["","商店街","辦公大樓","地下金庫","霓虹街頭","地鐵站","雨天街角","咖啡街","夜市巷弄","空中大廳","天台夜景","運河碼頭","海港市集","彩色街區","雪夜小鎮","古城石巷","沙漠市集","熱帶夜市","港口貨櫃區","櫻花河岸","玻璃溫室"];
+const NSCENE=FLOORNAME.length-1;
 function pickScenes(mode){
-  const ok=[1,2,4,5,6,7,8,9,10].filter(i=>hasArt("bg_floor"+i)),v=hasArt("bg_floor3");
+  const ok=Array.from({length:NSCENE},(x,i)=>i+1).filter(i=>i!==3&&hasArt("bg_floor"+i)),v=hasArt("bg_floor3");
   let a=shuf(ok);
   if(mode==="endless"){if(v)a.push(3);return a.length?a:null}
   a=a.slice(0,v?2:3);if(v)a.push(3);
@@ -372,7 +375,7 @@ function overlay(html,bg,ms,done){
   o.addEventListener("click",end);setTimeout(end,ms);
 }
 function floorIntro(done){
-  const f=R.floor,b=bgFloor(),bg=hasArt("bg_floor"+b)?artUrl("bg_floor"+b):"";
+  const f=R.floor,b=bgFloor();if(!R.dev)see("seenS",String(b));const bg=hasArt("bg_floor"+b)?artUrl("bg_floor"+b):"";
   let d=f===1?"答對才能出手。先看好整條路線再出發。":(f===2?"從這一層開始，會出現搭配詞題。":(f===3?(endless()?"文法題也會出現。":"最後一層。文法題也會出現。"):"怪物越來越強。"));
   if(endless()){
     if(f>=4&&(f-1)%3===0){const ks=Object.keys(CURSES),k=ks[rnd(ks.length)];R.curses=(R.curses||[]).concat([k]);d="新的迴廊詛咒「"+CURSES[k][0]+"」："+CURSES[k][1]+"（整局有效）"}
@@ -392,6 +395,7 @@ if(!M.wrong||typeof M.wrong!=="object")M.wrong={};
 /* Codex: monsters met and items obtained light up; the rest are shown as silhouettes with ??? until then. */
 if(!M.seenM||typeof M.seenM!=="object")M.seenM={};
 if(!M.seenR||typeof M.seenR!=="object")M.seenR={};
+if(!M.seenS||typeof M.seenS!=="object")M.seenS={};
 /* Renamed monsters keep their codex entry. */
 Object.entries({"沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"}).forEach(([o,n])=>{if(M.seenM[o]){M.seenM[n]=1;delete M.seenM[o]}});
 /* Class unlocks. Classes without a rule are open from the start; gated classes are listed after them. */
@@ -599,7 +603,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
 }
 /* Codex: every monster, boss, item and class with what it does. Built from the same tables the game uses, so it cannot go out of date. */
 function codex(tab){fit(1);sceneFx();
-  const tabs=[["mon","怪物"],["relic","道具"],["cls","職業"]];
+  const tabs=[["mon","怪物"],["relic","道具"],["cls","職業"],["scene","場景"]];
   let h='<h2>圖鑑</h2><div class="row" style="gap:6px">'+tabs.map(t=>'<button class="btn'+(t[0]===tab?'':' ghost')+'" data-t="'+t[0]+'" style="min-height:40px;padding:6px 8px">'+t[1]+'</button>').join("")+'</div><div class="card long cdx">';
   const item=(img,name,tag,desc)=>'<div class="ci">'+(img||'<span class="cimg"></span>')+'<div><p><b>'+esc(name)+'</b>'+(tag?'　<span class="sub">'+esc(tag)+'</span>':'')+'</p><p class="sub">'+esc(desc)+'</p></div></div>';
   const pic=(f,ok)=>hasArt(f)?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(f)+'" alt="">':'';
@@ -614,6 +618,10 @@ function codex(tab){fit(1);sceneFx();
     const ids=Object.keys(RELICS).sort((a,b)=>"crl".indexOf(RELICS[a][2])-"crl".indexOf(RELICS[b][2]));
     h=h.replace('<div class="card long cdx">',cnt(ids.filter(id=>DEV||M.seenR[id]).length,ids.length)+'<div class="card long cdx">');
     ids.forEach(id=>{const ok=DEV||!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???")});
+  }else if(tab==="scene"){
+    const ids=Array.from({length:NSCENE},(x,i)=>i+1);
+    h=h.replace('<div class="card long cdx">',cnt(ids.filter(i=>DEV||M.seenS[i]).length,NSCENE)+'<div class="card long cdx">');
+    ids.forEach(i=>{const ok=DEV||!!M.seenS[i],f="bg_floor"+i;h+=item(hasArt(f)?'<img class="cimg wide'+(ok?'':' shadow')+'" src="'+artUrl(f)+'" alt="">':'',ok?FLOORNAME[i]:"???",i===3?"最後一層":"",ok?"":"還沒去過")});
   }else{
     classOrder().forEach(([c])=>{const ok=DEV||unlocked(c),l=LOCK[c.id];h+=item(pic(ART_HERO[c.name],ok),c.name,ok?"生命 "+c.hp+"　攻擊 "+c.atk:"未解鎖",ok?c.desc:"解鎖條件："+l.t+"（"+l.p()+"）")});
   }
