@@ -13,6 +13,8 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   // Only this site's own files are cached. Save data and logins (Supabase, Google) always go straight to the network.
   if (new URL(e.request.url).origin !== self.location.origin) return;
+  // version.txt tells an open game that a new version is out, so it is never served from the cache.
+  if (new URL(e.request.url).pathname.endsWith("/version.txt")) return;
   // The game page itself: always try the network first so players get new versions right away; fall back to the saved copy when offline.
   if (e.request.mode === "navigate" || e.request.url.endsWith(".html")) {
     e.respondWith(

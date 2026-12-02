@@ -16,6 +16,7 @@
 
 - `game/index.html`：遊戲本體，程式、樣式和題庫都在這一個檔案裡。
 - `data/`：從遊戲裡匯出的題庫，方便用試算表檢查。目前遊戲讀的是 `index.html` 裡的資料，不是這裡的檔案。
+- `tools/stamp.py`：改完遊戲後執行，寫入版本代號，開著的遊戲才會顯示「有新版本」。`tools/promote.py`（測試版上線到正式版）會自動執行它。
 - `docs/ARCHITECTURE.md`：程式架構說明。
 - `docs/ROADMAP.md`：開發路線和待辦事項。
 

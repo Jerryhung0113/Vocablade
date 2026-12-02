@@ -399,7 +399,7 @@ const RELICS={
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
  carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%，但每題作答時間 -2 秒","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣 5 生命","r"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命（每局一次）","l"],
- goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 5% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，時間到不算答錯，換一題重來","l"],
+ goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，時間到不算答錯，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
  mibao:["米寶的呼喚","呼叫爸比直接斬殺魔王，一場遊戲只能使用一次。","u"]
 };
@@ -650,6 +650,20 @@ const ISLINE=/Line\//i.test(navigator.userAgent);
 function isGuest(){return !SBU||!!SBU.is_anonymous}
 function gmail(){if(!SBU)return "";if(SBU.email)return SBU.email;const i=(SBU.identities||[]).find(x=>x.identity_data&&x.identity_data.email);return i?i.identity_data.email:""}
 function homeUrl(){return location.origin+location.pathname}
+/* New-version notice. BUILD and version.txt are both written by tools/stamp.py (a short hash of this file).
+   When the player comes back to the game or to the front page, version.txt is fetched (at most once every 5 minutes);
+   if it differs from BUILD, the front page shows a button that reloads the game. Nothing reloads by itself. */
+const BUILD="37d51f483cf4";
+let NEWVER="",verT=0;
+function checkVer(){
+  if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
+  verT=Date.now();
+  fetch("version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
+    t=t.trim();if(!/^[0-9a-f]{12}$/.test(t)||t===BUILD)return;
+    NEWVER=t;if(!R&&document.getElementById("go")&&!document.getElementById("newver"))title();
+  }).catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});
 function loadJs(src){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
 async function initCloud(){
   /* Coming back from Google: read any error before the address bar is tidied. */
@@ -924,6 +938,8 @@ function title(){fit(1);sceneFx();fixRun(M.run);
    +'<div class="row" style="gap:8px">'+(window.claude||DEV?'':'<button class="btn ghost b3 hc pxb" style="--c:#f28fcb" id="acct">帳號</button>')+'<button class="btn ghost b3 hc pxb" id="log" style="--c:#ffb86b;position:relative">更新紀錄'+(CHANGELOG.length&&M.seenLog!==CHANGELOG[0].d?'<i style="position:absolute;top:2px;right:2px;width:8px;height:8px;background:#ff6f6f"></i>':'')+'</button>'+(TTS&&!NOSND?'<button class="btn ghost b3 hc pxb" style="--c:#a9b4b9" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:center;flex:1">'+(NOSND?'LINE 裡沒有發音，請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div></div>'
    +'<p class="sub" id="sync">'+esc(syncNote)+'</p>';
   if(DEV){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn" id="dev" style="background:#b04a6a">測試模式</button>')}
+  if(NEWVER){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn pxb fill" style="--c:#7fd08c" id="newver">有新版本，點這裡更新</button>')}
+  on("newver",()=>{location.replace(homeUrl()+"?v="+NEWVER)});checkVer();
   on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("acct",()=>account());on("inst",installApp);on("log",changelog);on("pn",()=>account());on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
   on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
@@ -980,7 +996,9 @@ const CHANGELOG=[
   "新的攻擊、暴擊和打倒魔王的特效。地圖上會顯示你目前的位置。",
   "拿掉拼字題；修正 20 多題有兩個正確答案的題目。",
   "題庫擴充到 5021 個單字，加入旅遊和生活情境題。答對後也會顯示解說。",
-  "道具等級改為普通、稀有、史詩、傳說，名字依等級分色：白色、藍色、紫色、金色。原本的傳說道具現在是史詩，米寶的呼喚是傳說。"
+  "道具等級改為普通、稀有、史詩、傳說，名字依等級分色：白色、藍色、紫色、金色。原本的傳說道具現在是史詩，米寶的呼喚是傳說。",
+  "有新版本時，首頁會出現「有新版本，點這裡更新」的按鈕。",
+  "龍心寶石：暴擊時回復的生命從 5% 提高到 8%。"
  ]}
 ];
 function changelog(){fit(1);sceneFx();
@@ -1332,7 +1350,7 @@ function answer(k){
     if(R.dev&&R.dev.kill&&dmg>0)dmg=Math.max(dmg,e.hp);
     e.hp-=dmg;R.score+=Math.round((10*R.floor)*(1+0.5*(R.diff||0)));
     if(crit&&has("pen"))heal(Math.max(1,Math.round(R.maxhp*0.05)));
-    if(crit&&has("goldpen"))heal(Math.ceil(R.maxhp*0.05));
+    if(crit&&has("goldpen"))heal(Math.ceil(R.maxhp*0.08));
     fb.className="fb good";fb.textContent=(crit?"暴擊，":"命中，")+"造成 "+dmg+" 點傷害"+(B.combo>=2?"（連擊 "+B.combo+"）":"")+(extra?"　"+extra:"");
     const m=document.getElementById("mon"),hr=document.getElementById("hero");if(m)m.classList.add("hit");if(hr)hr.classList.add("atk");fx("fx","-"+dmg,crit?"#fff3c4":"var(--gold)",crit);
     atkFx(crit);if(crit){cls(".stage","critf")}else cls(".stage","shake");
@@ -1451,7 +1469,7 @@ function relicSwap(pick){fit(1);
 }
 function removeRelic(id){
   const i=R.relics.indexOf(id);if(i<0)return;R.relics.splice(i,1);
-  if(id==="calc")R.atk-=2;if(id==="espresso"||id==="goldpen")R.atk-=3;
+  if(id==="calc")R.atk-=2;
   if(id==="amulet"){R.maxhp=Math.max(1,R.maxhp-8);R.hp=Math.min(R.hp,R.maxhp)}
   R.atk=Math.max(1,R.atk);
 }

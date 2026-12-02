@@ -7,9 +7,11 @@ import shutil, pathlib, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 beta, game = root / "beta", root / "game"
-files = ["index.html", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
+files = ["index.html", "version.txt", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
 dirs = ["vendor"]
 
+import subprocess
+subprocess.run([sys.executable, str(root / "tools" / "stamp.py")], check=True)  # version id for the new-version notice
 html = (beta / "index.html").read_text(encoding="utf8")
 if "const BETA=" not in html:
     sys.exit("beta/index.html is missing the BETA switch; not copying.")
