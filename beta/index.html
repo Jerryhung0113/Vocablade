@@ -522,7 +522,7 @@ const CLASSES=[
  {id:"auditor",col:"#4f97de",name:"鑑定師",hp:28,atk:4,relics:["lens"],desc:"起始道具：真視之鏡（每題劃掉一個錯誤選項）。"},
  {id:"mkt",col:"#e6c23a",name:"劍舞者",hp:30,atk:4,relics:[],desc:"連續答對的傷害加成加倍。"},
  {id:"eng",col:"#8a8f98",name:"機關師",hp:24,atk:4,relics:[],desc:"每一層可以換題 2 次。"},
- {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"商店7折且多一件商品，休息多恢復50%，每層送 15 金幣，每層必有一間商店。"}
+ {id:"hr",col:"#a77fd6",name:"旅行商人",hp:28,atk:4,relics:[],desc:"每層必有一間商店，商店多一件商品，休息多恢復50%。"}
 ];
 const OLDCLS={"會計師": "守護者", "交易員": "狂戰士", "稽核員": "鑑定師", "行銷企劃": "劍舞者", "工程師": "機關師", "人資": "旅行商人"}; /* class names before the 2026-12 rename, for saved runs */
 function fixRun(r){if(!r)return;
@@ -774,7 +774,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="4ca894b2d79e";
+const BUILD="b040b52255c2";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1276,7 +1276,6 @@ function startRun(c,diff,mode,bring){
   tk++;
   R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.filter(unlocked).map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
   R.scenes=pickScenes(R.mode);
-  if(c.id==="hr")R.gold+=15;
   c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
   if(bring){addRelic(bring);R.bring=bring;saveM()}
   logPlay(1);
@@ -1409,7 +1408,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
 }
 function advance(){
   R.step++;R.shop=null;R.ev=null;
-  if(R.step>S()){R.floor++;R.step=1;R.map=null;R.path=[];if(cid()==="eng")R.rr=2;if(cid()==="hr")gain(15);heal(Math.round(R.maxhp*0.4));floorIntro(()=>map());return}
+  if(R.step>S()){R.floor++;R.step=1;R.map=null;R.path=[];if(cid()==="eng")R.rr=2;heal(Math.round(R.maxhp*0.4));floorIntro(()=>map());return}
   map();
 }
 
@@ -1716,7 +1715,7 @@ function reward(kind,name,g){fit(1);sceneFx();
   wire();
 }
 function shop(){fit(1);if(!R.shop)sceneFx();
-  const disc=(has("card")?0.8:1)*(cid()==="hr"?0.7:1)*(1+0.25*curse("shop")),pr=v=>Math.max(1,Math.round(v*disc));
+  const disc=(has("card")?0.8:1)*(1+0.25*curse("shop")),pr=v=>Math.max(1,Math.round(v*disc));
   if(!R.shop){
     /* Two supply slots: healing always shows when hurt, the other slot is +max HP or +1 attack; at full HP both of those show. */
     const HEAL={t:"回復 10 生命",p:pr(15),f:()=>heal(10),re:true},MAX={t:"生命上限 +5",p:pr(25),f:()=>{R.maxhp+=5;heal(5)},re:true},ATK={t:"攻擊 +1",d:"每次商店限買一次",p:pr(30),f:()=>{R.atk++}};
