@@ -219,7 +219,8 @@ html.fit .dragon.td .title-art{height:clamp(110px,calc(100vh - 445px),230px)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .stats .row{font-size:14px}
 /* Home screen on short phone screens (browser bars take space): tighter title area, stats and buttons so nothing scrolls. */
-.tsub{gap:8px;align-items:baseline}.tsub .sub{margin:0}
+.tsub{gap:8px;align-items:center}
+#pn+.mini,.tsub .mini{margin-left:8px;flex:none}.tsub .sub{margin:0}
 html.fit .tsub{margin-top:2px}
 html.fit #app .list:has(.pxb){gap:6px}
 html.fit #app .btn.pxb{min-height:40px;padding:4px 8px;margin:2px 3px 4px;line-height:1.2}
@@ -878,7 +879,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
   stopT();tk++;R=null;B=null;
   const wn=Object.keys(M.wrong).length;
   app.innerHTML='<h1 class="ttl">Vocablade'+(BETA?'<span class="mini">測試版</span>':'')+'</h1><div class="row tsub" style="justify-content:center">'
-   +(SB&&!DEV?'<p class="sub" id="pn" style="cursor:pointer;text-align:center">玩家：'+(PNAME?'<b style="color:var(--gold)">'+esc(PNAME)+'</b>':'點這裡取名')+'</p>':'')+'</div>'
+   +(SB&&!DEV?'<p class="sub" id="pn" style="cursor:pointer;text-align:center">玩家：'+(PNAME?'<b style="color:var(--gold)">'+esc(PNAME)+'</b>':'點這裡取名')+'</p>':'')+(canInstall()?'<button class="mini" id="inst">加到桌面</button>':'')+'</div>'
    +'<div class="mon">'+(hasArt("title_td_body")&&hasArt("title_td_wing_l")&&hasArt("title_td_wing_r")?'<span class="dragon td"><span class="tdbox"><img class="px title-art tdw tdl" src="'+artUrl("title_td_wing_l")+'" alt=""><img class="px title-art tdw tdr" src="'+artUrl("title_td_wing_r")+'" alt=""><img class="px title-art tdb" src="'+artUrl("title_td_body")+'" alt="時之龍"></span>'+titleLetters()+'</span>':hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+titleLetters()+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
    +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div></div>'
    +'<div class="list">'+(M.run?'<button class="btn res2 pxb fill" style="--c:#e2b659" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'/'+(M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'</small></button>':'')
@@ -888,7 +889,7 @@ function title(){fit(1);sceneFx();fixRun(M.run);
    +'<p class="sub" id="sync">'+esc(syncNote)+'</p>';
   if(DEV){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn" id="dev" style="background:#b04a6a">測試模式</button>')}
   on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
-  on("acct",()=>account());on("log",changelog);on("pn",()=>account());on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
+  on("acct",()=>account());on("inst",installApp);on("log",changelog);on("pn",()=>account());on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
   on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
 }
 /* Codex: every monster, boss, item and class with what it does. Built from the same tables the game uses, so it cannot go out of date. */
@@ -1509,6 +1510,31 @@ document.addEventListener("keydown",ev=>{
   const n="1234".indexOf(ev.key);
   if(n>=0){const b=app.querySelector('[data-a="'+n+'"]');if(b&&!b.disabled)answer(n)}
 });
+/* 加到桌面 (add to home screen). Android browsers hand over their own install prompt, which the button uses directly.
+   iPhone has no such prompt, so the button opens step-by-step instructions instead. Hidden once the game runs from the home screen. */
+let INSTALL_EVT=null;
+const STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function canInstall(){return !window.claude&&!STANDALONE}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL_EVT=e});
+window.addEventListener("appinstalled",()=>{INSTALL_EVT=null;const b=document.getElementById("inst");if(b)b.remove()});
+function installApp(){
+  if(INSTALL_EVT){const e=INSTALL_EVT;INSTALL_EVT=null;e.prompt();e.userChoice.then(r=>{if(r&&r.outcome==="accepted"){const b=document.getElementById("inst");if(b)b.remove()}}).catch(()=>{});return}
+  installHelp();
+}
+function installHelp(){fit(1);sceneFx();
+  const inapp=/Line\/|FBAN|FBAV|Instagram|Barcelona|Threads|MicroMessenger|; wv\)/i.test(navigator.userAgent),line=/Line\//i.test(navigator.userAgent);
+  let h='<h2>加到手機桌面</h2><div class="card long">';
+  if(inapp){
+    h+='<p>你現在是在 LINE、Threads 這類 App 裡打開遊戲，這裡沒辦法加到桌面。</p><p>請先點右上角的選單，選「<b>用瀏覽器開啟</b>」，再按一次首頁的「加到桌面」。</p>';
+  }else if(IOS){
+    h+='<p>iPhone 要用 <b>Safari</b> 才能加到桌面：</p><ol style="padding-left:20px;margin:4px 0"><li>點畫面下方中間的「<b>分享</b>」按鈕（方框加向上箭頭）</li><li>往下滑，選「<b>加入主畫面</b>」</li><li>按右上角的「<b>新增</b>」</li></ol><p class="sub">如果你是用 Chrome 或其他瀏覽器開的，請先改用 Safari 打開遊戲。</p>';
+  }else{
+    h+='<ol style="padding-left:20px;margin:4px 0"><li>點瀏覽器的「<b>⋮</b>」選單（在右上角或右下角）</li><li>選「<b>安裝應用程式</b>」或「<b>加到主畫面</b>」</li><li>按「<b>安裝</b>」或「<b>新增</b>」</li></ol><p class="sub">用電腦的 Chrome 的話，點網址列右邊的安裝圖示也可以。</p>';
+  }
+  h+='<p class="sub">加好之後，手機桌面會多一個 Vocablade 圖示。點開是全螢幕，像一般 App 一樣，紀錄也跟原本的一樣。</p></div><div class="list">'+(inapp&&line?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(location.origin+location.pathname)+'?openExternalBrowser=1">用手機瀏覽器開啟</a>':'')+'<button class="btn ghost" id="bk">回到首頁</button></div>';
+  app.innerHTML=h;on("bk",title);window.scrollTo(0,0);
+}
 function boot(d){app.innerHTML='<p class="sub" style="text-align:center">載入中…</p>';loadArt(()=>boot2(d))}
 function boot2(d){
   let ok=false;
