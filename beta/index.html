@@ -40,7 +40,9 @@ p{margin:0}
 @font-face{font-family:"VPixel";src:url(vendor/cubic11.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"VTitle";src:url(vendor/pixelify-700.woff2) format("woff2");font-weight:700;font-display:swap}
 h1,h2,h3,.btn,.mini,.ov .n{font-family:"VPixel",var(--body);font-weight:400!important;letter-spacing:0}
-h1{font-family:"VTitle","VPixel",var(--body);font-weight:700!important;font-size:38px!important;letter-spacing:2px;color:#fff6dc;text-shadow:2px 2px 0 #f0b43c,4px 4px 0 #c4472f}
+h1{font-family:"VTitle","VPixel",var(--body);font-weight:700!important;font-size:38px!important;letter-spacing:2px;color:#f2c14e;text-shadow:2px 2px 0 #c4472f,4px 4px 0 #5a2214}
+/* Home title centered; in the test version the 測試版 tag sits in the top-right corner so the title itself stays centered. */
+h1.ttl{text-align:center;position:relative}h1.ttl .mini{position:absolute;top:-4px;right:0;font-size:11px;line-height:1.4;min-height:0;padding:1px 6px}
 h1 .mini{text-shadow:none;letter-spacing:0;color:var(--gold)}
 h2{font-size:22px}
 h3{font-size:22px}
@@ -878,8 +880,8 @@ function titleLetters(){return "VOCABLADE".split("").map((c,i)=>'<i class="lt" s
 function title(){fit(1);sceneFx();fixRun(M.run);
   stopT();tk++;R=null;B=null;
   const wn=Object.keys(M.wrong).length;
-  app.innerHTML='<h1>Vocablade'+(BETA?' <span class="mini" style="vertical-align:middle">測試版</span>':'')+'</h1><div class="row tsub"><p class="sub">用英文單字斬怪的 Roguelike。</p>'
-   +(SB&&!DEV?'<p class="sub" id="pn" style="cursor:pointer;text-align:right">玩家：'+(PNAME?'<b style="color:var(--gold)">'+esc(PNAME)+'</b>':'點這裡取名')+'</p>':'')+'</div>'
+  app.innerHTML='<h1 class="ttl">Vocablade'+(BETA?'<span class="mini">測試版</span>':'')+'</h1><div class="row tsub" style="justify-content:center">'
+   +(SB&&!DEV?'<p class="sub" id="pn" style="cursor:pointer;text-align:center">玩家：'+(PNAME?'<b style="color:var(--gold)">'+esc(PNAME)+'</b>':'點這裡取名')+'</p>':'')+'</div>'
    +'<div class="mon">'+(hasArt("title_td_body")&&hasArt("title_td_wing_l")&&hasArt("title_td_wing_r")?'<span class="dragon td"><span class="tdbox"><img class="px title-art tdw tdl" src="'+artUrl("title_td_wing_l")+'" alt=""><img class="px title-art tdw tdr" src="'+artUrl("title_td_wing_r")+'" alt=""><img class="px title-art tdb" src="'+artUrl("title_td_body")+'" alt="時之龍"></span>'+titleLetters()+'</span>':hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+titleLetters()+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
    +'<div class="card stats"><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div></div>'
    +'<div class="list">'+(M.run?'<button class="btn res2 pxb fill" style="--c:#e2b659" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'/'+(M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'</small></button>':'')
