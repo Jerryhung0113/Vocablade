@@ -786,7 +786,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="f52248fb399d";
+const BUILD="9b814d50440e";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -2120,8 +2120,8 @@ function coopHostMsg(m){
   if(m.t==="d"){const s=st.shop;if(st.scr!=="shop"||!s)return;s.done[m.pid]=1;if(st.players.every(p=>s.done[p.pid]))coopShopEnd();else coopPush();return}
   if(m.t==="e"){const ev=st.ev;if(st.scr!=="event"||!ev||ev.ph!=="ask"||ev.by[m.pid]!==undefined||!ev.ops[m.pid]||!ev.ops[m.pid][+m.i]||!ev.ops[m.pid][+m.i][1])return;ev.by[m.pid]=+m.i;if(st.players.every(p=>ev.by[p.pid]!==undefined))coopEventEnd();else coopPush();return}
   if(m.t==="u"){const rd=st.rd;if(st.scr!=="battle"||!rd||rd.ph!=="ask"||!coopHas(st,m.pid,m.id))return;
-    if(m.id==="mibao"&&st.e.kind==="boss"&&coopFam(st,"mibao")){st.fam.mibao=st.floor;st.e.hp=0;rd.ph="rev";rd.res={};rd.kill=coopPn2(st,m.pid)+" 的米寶呼叫爸比救援！"+st.e.name+"被一擊斬殺。米寶的呼喚需冷卻 3 層。";coopPush();coopLater(coopWinBattle,2600);return}
-    if(m.id==="penguin"&&coopFam(st,"penguin")&&!st.fz){st.fam.penguin=st.floor;st.fz=3;st.msg=coopPn2(st,m.pid)+" 的小君企鵝把"+st.e.name+"凍住了：接下來 3 題答錯不會受傷，牠的能力也失效。";coopPush();return}
+    if(m.id==="mibao"&&st.e.kind==="boss"&&coopFam(st,"mibao")){st.fam.mibao=st.floor;st.fx={k:"mibao",t:Date.now()};st.e.hp=0;rd.ph="rev";rd.res={};rd.kill=coopPn2(st,m.pid)+" 的米寶呼叫爸比救援！"+st.e.name+"被一擊斬殺。米寶的呼喚需冷卻 3 層。";coopPush();coopLater(coopWinBattle,4500);return}
+    if(m.id==="penguin"&&coopFam(st,"penguin")&&!st.fz){st.fam.penguin=st.floor;st.fx={k:"penguin",t:Date.now()};st.fz=3;st.msg=coopPn2(st,m.pid)+" 的小君企鵝把"+st.e.name+"凍住了：接下來 3 題答錯不會受傷，牠的能力也失效。";coopPush();return}
   }
 }
 function coopPn2(st,pid){const p=st.players.find(x=>x.pid===pid);return p?p.name:"隊友"}
@@ -2203,7 +2203,7 @@ function coopResolve(){
   st.players.forEach(p=>{const id=p.pid;if(st.hp[id]>0)return;
     const g=coopFam(st,"granny")&&st.players.find(x=>coopHas(st,x.pid,"granny")),an=st.players.find(x=>x.pid!==id&&coopHas(st,x.pid,"anchor"));
     if(st.ins[id]){st.ins[id]=0;st.hp[id]=1;res[id].notes.push("守護符發動，留下 1 點生命")}
-    else if(g){st.fam.granny=st.floor;st.hp[id]=Math.ceil(st.maxhp[id]/2);st.fl[id].gx2=true;res[id].notes.push((g.pid===id?"":g.name+" 的")+"阿粉的守護救了"+(g.pid===id?"自己":p.name)+"：回復一半生命，"+(g.pid===id?"自己":p.name)+"這場攻擊 2 倍，守護需冷卻 2 層")}
+    else if(g){st.fam.granny=st.floor;st.fx={k:"granny",t:Date.now()};st.hp[id]=Math.ceil(st.maxhp[id]/2);st.fl[id].gx2=true;res[id].notes.push((g.pid===id?"":g.name+" 的")+"阿粉的守護救了"+(g.pid===id?"自己":p.name)+"：回復一半生命，"+(g.pid===id?"自己":p.name)+"這場攻擊 2 倍，守護需冷卻 2 層")}
     else if(an){st.rel[an.pid]=st.rel[an.pid].filter(x=>x!=="anchor");st.hp[id]=Math.ceil(st.maxhp[id]/2);res[id].notes.push(an.name+" 的冰水桶把"+p.name+"潑醒了：回復一半生命，冰水桶用掉了")}
     else if(coopHas(st,id,"phoenix")){st.rel[id]=st.rel[id].filter(x=>x!=="phoenix");st.hp[id]=1;res[id].notes.push("鳳凰羽毛留下 1 點生命後消失")}});
   rd.team=team;rd.ph="rev";rd.res=res;coopPush();
@@ -2312,6 +2312,8 @@ function coopOnMsg(m){
 function coopSend(m){if(!CO)return;m.pid=CO.me.pid;if(CO.host)coopHostMsg(m);else CO.net.send(m)}
 function coopApply(st){
   if(!CO||CO.phase!=="battle")return;if(!CO.host)CO.st=st;if(R)R.floor=st.floor;(st.rel[CO.me.pid]||[]).forEach(id=>see("seenR",id));CO.seen=Date.now();CO.skew=Date.now()-(st.now||Date.now());
+  /* legendary item animations play on everyone's screen (once each; a phone that reconnects later does not replay old ones) */
+  if(st.fx&&st.fx.t!==CO.fxt){const fresh=(st.now||Date.now())-st.fx.t<2500;CO.fxt=st.fx.t;if(fresh)try{st.fx.k==="penguin"?penguinFx():(st.fx.k==="granny"?grannyFx():mibaoFx(()=>{}))}catch(e){}}
   if(st.scr==="battle"){const rd=st.rd;if(!rd)return;
     if(CO.sig!=="b"||rd.n!==CO.rn||rd.ph!==CO.rph||CO.bn!==st.bn){const nr=rd.n!==CO.rn||CO.bn!==st.bn;CO.sig="b";CO.rn=rd.n;CO.rph=rd.ph;CO.bn=st.bn;
       if(rd.ph==="ask"){if(nr||CO.myN!==st.bn+"-"+rd.n)CO.myK=undefined;coopAsk(st)}else coopReveal(st)}
@@ -2434,7 +2436,7 @@ function coopWire(){const f=()=>{if(window.confirm("要離開嗎？有人離開�
 function coopAsk(st){
   fit(1);const rd=st.rd,secs=rd.secs[CO.me.pid];app.innerHTML=coopTop(st)+coopCard(st,false);coopWire();coopWait(st);
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>coopAnswer(+b.dataset.a)));
-  on("cmibao",()=>coopSend({t:"u",id:"mibao"}));on("cpgn",()=>{coopSend({t:"u",id:"penguin"});if(typeof penguinFx==="function")penguinFx()});
+  on("cmibao",()=>coopSend({t:"u",id:"mibao"}));on("cpgn",()=>coopSend({t:"u",id:"penguin"}));
   const my=++tk,bar=document.getElementById("tb"),tn=document.getElementById("tn");CO.qt0=Date.now()-rd.el*1000;stopT();
   if(CO.myK!==undefined){coopMine();return}
   coopCrib(st);
