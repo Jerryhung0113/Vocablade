@@ -341,6 +341,7 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .delst{position:absolute;left:0;right:0;top:50%;z-index:6;transform:translateY(-50%) skewY(-6deg);padding:6px 0;background:linear-gradient(90deg,transparent,rgba(4,8,12,.85) 15%,rgba(4,8,12,.85) 85%,transparent);border-top:2px solid #00e5ff;border-bottom:2px solid #00e5ff;box-shadow:0 0 16px rgba(0,229,255,.55);text-align:center;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-style:italic;font-size:clamp(36px,12vw,60px);letter-spacing:4px;color:#fff;text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9);animation:delin .35s cubic-bezier(.2,1.6,.5,1) both,delgl 1.2s steps(1) .35s infinite;pointer-events:none;white-space:nowrap}
 @keyframes delin{0%{opacity:0;transform:translateY(-50%) skewY(-6deg) scaleX(2.4)}100%{opacity:1;transform:translateY(-50%) skewY(-6deg) scaleX(1)}}
 @keyframes delgl{0%,100%{text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9)}48%{text-shadow:-6px 1px #ff2d55,5px -1px #00e5ff,0 0 26px rgba(0,229,255,1)}52%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 14px rgba(0,229,255,.7)}}
+.newb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#e2574c;color:#fff;font-size:11px;font-weight:700;line-height:17px;vertical-align:2px;white-space:nowrap}
 .gempill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid rgba(143,227,255,.55);background:rgba(20,40,60,.55);font-size:14px}
 .stats[hidden]{display:none!important}
 .mini.stt{border-color:#fff;color:#fff;background:rgba(12,20,28,.82);font-weight:700;padding:4px 14px;font-size:14px}
@@ -495,13 +496,13 @@ const GRAM=["The manager reviewed the report ___.|carefully|careful,care,careful
 /* id: [name, effect, rarity]. Rarity: c = 普通, r = 稀有, l = 史詩, u = 傳說. */
 const RELICS={
  calc:["計算機","攻擊 +2","c"],coffee:["清醒藥水","每題作答時間 +3 秒","r"],amulet:["護身符","生命上限 +8，立刻回復 8","c"],
- kit:["治療藥草","每場戰鬥後回復 4 生命","c"],dict:["智者手札","每場戰鬥可以跳過一題","c"],thorn:["荊棘之書","答錯時怪物也扣 10% 生命（至少 2 點）","l"],
+ kit:["治療藥草","每場戰鬥後回復 4 生命","c"],dict:["智者手札","每場戰鬥可以跳過一題","c"],thorn:["荊棘之書","答錯時怪物也扣 15% 生命（至少 2 點）","l"],
  bento:["旅人便當","每場戰鬥開始回復 3 生命","c"],purse:["幸運錢袋","每場戰鬥多得 5 金幣","c"],eraser:["遺忘石","每場戰鬥第一次答錯，連擊不中斷","c"],
  alarm:["鬧鐘","每場戰鬥前 3 題作答時間 +3 秒","c"],stone:["磨刀石","每場戰鬥第一次攻擊傷害 +3","c"],card:["商會徽章","商店打八折","c"],
  glove:["疾風手套","連擊的額外傷害加倍","r"],shield:["皮革盾","每場戰鬥第一次答錯不受傷","r"],lens:["真視之鏡","每題先劃掉一個錯誤選項","r"],
  pen:["吸血之筆","暴擊時回復 5% 生命上限","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
- carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%，但每題作答時間 -2 秒","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣掉生命上限的 20%（不會扣到死）。累積 +6 後消失。","r"],
+ carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +30%，但每題作答時間 -30%","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣掉生命上限的 20%（不會扣到死）。累積 +6 後消失。","r"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，使用後消失。","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
@@ -552,6 +553,9 @@ const ART_DIR=BETA?"../game/art/":"art/",ART={};
 const ART_ICON={mibao:"icon_mibao_call",granny:"icon_granny_guard",penguin:"icon_penguin",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_dragon_heart",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
 /* Monsters that were renamed. Saved runs and codex entries made before the rename still use the old names. */
 const RENAMED={"鐵面巨人":"稅吏巨像","沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"};
+/* "新" marks: a monster or item not yet in the codex, so collectors can see what is worth going for. */
+function newR(id){return (RELICS[id]&&!M.seenR[id])?'<span class="newb">新</span>':""}
+function newM(n){return !M.seenM[baseMon(n)]}
 function baseMon(n){const b=String(n).replace(/^菁英/,"");return RENAMED[b]||b}
 function monName(n){n=String(n);return (n.indexOf("菁英")===0?"菁英":"")+baseMon(n)}
 const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_sleepy_mushroom","泡泡魚":"monster_bubble_fish","影子貓":"monster_shadow_cat","毒沼蛙":"monster_poison_frog","冰晶精靈":"monster_frost_sprite","魔術兔":"monster_magic_rabbit","石甲蠍":"monster_stone_scorpion","玻璃魔像":"monster_glass_golem","吸魂燈籠":"monster_soul_lantern","古樹精靈":"boss_ancient_treant","鏡之女王":"boss_mirror_queen","毒霧水母":"boss_poison_jelly","時之龍":"boss_time_dragon","墨水史萊姆":"monster_typo_slime","蛀書蟲":"monster_report_worm","不眠惡靈":"monster_overtime_ghost","泥沼怪":"monster_meeting_swamp","討債小鬼":"monster_overdue_imp","顛倒幽靈":"monster_fx_ghost","貪吃獸":"monster_budget_beast","符文石像":"monster_grammar_golem","雙生鬼":"monster_mismatch_ghost","金幣小偷":"monster_petty_thief","末日曆魔":"boss_month_end","審判黑騎士":"boss_audit","黃金智龍":"boss_dragon_900","紙片精靈":"monster_sticky_sprite","咖啡暴徒":"monster_coffee_machine","瞌睡樹懶":"monster_sloth","囤貨倉鼠":"monster_hamster","釘釘蟹":"monster_stapler_crab","不死殭屍":"monster_debt_zombie","吐紙怪":"monster_printer","時鐘怪":"monster_time_clock","鐵箱怪":"monster_elevator","索命幽靈":"monster_tax_ghost","膨脹氣球":"monster_inflation_balloon","吸血蝙蝠":"monster_fx_bat","封印鎖怪":"monster_lock","聒噪鳥":"monster_spam_bird","碎牙鱷":"monster_shredder_croc","紙符妖":"monster_invoice_wraith","分身怪":"monster_copy_clone","審問梟":"monster_interviewer","契約書妖":"monster_contract","暴跌看板":"monster_sales_board","四臂書魔":"boss_quarterly","稅吏巨像":"boss_tax_giant","三盾機兵":"boss_control_robot","吞天巨鯨":"boss_merger_whale","災厄黑天鵝":"boss_black_swan","三首魔龍":"boss_board_hydra","斷罪者":"boss_reviewer"};
@@ -774,7 +778,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="be79d4cac3e4";
+const BUILD="61c0a42eb32e";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1371,7 +1375,8 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
     nd+='<g class="nd'+(av?' can':'')+'" data-n="'+r+'-'+i+'" role="button" tabindex="0" aria-label="'+T[n.k]+'" opacity="'+(gone||blocked?0.3:1)+'">'
       +(isSel?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad+7)+'" fill="none" stroke="#e3efe6" stroke-width="2"/>':'')
       +'<circle'+(av?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(done?CL[n.k]:"#17272a")+'" stroke="'+(av?"#e2b659":CL[n.k])+'" stroke-width="'+(av?4:2)+'"/>'
-      +(hasArt(ART_NODE[n.k])?'<image href="'+artUrl(ART_NODE[n.k])+'" x="'+(x-rad*0.74)+'" y="'+(y-rad*0.74)+'" width="'+(rad*1.48)+'" height="'+(rad*1.48)+'" style="pointer-events:none"/>':'<text x="'+x+'" y="'+y+'" fill="'+(done?"#10201f":CL[n.k])+'">'+LB[n.k]+'</text>')+'</g>';
+      +(hasArt(ART_NODE[n.k])?'<image href="'+artUrl(ART_NODE[n.k])+'" x="'+(x-rad*0.74)+'" y="'+(y-rad*0.74)+'" width="'+(rad*1.48)+'" height="'+(rad*1.48)+'" style="pointer-events:none"/>':'<text x="'+x+'" y="'+y+'" fill="'+(done?"#10201f":CL[n.k])+'">'+LB[n.k]+'</text>')
+      +(n.e&&!done&&!gone&&newM(n.e.name)?'<g style="pointer-events:none"><circle cx="'+(x+rad*0.72)+'" cy="'+(y-rad*0.72)+'" r="9" fill="#e2574c" stroke="#fff" stroke-width="1.5"/><text x="'+(x+rad*0.72)+'" y="'+(y-rad*0.72)+'" fill="#fff" style="font-size:11px;font-weight:700">新</text></g>':'')+'</g>';
   }));
   function meTok(){
     /* A small full-body hero standing beside the node you are on (before the first step: at the start, below the bottom row). */
@@ -1389,7 +1394,7 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
     if(n){
       let t=D[n.k]||"";
       let body='<p>'+esc(t)+'</p>';
-      if(n.e)body='<p><b>'+esc(n.e.name)+'</b>　生命 '+n.e.hp+'　攻擊 '+n.e.atk+'</p>'+(n.e.trait?'<p style="font-size:14px;line-height:1.5">'+traitLines(n.e)+'</p>':'')+(n.k==="elite"?'<p class="sub">打贏一定有一個道具可以選。</p>':(n.k==="boss"?'<p class="sub">打贏可以從三個道具裡選一個。</p>':''));
+      if(n.e)body='<p><b>'+esc(n.e.name)+'</b>'+(newM(n.e.name)?'<span class="newb">新・圖鑑未收錄</span>':'')+'　生命 '+n.e.hp+'　攻擊 '+n.e.atk+'</p>'+(n.e.trait?'<p style="font-size:14px;line-height:1.5">'+traitLines(n.e)+'</p>':'')+(n.k==="elite"?'<p class="sub">打贏一定有一個道具可以選。</p>':(n.k==="boss"?'<p class="sub">打贏可以從三個道具裡選一個。</p>':''));
       const ok=r===cur&&can.indexOf(i)>=0,fg=fogged(r);
       if(fg)body='<p>被迷霧蓋住了，走進去才知道是什麼。</p>';
       info='<p><b style="color:'+(fg?"#c9d6d4":CL[n.k])+'">第 '+(r+1)+' 步　'+(fg?"迷霧":T[n.k])+'</b></p>'+body+(ok?'<button class="btn" id="gonode" data-i="'+i+'">前往</button>':'<p class="sub">'+(r<cur?'已經走過這一步了。':(r===cur?'從你現在的位置走不到這裡。':'還沒走到這一步，先看看就好。'))+'</p>');
@@ -1461,11 +1466,11 @@ function nextQ(){fit(1);
   if(B.again){B.q=B.again;B.again=null;const o=B.q.opts[B.q.ans];B.q.opts=shuf(B.q.opts.slice());B.q.ans=B.q.opts.indexOf(o)}else B.q=makeQ(qTypes(e),R.floor);
   B.lock=false;
   if(ht(e,"updown"))e.atk=Math.max(1,e.atk0+(B.turn%2===0?3:-2));
-  const q=B.q;let secs=(ht(e,"warp")?Math.max(Math.ceil(q.secs/2),q.secs-Math.floor(B.turn/3)):q.secs)+(has("coffee")?3:0)-(has("espresso")?2:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
+  const q=B.q;let secs=(ht(e,"warp")?Math.max(Math.ceil(q.secs/2),q.secs-Math.floor(B.turn/3)):q.secs)+(has("coffee")?3:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
   if(ht(e,"warp")&&e.hp<=e.max/2&&!e.warped){e.warped=true;e.atk+=3;e.atk0=e.atk}
   let shock=false;if(ht(e,"shock")&&Math.random()<0.2){secs=4;shock=true}
   if(ht(e,"final")&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2;e.atk0=e.atk}}
-  secs=Math.max(4,secs);B.secs=secs;
+  if(has("espresso"))secs=secs*0.7;secs=Math.max(4,secs);B.secs=secs;
   const jam=ht(e,"jam")?rnd(q.opts.length):-1;
   let out=-1;if(has("lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rnd(w.length)]}
   let os="";q.opts.forEach((o,i)=>{os+='<button class="op'+(i===out?' out':'')+'" data-a="'+i+'"'+(i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
@@ -1614,7 +1619,7 @@ function answer(k){
     if(has("perfect")&&R.pstreak%6===0){dmg*=3;extra+="完美卷軸，傷害 3 倍。"}
     if(crit&&has("carbon")&&Math.random()<0.25){dmg+=R.atk;extra+="武功祕笈，再補一擊。"}
     if(has("seal")&&B.hits===0){const cut=Math.ceil(e.max/4);dmg+=cut;extra+="王者印記，額外削掉 "+cut+" 生命。"}
-    const pct=(has("espresso")?0.1:0)+(has("goldpen")?0.1:0);if(pct>0&&dmg>0)dmg=Math.ceil(dmg*(1+pct));
+    const pct=(has("espresso")?0.3:0)+(has("goldpen")?0.1:0);if(pct>0&&dmg>0)dmg=Math.ceil(dmg*(1+pct));
     B.hits++;
     if(ht(e,"armor"))dmg=Math.max(1,dmg-1);
     if(ht(e,"punch")&&el>B.secs/2){dmg=Math.ceil(dmg/2);extra+="太慢了，傷害減半。"}
@@ -1660,7 +1665,7 @@ function answer(k){
     else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):nextHit(e);R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
     if(ht(e,"judge")){e.jx=(e.jx||0)+1;msg+="審判之劍：牠的下一擊傷害變成 "+nextHit(e)+"。"}
     if(ht(e,"rage")){e.atk++;e.atk0=(e.atk0||e.atk-1)+1}
-    if(has("thorn")&&e.hp>0){const td=Math.max(2,Math.ceil(e.max*0.1));e.hp-=td;msg+="荊棘之書讓"+e.name+"受到 "+td+" 點傷害。"}
+    if(has("thorn")&&e.hp>0){const td=Math.max(2,Math.ceil(e.max*0.15));e.hp-=td;msg+="荊棘之書讓"+e.name+"受到 "+td+" 點傷害。"}
     if(ht(e,"steal")&&R.gold>0){const st=Math.min(5,R.gold);R.gold-=st;msg+="被偷走 "+st+" 金幣。"}
     if(ht(e,"audit2")&&R.gold>0){const st=Math.min(10,R.gold);R.gold-=st;msg+="被扣 "+st+" 金幣。"}
     if(ht(e,"absorb")&&e.hp>0){e.hp=Math.min(e.max,e.hp+6);msg+=e.name+"回復 6 生命。"}
@@ -1719,7 +1724,7 @@ function reward(kind,name,g){fit(1);sceneFx();
   freeRelics(nRel,DROP[kind]||DROP.battle).forEach(id=>opts.push({tag:"道具・"+rar(id)[0],rc:rar(id)[1],ic:id,t:RELICS[id][0],d:RELICS[id][1],f:()=>addRelic(id)}));
   let bi=0;while(opts.length<3&&bi<boons.length){const b=boons[bi++];opts.push({tag:"補給",t:b[0],d:"",f:b[1]})}
   let h=hud()+'<h2>打倒了'+esc(name)+'</h2><p class="sub">獲得 '+g+' 金幣。'+(kind==="boss"?'往下一層前會回復一部分生命。':'')+'選一個獎勵：</p><div class="list">';
-  opts.forEach((o,i)=>{h+='<button class="pick" data-o="'+i+'"'+(o.rc?' style="border-color:'+o.rc+'"':'')+'><span class="tag"'+(o.rc?' style="color:'+o.rc+'"':'')+'>'+o.tag+'</span><span class="t">'+(o.ic?ico(o.ic,22):'')+(o.ic&&RELICS[o.ic]?rnm(o.ic):esc(o.t))+'</span>'+(o.d?'<span class="sub">'+esc(o.d)+'</span>':'')+'</button>'});
+  opts.forEach((o,i)=>{h+='<button class="pick" data-o="'+i+'"'+(o.rc?' style="border-color:'+o.rc+'"':'')+'><span class="tag"'+(o.rc?' style="color:'+o.rc+'"':'')+'>'+o.tag+'</span><span class="t">'+(o.ic?ico(o.ic,22):'')+(o.ic&&RELICS[o.ic]?rnm(o.ic)+newR(o.ic):esc(o.t))+'</span>'+(o.d?'<span class="sub">'+esc(o.d)+'</span>':'')+'</button>'});
   app.innerHTML=h+'</div>';
   app.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{opts[+b.dataset.o].f();advance()}));
   wire();
@@ -1733,7 +1738,7 @@ function shop(){fit(1);if(!R.shop)sceneFx();
     R.shop={items:sup.concat(freeRelics(cid()==="hr"?3:2,DROP.shop).map(id=>({ic:id,rid:id,t:RELICS[id][0],d:RELICS[id][1],p:pr(rar(id)[2])})))};}
   R.shop.items.forEach(it=>{if(it.rid&&!it.f)it.f=()=>addRelic(it.rid)});
   let h=hud()+'<h2>商店</h2><div class="list">';
-  R.shop.items.forEach((it,i)=>{const rc=it.rid?rar(it.rid):null;h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+(rc?' style="border-color:'+rc[1]+'"':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+(rc?'　<span style="color:'+rc[1]+'">'+rc[0]+'</span>':'')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+(it.rid&&RELICS[it.rid]?rnm(it.rid):esc(it.t))+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
+  R.shop.items.forEach((it,i)=>{const rc=it.rid?rar(it.rid):null;h+='<button class="pick" data-s="'+i+'"'+((it.sold||R.gold<it.p)?' disabled':'')+(rc?' style="border-color:'+rc[1]+'"':'')+'><span class="tag num">'+(it.sold?'已售出':it.p+' 金幣')+(rc?'　<span style="color:'+rc[1]+'">'+rc[0]+'</span>':'')+'</span><span class="t">'+(it.ic?ico(it.ic,22):'')+(it.rid&&RELICS[it.rid]?rnm(it.rid)+(it.sold?"":newR(it.rid)):esc(it.t))+'</span>'+(it.d?'<span class="sub">'+esc(it.d)+'</span>':'')+'</button>'});
   app.innerHTML=h+'</div><button class="btn" id="lv">離開商店</button>';
   app.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{const it=R.shop.items[+b.dataset.s];if(it.sold||R.gold<it.p)return;R.gold-=it.p;it.f();if(!it.re)it.sold=true;shop()}));
   on("lv",advance);wire();
