@@ -779,7 +779,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="1b5b2c90c6c2";
+const BUILD="19a4dfe062e7";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1926,6 +1926,7 @@ function boot2(d){
    - Monster HP = base x players x 1.25. Everyone answers THE SAME question, round by round; a round ends when all have answered or time is up
      (no answer = wrong). Each right answer hits the monster. For each wrong answer that player takes full damage, every teammate half (rounded up).
    - Route: everyone votes for the next node; most votes wins, a tie is settled at random.
+   - Each player can hold at most 6 items (COOP.cap).
    - Rewards are a draft: players+1 options appear, players pick one each in turn, and who picks first rotates every battle.
      No item can be held by two players (shared pool).
    - 阿粉的守護 saves whichever teammate takes a fatal hit (then rests 2 floors); 米寶的呼喚 rests 3 floors; 小君企鵝 once per floor (st.fam = floor last used).
@@ -1936,7 +1937,7 @@ function boot2(d){
    the host sends the whole state to everyone after every change, and again every 2.5 s so a phone that reconnects catches up.
    Transport: Supabase Realtime (broadcast + presence). With ?coopmock=1 in the address it uses the browser's BroadcastChannel instead,
    so several tabs on one computer can play together without the network (for testing). */
-const COOP={hpx:1.25,grace:30,max:4,hp:30,atk:4,mate:0.5,voteSecs:8,pickSecs:8,gap:{granny:2,mibao:3,penguin:1},
+const COOP={hpx:1.25,grace:30,max:4,hp:30,atk:4,mate:0.5,voteSecs:8,pickSecs:8,cap:6,gap:{granny:2,mibao:3,penguin:1},
   /* items whose effect the co-op battle supports */
   ok:["calc","amulet","kit","coffee","alarm","stone","eraser","bento","glove","shield","lens","pen","glasses","redpen","energy","carbon","espresso","thorn","loan","hammer","phoenix","goldpen","perfect","seal","mibao","granny","penguin"],
   sup:[["回復 8 生命","heal"],["生命上限 +4","max"],["攻擊 +1","atk"]]};
@@ -2018,7 +2019,7 @@ function coopStart(){
     return k==="rest"?{k:k,l:nd.l,to:nd.to}:{k:k,l:nd.l,to:nd.to,e:e}}));
   CO.st=st;
   CO.hb=setInterval(()=>{if(CO&&CO.host&&CO.phase==="battle"&&CO.st){const s=CO.st;s.now=Date.now();if(s.rd)s.rd.el=(Date.now()-s.rd.t0)/1000;CO.net.send({t:"s",st:s})}},2500);
-  coopVoteStart();
+  st.scr="start";coopPush();coopLater(coopVoteStart,1800);
 }
 function coopVoteStart(){
   if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,r=st.pos.r+1;
@@ -2043,7 +2044,7 @@ function coopEnter(r,i){
   st.players.forEach(p=>{const id=p.pid;st.combo[id]=0;st.fl[id]={hits:0,turn:0,shield:coopHas(st,id,"shield"),eraser:coopHas(st,id,"eraser"),gx2:false};
     if(coopHas(st,id,"loan")){const cut=Math.max(1,Math.round(st.maxhp[id]*0.2));st.atk[id]++;st.hp[id]=Math.max(1,st.hp[id]-cut);st.ln[id]=(st.ln[id]||0)+1;notes.push(p.name+" 的惡魔契約：攻擊 +1，生命 -"+cut);
       if(st.ln[id]>=6){st.rel[id]=st.rel[id].filter(x=>x!=="loan");st.ln[id]=0;notes.push("契約期滿，惡魔契約消失了")}}});
-  st.msg=notes.join("。");st.scr="battle";st.rd=null;coopRound();
+  st.msg=notes.join("。");st.scr="intro";st.rd=null;coopPush();coopLater(()=>{if(CO.st.scr==="intro"){CO.st.scr="battle";coopRound()}},2300);
 }
 function coopSecs(st,pid,q){let s=q.secs+(coopHas(st,pid,"coffee")?3:0)+(coopHas(st,pid,"alarm")&&st.fl[pid].turn<3?3:0);if(coopHas(st,pid,"espresso"))s*=0.7;return Math.max(4,s)}
 function coopRound(){
@@ -2118,13 +2119,17 @@ function coopRelics(st,count,kind){
   return out;
 }
 function coopPick(pid,i){
-  const st=CO.st,d=st.dr,o=d.opts[i];d.taken[i]=pid;
+  const st=CO.st,d=st.dr,o=d.opts[i];if(o.rid&&coopFull(st,pid))return; /* at most COOP.cap items each */
+  d.taken[i]=pid;
   if(o.rid){st.rel[pid].push(o.rid);if(o.rid==="calc")st.atk[pid]+=2;if(o.rid==="amulet"){st.maxhp[pid]+=8;st.hp[pid]+=8}}
   else{const k=COOP.sup[o.sup][1];if(k==="heal")st.hp[pid]=Math.min(st.maxhp[pid],st.hp[pid]+8);if(k==="max"){st.maxhp[pid]+=4;st.hp[pid]+=4}if(k==="atk")st.atk[pid]++}
   d.turn++;d.t0=Date.now();
   if(d.turn>=d.order.length){coopPush();coopLater(coopVoteStart,1500)}else{coopPush();coopLater(coopPickAuto,(COOP.pickSecs+1)*1000)}
 }
-function coopPickAuto(){if(!CO||!CO.host||CO.st.scr!=="draft")return;const d=CO.st.dr;if(d.turn>=d.order.length)return;for(let i=0;i<d.opts.length;i++)if(!d.taken[i]){coopPick(d.order[d.turn],i);return}}
+function coopPickAuto(){if(!CO||!CO.host||CO.st.scr!=="draft")return;const d=CO.st.dr;if(d.turn>=d.order.length)return;const pid=d.order[d.turn],st=CO.st;
+  for(let i=0;i<d.opts.length;i++)if(!d.taken[i]&&!(d.opts[i].rid&&coopFull(st,pid))){coopPick(pid,i);return}
+  /* nothing this player can take (bag full and only items left): skip the turn */
+  d.turn++;d.t0=Date.now();coopPush();if(d.turn>=d.order.length)coopLater(coopVoteStart,1500);else coopLater(coopPickAuto,(COOP.pickSecs+1)*1000)}
 function coopEnd(win,why){if(!CO||!CO.host||CO.phase!=="battle")return;coopStopHost();const m={t:"over",win:win,why:why};CO.net.send(m);coopOver(win,why)}
 /* ================= everyone ================= */
 function coopOnMsg(m){
@@ -2149,9 +2154,12 @@ function coopApply(st){
     else{coopBars(st);coopWait(st);const mg=document.getElementById("cmsg");if(mg)mg.textContent=st.msg||""}
     return}
   stopT();
-  const part=st.scr==="vote"?[st.pos,st.vote.by]:(st.scr==="draft"?[st.bn,st.dr.turn,st.dr.taken,st.dr.want]:[st.pos,st.note]),sig=st.scr+JSON.stringify(part);
+  const part=st.scr==="vote"?[st.pos,st.vote.by]:(st.scr==="draft"?[st.bn,st.dr.turn,st.dr.taken,st.dr.want]:(st.scr==="intro"?[st.bn]:(st.scr==="start"?[]:[st.pos,st.note]))),sig=st.scr+JSON.stringify(part);
   if(sig===CO.sig)return;CO.sig=sig;CO.rn=0;CO.rph="";
-  if(st.scr==="vote")coopVote(st);else if(st.scr==="draft")coopDraft(st);else coopRest(st);
+  if(st.scr==="vote")coopVote(st);else if(st.scr==="draft")coopDraft(st);
+  else if(st.scr==="start"){fit(0);app.innerHTML='<h2>合作出發</h2>'+coopTeam(st);floorIntro(()=>{})}
+  else if(st.scr==="intro"){fit(1);app.innerHTML=coopTop(st)+'<div class="card tight grow" style="text-align:center;justify-content:center"><p class="sub" style="letter-spacing:.3em;color:var(--gold)">'+(st.e.kind==="boss"?"魔王":(st.e.kind==="elite"?"菁英怪":"遭遇"))+'</p><h2 style="margin:0">'+esc(st.e.name)+'</h2><p class="sub">生命 '+st.e.hp+'　攻擊 '+st.e.atk+'</p><p class="sub">準備作答…</p></div>';coopWire();battleIntro(st.e,()=>{})}
+  else coopRest(st);
 }
 function coopTeam(st){
   let h='<div class="card" style="gap:6px">';
@@ -2187,9 +2195,10 @@ function coopDraft(st){fit(0);
   let h='<h2>打倒了'+esc(d.name)+'</h2><p class="sub">輪流選獎勵，一人一個。'+(done?'選完了，繼續前進…':(myTurn?'<b style="color:var(--gold)">輪到你選。</b>':'輪到 '+esc(coopPn(st,cur))+' 選；你可以先按「我想要」讓隊友知道。'))+(done?'':'<span class="num" id="ctime" data-t0="'+d.t0+'" data-s="'+d.secs+'">　剩 '+coopLeft(st,d.t0,d.secs)+' 秒</span>')+'</p>'
    +'<p class="sub" style="font-size:13px">順序：'+d.order.map((p,i)=>(i===d.turn?'<b style="color:var(--gold)">':'<span>')+esc(coopPn(st,p))+(i===d.turn?'</b>':'</span>')).join(" → ")+'</p><div class="list">';
   d.opts.forEach((o,i)=>{const tk=d.taken[i],rc=o.rid?rar(o.rid):null,want=(d.want[i]||[]).map(p=>coopPn(st,p)),iw=(d.want[i]||[]).indexOf(CO.me.pid)>=0;
-    h+='<button class="pick" data-p="'+i+'"'+(tk||done||(!myTurn&&false)?' disabled':'')+' style="'+(rc?'border-color:'+rc[1]+';':'')+(tk?'opacity:.45':'')+'"><span class="tag"'+(rc?' style="color:'+rc[1]+'"':'')+'>'+(o.rid?'道具・'+rc[0]:'補給')+(tk?'　<span style="color:var(--muted)">'+esc(coopPn(st,tk))+' 拿走了</span>':'')+(want.length&&!tk?'　<span style="color:var(--gold)">想要：'+esc(want.join("、"))+'</span>':'')+'</span>'
+    const full=o.rid&&coopFull(st,CO.me.pid);
+    h+='<button class="pick" data-p="'+i+'"'+(tk||done||(myTurn&&full)?' disabled':'')+' style="'+(rc?'border-color:'+rc[1]+';':'')+(tk?'opacity:.45':'')+'"><span class="tag"'+(rc?' style="color:'+rc[1]+'"':'')+'>'+(o.rid?'道具・'+rc[0]:'補給')+(tk?'　<span style="color:var(--muted)">'+esc(coopPn(st,tk))+' 拿走了</span>':'')+(want.length&&!tk?'　<span style="color:var(--gold)">想要：'+esc(want.join("、"))+'</span>':'')+'</span>'
      +'<span class="t">'+(o.rid?ico(o.rid,22)+rnm(o.rid):esc(COOP.sup[o.sup][0]))+'</span>'+(o.rid?'<span class="sub">'+esc(RELICS[o.rid][1])+'</span>':'')
-     +(!tk&&!done?'<span class="sub" style="color:'+(myTurn?'var(--gold)':'var(--blue)')+'">'+(myTurn?'點這裡選這個':(iw?'已標記「我想要」，再點一次取消':'點這裡標記「我想要」'))+'</span>':'')+'</button>'});
+     +(!tk&&!done?'<span class="sub" style="color:'+(myTurn?'var(--gold)':'var(--blue)')+'">'+(myTurn&&full?'你的道具已經滿 '+COOP.cap+' 件，不能再拿':myTurn?'點這裡選這個':(iw?'已標記「我想要」，再點一次取消':'點這裡標記「我想要」'))+'</span>':'')+'</button>'});
   app.innerHTML=h+'</div>'+coopTeam(st)+'<button class="btn ghost" id="cquit2">離開（整隊結束）</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
   app.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>coopSend({t:myTurn?"p":"w",i:+b.dataset.p})));coopWire();
 }
@@ -2207,6 +2216,7 @@ function coopTop(st){
    +'<div class="'+stageCls()+(boss?' bossf'+(FLY.indexOf(e.name)>=0?" fly":""):'')+'"'+stageBg()+'><button class="tagr" id="cquit">離開</button><div class="actor" id="hero">'+heroArt(CO.me.cls,CO.me.col)+'</div><div class="actor mon'+(st.fz>0?' frz':'')+'" id="mon">'+monArt(e,boss?150:118)+(st.fz>0?'<span class="ice"><i></i><b class="num">'+st.fz+'</b></span>':'')+'</div></div></div>';
   return h;
 }
+function coopFull(st,pid){return st.rel[pid].length>=COOP.cap}
 function coopCard(st,reveal){
   const rd=st.rd,q=rd.q,me=CO.me.pid,boss=st.e.kind==="boss";let os="",out=-1;
   if(coopHas(st,me,"lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rd.n%w.length]}
