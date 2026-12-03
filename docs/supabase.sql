@@ -67,3 +67,30 @@ create policy plays_own_update on public.plays for update to authenticated using
 create or replace view public.plays_daily with (security_invoker = true) as
   select day, env, count(*) as players, sum(runs) as runs from public.plays group by day, env order by day desc, env;
 grant select on public.plays_daily to authenticated;
+
+-- Admin dashboard (admin/index.html). Applied 2026-12-03.
+-- "admins" lists who may read the report; nobody can read or change this table through the game. Add a row here (in the SQL editor) to give someone access.
+create table if not exists public.admins (user_id uuid primary key);
+alter table public.admins enable row level security;
+revoke all on public.admins from anon, authenticated;
+-- First admin: the Google-bound account named 米寶爸比.
+-- insert into public.admins (user_id) select u.id from auth.users u join public.profiles p on p.user_id = u.id where not u.is_anonymous and p.name = '米寶爸比' on conflict do nothing;
+-- admin_report(): one row of JSON with every account's record summary and the daily player counts. Raises 'not allowed' for anyone not in admins.
+create or replace function public.admin_report() returns jsonb language plpgsql stable security definer set search_path = public as $fn$
+begin
+  if auth.uid() is null or not exists (select 1 from public.admins a where a.user_id = auth.uid()) then raise exception 'not allowed'; end if;
+  return jsonb_build_object('at', now(),
+   'users', (select coalesce(jsonb_agg(x order by x.last desc nulls last), '[]'::jsonb) from (
+      select left(u.id::text, 8) as id, p.name, u.is_anonymous as guest, u.created_at as created, s.updated_at as last,
+        (s.data->>'best')::numeric as best, (s.data->>'bestFloor')::numeric as floor, (s.data->>'endF')::numeric as endf,
+        (s.data->>'runs')::numeric as runs, (s.data->>'wins')::numeric as wins, (s.data->>'correct')::numeric as correct, (s.data->>'bossKills')::numeric as bosses,
+        coalesce((s.data->>'gemE')::numeric, 0) - coalesce((s.data->>'gemS')::numeric, 0) as gems,
+        (select count(*) from jsonb_object_keys(case when jsonb_typeof(s.data->'seenM')='object' then s.data->'seenM' else '{}'::jsonb end)) as mons,
+        (select count(*) from jsonb_object_keys(case when jsonb_typeof(s.data->'seenR')='object' then s.data->'seenR' else '{}'::jsonb end)) as items,
+        (select count(*) from jsonb_object_keys(case when jsonb_typeof(s.data->'wrong')='object' then s.data->'wrong' else '{}'::jsonb end)) as wrong,
+        jsonb_typeof(s.data->'run')='object' as inrun
+      from auth.users u left join public.profiles p on p.user_id = u.id left join public.saves s on s.user_id = u.id) x),
+   'daily', (select coalesce(jsonb_agg(d order by d.day desc), '[]'::jsonb) from (select day, env, count(*) as players, sum(runs) as runs from public.plays where day > current_date - 60 group by day, env) d));
+end $fn$;
+revoke all on function public.admin_report() from public, anon;
+grant execute on function public.admin_report() to authenticated;

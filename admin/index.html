@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Vocablade 管理儀表板</title>
+<style>
+:root{--bg:#0f1a1c;--card:#17272a;--card2:#1e3336;--ink:#e3efe6;--muted:#93aaa6;--line:#2c4649;--gold:#e2b659;--red:#ef6a5b;--green:#7fd08c;--blue:#7fb4e6;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:22px;margin:0 0 2px}
+h2{font-size:17px;margin:26px 0 10px}
+.sub{color:var(--muted);font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tile b{display:block;font-size:26px;line-height:1.2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.day{display:grid;grid-template-columns:52px 1fr 86px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.bar{height:12px;background:var(--card2);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+select,button{font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button.on{border-color:var(--gold);color:var(--gold)}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700}
+.tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--muted)}
+.tag.g{color:var(--blue);border-color:var(--blue)}
+.tag.r{color:var(--green);border-color:var(--green)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:8px;font-size:14px}
+.stats div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
+.stats span:first-child{color:var(--muted)}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+<h1>Vocablade 管理儀表板</h1>
+<p class="sub" id="at">讀取中…</p>
+<div id="out"></div>
+</main>
+<script src="../game/vendor/supabase.js"></script>
+<script>
+/* Admin dashboard. The data comes from the database function admin_report(), which only answers the accounts listed in the table "admins"
+   (set up in docs/supabase.sql). Anyone else who opens this page gets nothing. Add #demo to the address to see made-up sample data. */
+const SB_URL="https://qzwmjcnqiivdtksekxju.supabase.co",SB_KEY="sb_publishable_cOkngKZPMW8fWTYPwY_LPA_vrB0Cb4G";
+const out=document.getElementById("out"),at=document.getElementById("at");
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n=v=>v==null?0:Number(v)||0;
+const twDay=t=>new Date(new Date(t).getTime()+8*3600e3).toISOString().slice(0,10);
+function ago(t){if(!t)return "沒有紀錄";const m=(Date.now()-new Date(t).getTime())/60000;if(m<60)return Math.max(1,Math.round(m))+" 分鐘前";if(m<1440)return Math.round(m/60)+" 小時前";return Math.round(m/1440)+" 天前"}
+let D=null,sortBy="last",flt="played";
+function draw(){
+  const today=twDay(Date.now()),us=D.users,played=us.filter(u=>n(u.runs)>0||n(u.correct)>0);
+  const liveDaily=D.daily.filter(d=>d.env==="game"),dToday=liveDaily.find(d=>d.day===today);
+  const act7=us.filter(u=>u.last&&Date.now()-new Date(u.last).getTime()<7*864e5).length;
+  let h='<div class="tiles">'
+   +'<div class="tile"><span class="sub">帳號總數</span><b class="num">'+us.length+'</b><span class="sub">其中 Google 綁定 '+us.filter(u=>!u.guest).length+'</span></div>'
+   +'<div class="tile"><span class="sub">有玩過的人</span><b class="num">'+played.length+'</b><span class="sub">開過局或答對過題目</span></div>'
+   +'<div class="tile"><span class="sub">今天玩的人</span><b class="num">'+(dToday?dToday.players:0)+'</b><span class="sub">今天共 '+(dToday?dToday.runs:0)+' 局</span></div>'
+   +'<div class="tile"><span class="sub">最近 7 天有存檔</span><b class="num">'+act7+'</b><span class="sub">依雲端存檔時間</span></div></div>';
+  h+='<h2>每天多少人玩（正式版）</h2><div class="card">';
+  if(!liveDaily.length)h+='<p class="sub">還沒有資料。統計從 2026-12-03 開始。</p>';
+  else{const mx=Math.max.apply(null,liveDaily.map(d=>n(d.players)));liveDaily.slice(0,21).forEach(d=>{h+='<div class="day"><span class="num">'+esc(d.day.slice(5))+'</span><div class="bar"><i style="width:'+Math.max(3,Math.round(n(d.players)/mx*100))+'%"></i></div><span class="num sub">'+n(d.players)+' 人　'+n(d.runs)+' 局</span></div>'})}
+  h+='</div>';
+  const SORT={last:["最近上線",u=>u.last?new Date(u.last).getTime():0],best:["最高分",u=>n(u.best)],correct:["答對題數",u=>n(u.correct)],runs:["局數",u=>n(u.runs)],floor:["迴廊最遠",u=>n(u.endf)],created:["最新加入",u=>new Date(u.created).getTime()]};
+  const FL={played:["有玩過",u=>n(u.runs)>0||n(u.correct)>0],google:["Google 綁定",u=>!u.guest],all:["全部",u=>true]};
+  const list=us.filter(FL[flt][1]).sort((a,b)=>SORT[sortBy][1](b)-SORT[sortBy][1](a));
+  h+='<h2>玩家（'+list.length+' 人）</h2><div class="ctl">'+Object.keys(FL).map(k=>'<button data-f="'+k+'"'+(k===flt?' class="on"':'')+'>'+FL[k][0]+'</button>').join("")
+   +'<select id="sort" aria-label="排序">'+Object.keys(SORT).map(k=>'<option value="'+k+'"'+(k===sortBy?' selected':'')+'>排序：'+SORT[k][0]+'</option>').join("")+'</select></div>';
+  list.forEach(u=>{
+    h+='<div class="card"><div class="who"><span>'+(u.name?esc(u.name):'訪客 '+esc(u.id))+'</span>'+(u.guest?'<span class="tag">訪客</span>':'<span class="tag g">Google</span>')+(u.inrun?'<span class="tag r">有一局進行中</span>':'')+'</div>'
+     +'<p class="sub" style="margin:2px 0 0">最近存檔：'+ago(u.last)+'　加入：'+esc(twDay(u.created))+'</p><div class="stats num">'
+     +[["最高分",n(u.best)],["答對題數",n(u.correct)],["局數",n(u.runs)],["通關次數",n(u.wins)],["最遠樓層",n(u.floor)],["迴廊最遠",n(u.endf)],["打倒魔王",n(u.bosses)],["刃晶",n(u.gems)],["圖鑑怪物",n(u.mons)],["圖鑑道具",n(u.items)],["錯題本",n(u.wrong)]].map(r=>'<div><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join("")+'</div></div>'});
+  out.innerHTML=h;
+  out.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{flt=b.dataset.f;draw()}));
+  document.getElementById("sort").addEventListener("change",e=>{sortBy=e.target.value;draw()});
+}
+function demo(){
+  const now=Date.now(),day=k=>twDay(now-k*864e5);
+  return {at:new Date().toISOString(),users:[
+    {id:"aaaa1111",name:"示範玩家甲",guest:false,created:new Date(now-9*864e5).toISOString(),last:new Date(now-20*60000).toISOString(),best:4210,floor:3,endf:9,runs:31,wins:6,correct:1240,bosses:22,gems:17,mons:38,items:27,wrong:64,inrun:true},
+    {id:"bbbb2222",name:null,guest:true,created:new Date(now-3*864e5).toISOString(),last:new Date(now-26*3600e3).toISOString(),best:890,floor:2,endf:0,runs:4,wins:0,correct:96,bosses:1,gems:0,mons:12,items:6,wrong:18,inrun:false},
+    {id:"cccc3333",name:null,guest:true,created:new Date(now-1*864e5).toISOString(),last:null,best:0,floor:0,endf:0,runs:0,wins:0,correct:0,bosses:0,gems:0,mons:0,items:0,wrong:0,inrun:false}],
+   daily:[0,1,2,3,4].map(k=>({day:day(k),env:"game",players:[7,12,9,4,2][k],runs:[15,30,21,6,3][k]}))};
+}
+async function main(){
+  if(location.hash==="#demo"){D=demo();at.textContent="示範資料（不是真的玩家）";draw();return}
+  try{
+    const SB=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    const s=await SB.auth.getSession(),user=s.data&&s.data.session&&s.data.session.user;
+    if(!user||user.is_anonymous){at.textContent="";out.innerHTML='<div class="msg"><p>這一頁只有管理員看得到。</p><p class="sub">請先到<a href="../game/">遊戲</a>的「帳號」用管理員的 Google 帳號登入，再回來重新整理這一頁。</p></div>';return}
+    const r=await SB.rpc("admin_report");
+    if(r.error){at.textContent="";out.innerHTML='<div class="msg"><p>這個帳號沒有管理員權限，或是讀取失敗。</p><p class="sub">'+esc(r.error.message)+'</p></div>';return}
+    D=r.data;at.textContent="資料時間："+new Date(D.at).toLocaleString("zh-TW",{hour12:false});draw();
+  }catch(e){at.textContent="";out.innerHTML='<div class="msg"><p>讀取失敗。</p><p class="sub">'+esc(e&&e.message||e)+'</p></div>'}
+}
+main();
+</script>
+</body>
+</html>
