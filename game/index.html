@@ -786,7 +786,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="7b52cc0c6a7f";
+const BUILD="827d5ea871e1";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1099,10 +1099,10 @@ function title(){devRestore();fit(1);sceneFx();fixRun(M.run);
    +(SB&&!DEV?'<p class="sub" id="pn" style="cursor:pointer;text-align:center">玩家：'+(PNAME?'<b style="color:var(--gold)">'+esc(PNAME)+'</b>':'點這裡取名')+'</p>':'')+(canInstall()?'<button class="mini" id="inst">加到桌面</button>':'')+'</div>'
    +'<div class="mon">'+(hasArt("title_td_body")&&hasArt("title_td_wing_l")&&hasArt("title_td_wing_r")?'<span class="dragon td"><span class="tdbox"><img class="px title-art tdw tdl" src="'+artUrl("title_td_wing_l")+'" alt=""><img class="px title-art tdw tdr" src="'+artUrl("title_td_wing_r")+'" alt=""><img class="px title-art tdb" src="'+artUrl("title_td_body")+'" alt="時之龍"></span>'+titleLetters()+'</span>':hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+titleLetters()+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
    +'<div class="row" style="justify-content:center;gap:10px"><span class="gempill">刃晶 '+gemHtml(gems())+'</span><button class="mini stt" id="stt" aria-expanded="'+(STATS?'true':'false')+'">我的紀錄 '+(STATS?'▴':'▾')+'</button></div>'
-   +'<div class="card stats" id="stats"'+(STATS?'':' hidden')+'><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div>'+((BETA||coopMock())?'<div class="row"><span>合作場數</span><span class="num">'+(M.coopN||0)+' 場</span></div><div class="row"><span>合作最遠</span><span class="num">'+(M.coopF?'第 '+M.coopF+' 層':'還沒挑戰')+'</span></div>':'')+'</div>'
+   +'<div class="card stats" id="stats"'+(STATS?'':' hidden')+'><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div>'+((true)?'<div class="row"><span>合作場數</span><span class="num">'+(M.coopN||0)+' 場</span></div><div class="row"><span>合作最遠</span><span class="num">'+(M.coopF?'第 '+M.coopF+' 層':'還沒挑戰')+'</span></div>':'')+'</div>'
    +'<div class="list">'+(M.run?'<button class="btn res2 pxb fill" style="--c:#e2b659" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'/'+(M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn pxb'+(M.run?' ghost hc" style="--c:#e2b659"':' fill" style="--c:#e2b659"')+' id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost hc pxb" style="--c:#b48cff" id="end">無限迴廊</button></div>'
-   +(BETA||coopMock()?'<div class="row" style="gap:8px"><button class="btn ghost hc pxb" style="--c:#6fd3a8" id="coop">合作模式（測試中）</button></div>':'')
+   +(true?'<div class="row" style="gap:8px"><button class="btn ghost hc pxb" style="--c:#6fd3a8" id="coop">合作模式</button></div>':'')
    +'<div class="row" style="gap:8px"><button class="btn ghost b3 hc pxb" style="--c:#ff8a80" id="wb">錯題本</button><button class="btn ghost b3 hc pxb" style="--c:#6fd3a8" id="cdx">圖鑑</button><button class="btn ghost b3 hc pxb" style="--c:#7fb8ff" id="how">怎麼玩</button></div>'
    +'<div class="row" style="gap:8px">'+(window.claude||DEV?'':'<button class="btn ghost b3 hc pxb" style="--c:#f28fcb" id="acct">帳號</button>')+'<button class="btn ghost b3 hc pxb" id="log" style="--c:#ffb86b;position:relative">更新紀錄'+(CHANGELOG.length&&M.seenLog!==CHANGELOG[0].d?'<i style="position:absolute;top:2px;right:2px;width:8px;height:8px;background:#ff6f6f"></i>':'')+'</button>'+(TTS&&!NOSND?'<button class="btn ghost b3 hc pxb" style="--c:#a9b4b9" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:center;flex:1">'+(NOSND?'LINE 裡沒有發音，請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div></div>'
    +'<p class="sub" id="sync">'+esc(syncNote)+'</p>';
@@ -1127,7 +1127,7 @@ function codex(tab){fit(1);sceneFx();
     F3.forEach(n=>{const fl=[1,2,3].filter(f=>FLOORS[f-1].indexOf(n)>=0);mon(n,"第 "+fl[0]+" 層起")});
     BOSSES.forEach((g,i)=>g.forEach(n=>mon(n,"第 "+(i+1)+" 層魔王")));
   }else if(tab==="relic"){
-    const ids=Object.keys(RELICS).filter(k=>!COOPONLY[k]||BETA||coopMock()).sort((a,b)=>"crlu".indexOf(RELICS[a][2])-"crlu".indexOf(RELICS[b][2]));
+    const ids=Object.keys(RELICS).filter(k=>true).sort((a,b)=>"crlu".indexOf(RELICS[a][2])-"crlu".indexOf(RELICS[b][2]));
     h=h.replace('<div class="card long cdx">',cnt(ids.filter(id=>DEV||M.seenR[id]).length,ids.length)+'<div class="card long cdx">');
     ids.forEach(id=>{const ok=DEV||!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???",ok?rcol(id):"").replace(/<\/div><\/div>$/,(ok&&RELICLORE[id]?'<p class="sub lore">'+esc(RELICLORE[id])+'</p>':'')+'</div></div>')});
   }else if(tab==="scene"){
@@ -1929,7 +1929,7 @@ function boot2(d){
   if(!ok)title();
   initSync();
 }
-/* ===================== Co-op mode, stage 3 (test version only) =====================
+/* ===================== Co-op mode (live since 2026-12-03) =====================
    2-4 players in a room (4-digit code) play an endless run together (floors of 6, 8, 10, 10, 10... steps; from floor 4 the solo endless rules apply: stronger monsters, second abilities, a curse on floors 4, 7, 10...): vote on the route, fight, draft rewards, shop, events, bosses.
    Rules (set by Jerry):
    - Monster HP = base x players x 1.25. Everyone answers THE SAME question, round by round; a round ends when all have answered or time is up
@@ -1969,7 +1969,7 @@ function coopNet(code,me,h){
     hello();setTimeout(()=>h.onStatus("SUBSCRIBED"),30);
     return {send:m=>{if(alive)bc.postMessage(JSON.parse(JSON.stringify(m)))},leave:silent=>{if(!alive)return;alive=false;clearInterval(iv);if(!silent)bc.postMessage({_bye:1,pid:meta.pid});bc.close()},setMeta:m=>{meta=m;hello()}};
   }
-  const ch=SB.channel("vb-coop-"+code,{config:{broadcast:{self:false},presence:{key:me.pid}}});let meta=me;
+  const ch=SB.channel("vb-coop-"+(BETA?"t-":"")+code,{config:{broadcast:{self:false},presence:{key:me.pid}}});let meta=me;
   ch.on("broadcast",{event:"m"},p=>h.onMsg(p.payload));
   ch.on("presence",{event:"sync"},()=>{const s=ch.presenceState();h.onPeers(Object.keys(s).map(k=>s[k][0]).filter(Boolean))});
   ch.subscribe(st=>{if(st==="SUBSCRIBED")ch.track(meta);h.onStatus(st)});
@@ -1977,7 +1977,7 @@ function coopNet(code,me,h){
 }
 function coopHome(msg){fit(0);stopT();
   const ok=coopMock()||(SB&&SBU);
-  app.innerHTML='<h2>合作模式（測試中）</h2><p class="sub">2 到 4 個人一起闖無限迴廊：投票選路線、大家答同一題、輪流選道具，逛商店、遇事件，一層一層往下，看能走多遠。答錯的人受到完整傷害，隊友受到一半。有人被打倒或離開，整隊一起結束並結算，刃晶照打通的層數給。</p>'
+  app.innerHTML='<h2>合作模式</h2><p class="sub">2 到 4 個人一起闖無限迴廊：投票選路線、大家答同一題、輪流選道具，逛商店、遇事件，一層一層往下，看能走多遠。答錯的人受到完整傷害，隊友受到一半。有人被打倒或離開，整隊一起結束並結算，刃晶照打通的層數給。</p>'
    +(msg?'<div class="card"><p style="color:var(--red)">'+esc(msg)+'</p></div>':'')
    +(ok?'<div class="list"><button class="btn" id="cmk">開房間</button></div><div class="card"><p class="sub">朋友已經開好房間？輸入 4 位數房號：</p><div class="row" style="gap:8px"><input id="ccode" inputmode="numeric" maxlength="4" placeholder="0000" style="flex:1;min-width:0;font-size:22px;text-align:center;letter-spacing:.3em;padding:8px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px"><button class="btn" id="cjn" style="flex:none;width:auto;padding:0 18px">加入</button></div></div>'
        :'<div class="card"><p>現在連不上雲端，沒辦法連線。請確認網路後重新整理。</p></div>')
