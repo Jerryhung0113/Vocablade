@@ -341,6 +341,7 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 .delst{position:absolute;left:0;right:0;top:50%;z-index:6;transform:translateY(-50%) skewY(-6deg);padding:6px 0;background:linear-gradient(90deg,transparent,rgba(4,8,12,.85) 15%,rgba(4,8,12,.85) 85%,transparent);border-top:2px solid #00e5ff;border-bottom:2px solid #00e5ff;box-shadow:0 0 16px rgba(0,229,255,.55);text-align:center;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-style:italic;font-size:clamp(36px,12vw,60px);letter-spacing:4px;color:#fff;text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9);animation:delin .35s cubic-bezier(.2,1.6,.5,1) both,delgl 1.2s steps(1) .35s infinite;pointer-events:none;white-space:nowrap}
 @keyframes delin{0%{opacity:0;transform:translateY(-50%) skewY(-6deg) scaleX(2.4)}100%{opacity:1;transform:translateY(-50%) skewY(-6deg) scaleX(1)}}
 @keyframes delgl{0%,100%{text-shadow:-3px 0 #ff2d55,3px 0 #00e5ff,0 0 20px rgba(0,229,255,.9)}48%{text-shadow:-6px 1px #ff2d55,5px -1px #00e5ff,0 0 26px rgba(0,229,255,1)}52%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 14px rgba(0,229,255,.7)}}
+.toast{position:fixed;left:12px;right:12px;bottom:18px;z-index:80;max-width:520px;margin:0 auto;background:#17272a;border:1px solid #e2b659;color:#e3efe6;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .newb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#e2574c;color:#fff;font-size:11px;font-weight:700;line-height:17px;vertical-align:2px;white-space:nowrap}
 .gempill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid rgba(143,227,255,.55);background:rgba(20,40,60,.55);font-size:14px}
 .stats[hidden]{display:none!important}
@@ -778,7 +779,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="8ad3ef91a63f";
+const BUILD="b64bb869d5e7";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1287,13 +1288,29 @@ function logPlay(inc){
     SB.from("plays").upsert({day:d,user_id:SBU.id,env:BETA?"beta":"game",runs:p.n,updated_at:new Date().toISOString()}).then(()=>{},()=>{});
   }catch(e){}
 }
+/* A run left unfinished when a new one starts is settled as if it had ended there: it counts as a run, an endless run keeps its furthest point
+   and pays its 刃晶. (Normal-mode best score and floor are already saved after every battle.) Returns a short note for the player, or "". */
+function toast(msg){const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),6000);d.addEventListener("click",()=>d.remove())}
+function settleRun(o){
+  try{
+    if(!o||o.dev||typeof o!=="object")return "";
+    M.runs=(Number(M.runs)||0)+1;
+    if(o.mode!=="endless")return "";
+    const fl=Number(o.floor)||1,st=Math.min(Number(o.step)||1,stepsOf(fl)),sc=Number(o.score)||0,g=gemEndless(fl-1);
+    let rec=false;if(endBetter(fl,st,sc)){rec=true;M.endF=fl;M.endS=st;M.endScore=sc}
+    if(g>0)M.gemE=(Number(M.gemE)||0)+g;
+    return "上一局無限迴廊已結算：走到第 "+fl+" 層 "+st+"/"+stepsOf(fl)+(rec?"（新紀錄）":"")+(g>0?"，獲得 "+g+" 刃晶":"")+"。";
+  }catch(e){return ""}
+}
 function startRun(c,diff,mode,bring){
   tk++;
+  const settled=M.run?settleRun(M.run):"";M.run=null;
   R={mode:mode||"normal",curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.filter(unlocked).map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
   R.scenes=pickScenes(R.mode);
   c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
   if(bring){addRelic(bring);R.bring=bring;saveM()}
   logPlay(1);
+  if(settled){saveM();toast(settled)}
   floorIntro(()=>map());
 }
 function mkMap(){
