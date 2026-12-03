@@ -497,7 +497,7 @@ const GRAM=["The manager reviewed the report ___.|carefully|careful,care,careful
 const RELICS={
  calc:["計算機","攻擊 +2","c"],coffee:["清醒藥水","每題作答時間 +3 秒","r"],amulet:["護身符","生命上限 +8，立刻回復 8","c"],
  kit:["治療藥草","每場戰鬥後回復 4 生命","c"],dict:["智者手札","每場戰鬥可以跳過一題","c"],thorn:["荊棘之書","答錯時怪物也扣 15% 生命（至少 2 點）","r"],
- bento:["旅人便當","每場戰鬥開始回復 3 生命","c"],purse:["幸運錢袋","每場戰鬥多得 5 金幣","c"],eraser:["遺忘石","每場戰鬥第一次答錯，連擊不中斷","c"],
+ bento:["旅人便當","走到商店、事件、休息處時回復 5 生命","c"],purse:["幸運錢袋","每場戰鬥多得 5 金幣","c"],eraser:["遺忘石","每場戰鬥第一次答錯，連擊不中斷","c"],
  alarm:["鬧鐘","每場戰鬥前 3 題作答時間 +3 秒","c"],stone:["磨刀石","每場戰鬥第一次攻擊傷害 +3","c"],card:["商會徽章","商店打八折","c"],
  glove:["疾風手套","連擊的額外傷害加倍","r"],shield:["皮革盾","每場戰鬥第一次答錯不受傷","r"],lens:["真視之鏡","每題先劃掉一個錯誤選項","r"],
  pen:["吸血之筆","暴擊時回復 5% 生命上限","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
@@ -778,7 +778,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="5a34d22810d9";
+const BUILD="2ca17249812d";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1409,7 +1409,8 @@ function map(sel){if(R.relics.length>RCAP){relicSwap();return}
   on("gonode",()=>{
     if(FOGOUT>=0)return;
     const i=+document.getElementById("gonode").dataset.i,n=R.map[cur][i];
-    const go=()=>{R.path[cur]=i;if(n.e)startBattle(JSON.parse(JSON.stringify(n.e)));else if(n.k==="shop")shop();else if(n.k==="rest")rest();else eventScene()};
+    /* 旅人便當: +5 HP on stepping onto a shop, event or rest node; once per node (R.bentoAt), so leaving and resuming the run cannot repeat it. */
+    const go=()=>{R.path[cur]=i;if(!n.e&&has("bento")&&R.bentoAt!==R.floor+"-"+cur){R.bentoAt=R.floor+"-"+cur;heal(5)}if(n.e)startBattle(JSON.parse(JSON.stringify(n.e)));else if(n.k==="shop")shop();else if(n.k==="rest")rest();else eventScene()};
     /* Walking into a fogged row: the fog clears first, showing what the whole row was, then the node opens. */
     if(fogged(cur)){FOGOUT=cur;const my=++tk;map(cur+"-"+i);const b=document.getElementById("gonode");if(b)b.disabled=true;
       setTimeout(()=>{FOGOUT=-1;if(my!==tk||!R)return;R.fog=R.fog.filter(x=>x!==cur);go()},1000);return}
@@ -1429,7 +1430,6 @@ function startBattle(e){
   B={e:e,combo:0,q:null,t0:0,lock:false,off:[],turn:0,hits:0};see("seenM",baseMon(e.name));
   B.shield=has("shield");B.skip=has("dict");B.eraser=has("eraser");B.hg=has("hourglass");B.reroll=cid()==="eng"?(R.rr||0):0;
   B.poison=R.poison>0;R.poison=0;B.tutor=R.tutor>0;if(R.tutor>0)R.tutor--;
-  if(has("bento"))heal(3);
   /* 惡魔契約: +1 attack for good and lose 20% of max HP (never below 1) at the start of each battle; after 6 times (R.loanN) the item is gone. It can be picked up again later. */
   let loanNote="";
   if(has("loan")){const cut=Math.max(1,Math.round(R.maxhp*0.2));R.atk++;R.hp=Math.max(1,R.hp-cut);R.loanN=(R.loanN||0)+1;loanNote="惡魔契約：攻擊 +1，生命 -"+cut+"（第 "+R.loanN+" 次，共 6 次）。";
