@@ -786,7 +786,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="db9222410ba0";
+const BUILD="7b52cc0c6a7f";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1840,7 +1840,7 @@ function eventScene(){fit(1);sceneFx();
   const give=(w,needL)=>{const r=freeRelics(1,w,needL)[0];if(r)addRelic(r);return r};
   const rn=r=>"「"+RELICS[r][0]+"」（"+rar(r)[0]+"）："+RELICS[r][1];
   const pay=(n,f)=>[true&&R.gold>=n,()=>{R.gold-=n;f()}];
-  if(id===0){t="治癒之泉";d="路旁有一座泛著微光的泉水，旁邊立著一個投幣箱。";ops=[["投 12 金幣喝一口，回復 10 生命",R.gold>=12,()=>{R.gold-=12;heal(10);done("冰涼的泉水讓你恢復了精神。")}],["離開",true,()=>done("你看了泉水一眼，繼續趕路。")]]}
+  if(id===0){t="治癒之泉";d="路旁有一座泛著微光的泉水，旁邊立著一個投幣箱。";ops=[["投 12 金幣喝一口，回復 25% 生命（"+Math.max(1,Math.round(R.maxhp*0.25))+"）",R.gold>=12,()=>{R.gold-=12;heal(Math.max(1,Math.round(R.maxhp*0.25)));done("冰涼的泉水讓你恢復了精神。")}],["離開",true,()=>done("你看了泉水一眼，繼續趕路。")]]}
   else if(id===1){t="疲憊的旅人";d="有個旅人累倒在路邊，身旁的行李散了一地。";ops=[["幫他扛行李（失去 5 生命，攻擊 +1）",R.hp>5,()=>{R.hp-=5;R.atk++;done("你陪他走了一大段路。你累壞了，但力氣練出來了。")}],["悄悄走過去",true,()=>done("你放輕腳步離開。")]]}
   else if(id===2){t="半開的寶箱";d="角落有一個半開的寶箱，沒有人看守。";ops=[["打開看看",true,()=>{if(Math.random()<0.7){const g=gain(30);done("裡面有 "+g+" 金幣。")}else{R.hp-=5;done("是陷阱！飛出來的暗箭擦過你，失去 5 生命。")}}],["不碰",true,()=>done("你決定不冒險。")]]}
   else if(id===3){t="謎語守門人";d="一個披著斗篷的人擋住去路：「答對我的題目，就送你一件道具。答錯扣 6 生命。」";ops=[["接受考驗",true,()=>quiz(t,1,0,(ok,notes)=>{if(ok){const r=give([40,45,15]);if(r)done(notes+"\n\n守門人給了你"+rn(r));else{const g=gain(40);done(notes+"\n\n你已經有全部的道具，守門人改給你 "+g+" 金幣。")}}else{R.hp-=6;done(notes+"\n\n失去 6 生命。")}})],["拒絕",true,()=>done("守門人聳聳肩，讓你過去了。")]]}
