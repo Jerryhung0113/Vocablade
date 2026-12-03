@@ -422,6 +422,7 @@ html.fit .pick.cc{min-height:auto;padding:8px 6px 10px}
 #qcard .exp{font-size:14px;padding:8px 10px}
 .pkrow{display:flex;gap:8px;align-items:center}.pkrow>.sub{flex:none}
 .pkb{flex:1;min-height:38px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:15px;padding:4px 8px}
+.stats .pkrow{grid-column:1/-1;margin-bottom:4px}.stats .pkb{min-height:30px;font-size:14px;padding:2px 8px}
 .pkb.on{border-color:var(--gold);color:var(--gold);background:rgba(226,182,89,.14);font-weight:700}
 .mini{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--gold);background:transparent;color:var(--gold);min-height:26px;white-space:nowrap}
 html.fit .btop .stage{--sh:clamp(92px,calc(100vh - 520px),190px);--sh:clamp(92px,calc(100dvh - 520px),190px);height:var(--sh)}
@@ -520,6 +521,13 @@ function bankA(){return zh()?ZALLV:ALLV}
 const ZTR={rev:"只出「看意思選成語」",col:"只出成語填字題",ink:"只出「看成語選意思」",gram:"只出詩詞題",lock:"只出七個字的詩句",trap:"錯誤選項都是長得很像的成語",season:"每 3 題換一種題型：成語、填字、詩詞",
  heads:"三條血，依序要用成語、填字、詩詞題打掉。第二個頭：作答時間 -2 秒；第三個頭：答錯受到的傷害 1.5 倍",mirror:"你的暴擊有一半傷害會反彈給你（不會致命）；生命剩一半以下時，只出「看意思選成語」"};
 function TD(k){return (zh()&&ZTR[k])||TRAITS[k][1]}
+/* Records are kept per pack. English stays where it always was (M.best, M.wins, M.endF …); 成語詩詞 lives in M.z with the same names.
+   REC(pack) gives the right place. Two things stay totals of both packs on purpose: M.runs, and M.correct (the idle-guest cleanup and the dashboard read it);
+   M.z.correct is the zh share of it. Class unlocks count both packs (allWins, allEndF). */
+const ZREC=["best","bestFloor","wins","correct","endF","endS","endScore","coopN","coopF"];
+function REC(pk){if((pk||PACK)!=="zh")return M;if(!M.z||typeof M.z!=="object")M.z={};ZREC.forEach(k=>{M.z[k]=Number(M.z[k])||0});return M.z}
+function allWins(){return (Number(M.wins)||0)+(M.z?Number(M.z.wins)||0:0)}
+function allEndF(){return Math.max(Number(M.endF)||0,M.z?Number(M.z.endF)||0:0)}
 function packRow(cur){return '<div class="pkrow"><span class="sub">題庫</span>'+Object.keys(PACKS).map(k=>'<button class="pkb'+(cur===k?' on':'')+'" data-pk="'+k+'" aria-pressed="'+(cur===k?'true':'false')+'">'+PACKS[k][0]+'</button>').join("")+'</div>'}
 
 /* id: [name, effect, rarity]. Rarity: c = 普通, r = 稀有, l = 史詩, u = 傳說. */
@@ -753,7 +761,7 @@ Object.entries(RENAMED).forEach(([o,n])=>{if(M.seenM[o]){M.seenM[n]=1;delete M.s
 if(typeof M.bossKills!=="number")M.bossKills=(Number(M.wins)||0)*3; /* older saves: each clear means 3 bosses beaten */
 const seenCount=()=>Object.keys(M.seenM).length;
 const LOCK={
- auditor:{t:"通關一次，或無限迴廊打過第 3 層",ok:()=>M.wins>=1||(M.endF||0)>=4,p:()=>"目前通關 "+(M.wins||0)+" 次，迴廊最遠第 "+(M.endF||0)+" 層"},
+ auditor:{t:"通關一次，或無限迴廊打過第 3 層",ok:()=>allWins()>=1||allEndF()>=4,p:()=>"目前通關 "+allWins()+" 次，迴廊最遠第 "+allEndF()+" 層"},
  trader:{t:"累計打倒 10 隻魔王",ok:()=>M.bossKills>=10,p:()=>"目前 "+Math.min(10,M.bossKills)+"/10"},
  eng:{t:"怪物圖鑑收集 20 種",ok:()=>seenCount()>=20,p:()=>"目前 "+Math.min(20,seenCount())+"/20"}};
 function unlocked(c){const l=LOCK[c.id];return !l||l.ok()}
@@ -776,6 +784,8 @@ function mergeM(o){
   if(!o||typeof o!=="object")return;
   ["runs","best","bestFloor","wins","correct","coopW","coopF","coopN"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});
   if(endBetter(Number(o.endF)||0,Number(o.endS)||0,Number(o.endScore)||0)){M.endF=Number(o.endF)||0;M.endS=Number(o.endS)||0;M.endScore=Number(o.endScore)||0}
+  if(o.z&&typeof o.z==="object"){const z=REC("zh"),y=o.z;["best","bestFloor","wins","correct","coopN","coopF"].forEach(k=>{z[k]=Math.max(z[k],Number(y[k])||0)});
+    if(endBetter(Number(y.endF)||0,Number(y.endS)||0,Number(y.endScore)||0,z)){z.endF=Number(y.endF)||0;z.endS=Number(y.endS)||0;z.endScore=Number(y.endScore)||0}}
   ["gemE","gemS"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});if(o.gemG)M.gemG=1;
   if(o.fix1)M.fix1=1;
   if(M.diff==null&&o.diff!=null)M.diff=o.diff;
@@ -790,7 +800,8 @@ function mergeM(o){
 }
 function saveM(){
   if(R&&R.dev)return;
-  const ks=Object.keys(M.wrong);if(ks.length>150)ks.slice(0,ks.length-150).forEach(k=>{delete M.wrong[k]});
+  /* The wrong book keeps the newest 150 entries of each pack, so one pack never pushes out the other's. */
+  ["en","zh"].forEach(pk=>{const ks=Object.keys(M.wrong).filter(k=>(M.wrong[k].p==="zh"?"zh":"en")===pk);if(ks.length>150)ks.slice(0,ks.length-150).forEach(k=>{delete M.wrong[k]})});
   let local=true;try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){local=false}
   if(DOC)DOC.set({json:JSON.stringify(M)}).then(()=>setNote(SB&&isGuest()?"紀錄已存到雲端（訪客，"+hhmm()+"）。到「帳號」綁定 Google，換裝置也找得回來。":"紀錄已同步到你的帳號（"+hhmm()+" 存檔）。")).catch(()=>setNote("同步失敗，這次的紀錄"+(local?"只存在這台裝置。":"沒有存到，請檢查網路後重新整理。")));
   else if(syncNote.indexOf("連線")<0)setNote(local?"紀錄存在這台裝置的瀏覽器裡。清除瀏覽資料或換裝置後不會保留。":"這個環境無法存檔，關掉頁面後紀錄會消失。");
@@ -815,7 +826,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="81fee24d442f";
+const BUILD="1bb67de34247";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -959,7 +970,7 @@ async function initSync(){
 
 let R=null,B=null,tk=0,tmr=null;
 /* Endless record: deeper floor wins, then further step, then higher score. */
-function endBetter(f,st,sc){const a=M.endF||0,b=M.endS||0,c=M.endScore||0;return f>a||(f===a&&(st>b||(st===b&&sc>c)))}
+function endBetter(f,st,sc,r){r=r||M;const a=r.endF||0,b=r.endS||0,c=r.endScore||0;return f>a||(f===a&&(st>b||(st===b&&sc>c)))}
 const CURSES={time:["倒數加快","所有題目作答時間 -1 秒"],shop:["物價飛漲","商店價格 +25%"],rest:["淺眠","休息處回復量減半"],atk:["狂暴之月","怪物攻擊 +1"],hp:["怪物增生","怪物生命 +15%"],gold:["貧困","金幣收入 -25%"]};
 function bgFloor(){if(!R)return 0;const a=R.scenes;return a&&a.length?a[(R.floor-1)%a.length]:((R.floor-1)%3)+1}
 function saveRun(){if(R&&R.dev)return;try{M.run=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));M.runT=Date.now();saveM()}catch(e){}}
@@ -1067,7 +1078,7 @@ function makeQ(types,f){
     /* gram7 (zh pack only): 詩詞 questions whose answer is a seven-character line, for the 封印 ability. Each pack has its own decks. */
     const g=type!=="col",src=z?(type==="gram7"?ZGRAM7:(g?ZGRAMQ:ZCOLQ)):(g?GRAM:COL),it=draw((z?"z":"")+type,src),opts=shuf([it[1]].concat(it[2].split(",")));
     type=g?"gram":"col";
-    q={type:type,label:z?(g?"詩詞：選出正確的答案":"成語填字：選出正確的字"):(g?"文法：選出正確的字":"填空：選出最自然的說法"),big:it[0],en:!z,opts:opts,ans:opts.indexOf(it[1]),exp:it[0].replace("___",it[1])+"\n"+it[3],say:z?"":it[0].replace("___",it[1]),key:it[0],secs:z?(g?12:8):(g?16:14)};
+    q={type:type,label:z?(g?"詩詞：選出正確的答案":"成語填字：選出正確的字"):(g?"文法：選出正確的字":"填空：選出最自然的說法"),big:it[0],en:!z,opts:opts,ans:opts.indexOf(it[1]),exp:z&&!g?it[3]:it[0].replace("___",it[1])+"\n"+it[3],say:z?"":it[0].replace("___",it[1]),key:it[0],secs:z?(g?12:8):(g?16:14)};
   }else if(z){
     const w=pickWord(f,0),toZh=type==="e2z";
     /* Wrong options: never an idiom from the same near-synonym group, so only one option can be right. 幻象 (sim) picks idioms that share a character with the answer. */
@@ -1115,7 +1126,7 @@ function bookIt(q){
 }
 function noteWrong(q){bookIt(q);R.missed.push(q.exp)}
 function noteRight(q){
-  M.correct++;R.correct++;
+  M.correct++;R.correct++;if(zh())REC().correct++;
   const k=q.word?q.word[0]:q.key;
   if(k&&M.wrong[k]){const e=M.wrong[k];e.n=(e.n||1)-1;if(e.n<=0)delete M.wrong[k]}
 }
@@ -1135,7 +1146,14 @@ function wire(keep){
 
 /* The VOCABLADE letters the title dragon breathes out. */
 function titleLetters(){return "VOCABLADE".split("").map((c,i)=>'<i class="lt" style="--dx:'+(-34-((i*37)%46))+'px;--dy:'+(-46+((i*29)%62))+'px;--r:'+(((i*53)%70)-35)+'deg;animation-delay:'+(i*0.42).toFixed(2)+'s;color:'+["#ffd76a","#ff8fb0","#8fd0ff","#b7f08c"][i%4]+'">'+c+'</i>').join("")}
-let STATS=false;
+let STATS=false,STATSP="";
+/* 我的紀錄: one tab per pack. It opens on the pack chosen last. */
+function statsHtml(){const pk=STATSP||(M.pack==="zh"?"zh":"en"),r=REC(pk),z=pk==="zh",row=(a,b)=>'<div class="row"><span>'+a+'</span><span class="num">'+b+'</span></div>';
+  return '<div class="pkrow">'+Object.keys(PACKS).map(k=>'<button class="pkb'+(pk===k?' on':'')+'" data-sp="'+k+'">'+PACKS[k][0]+'</button>').join("")+'</div>'
+   +row("最高分",r.best||0)+row("最深到達","第 "+(r.bestFloor||0)+" 層")+row("通關次數",r.wins||0)+row("累計答對",(z?r.correct||0:Math.max(0,(M.correct||0)-(M.z?Number(M.z.correct)||0:0)))+" 題")
+   +row(z?"題庫":"單字題庫",z?(ZALLV.length+ZCOLQ.length+ZGRAMQ.length)+" 題":ALLV.length+" 個")+row("迴廊最遠",r.endF?"第 "+r.endF+" 層 "+r.endS+"/"+stepsOf(r.endF):"還沒挑戰")
+   +row("合作場數",(r.coopN||0)+" 場")+row("合作最遠",r.coopF?"第 "+r.coopF+" 層":"還沒挑戰")}
+function wireStats(){app.querySelectorAll("[data-sp]").forEach(b=>b.addEventListener("click",()=>{STATSP=b.dataset.sp;const c=document.getElementById("stats");if(c){c.innerHTML=statsHtml();wireStats()}}))}
 function title(){devRestore();fit(1);sceneFx();fixRun(M.run);setPack(M.pack);
   stopT();tk++;R=null;B=null;
   const wn=Object.keys(M.wrong).length;
@@ -1143,7 +1161,7 @@ function title(){devRestore();fit(1);sceneFx();fixRun(M.run);setPack(M.pack);
    +(SB&&!DEV?'<p class="sub" id="pn" style="cursor:pointer;text-align:center">玩家：'+(PNAME?'<b style="color:var(--gold)">'+esc(PNAME)+'</b>':'點這裡取名')+'</p>':'')+(canInstall()?'<button class="mini" id="inst">加到桌面</button>':'')+'</div>'
    +'<div class="mon">'+(hasArt("title_td_body")&&hasArt("title_td_wing_l")&&hasArt("title_td_wing_r")?'<span class="dragon td"><span class="tdbox"><img class="px title-art tdw tdl" src="'+artUrl("title_td_wing_l")+'" alt=""><img class="px title-art tdw tdr" src="'+artUrl("title_td_wing_r")+'" alt=""><img class="px title-art tdb" src="'+artUrl("title_td_body")+'" alt="時之龍"></span>'+titleLetters()+'</span>':hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+titleLetters()+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
    +'<div class="row" style="justify-content:center;gap:10px"><span class="gempill">刃晶 '+gemHtml(gems())+'</span><button class="mini stt" id="stt" aria-expanded="'+(STATS?'true':'false')+'">我的紀錄 '+(STATS?'▴':'▾')+'</button></div>'
-   +'<div class="card stats" id="stats"'+(STATS?'':' hidden')+'><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div>'+((true)?'<div class="row"><span>合作場數</span><span class="num">'+(M.coopN||0)+' 場</span></div><div class="row"><span>合作最遠</span><span class="num">'+(M.coopF?'第 '+M.coopF+' 層':'還沒挑戰')+'</span></div>':'')+'</div>'
+   +'<div class="card stats" id="stats"'+(STATS?'':' hidden')+'>'+statsHtml()+'</div>'
    +'<div class="list">'+(M.run?'<button class="btn res2 pxb fill" style="--c:#e2b659" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+(M.run.pack==="zh"?'成語詩詞　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'/'+(M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn pxb'+(M.run?' ghost hc" style="--c:#e2b659"':' fill" style="--c:#e2b659"')+' id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost hc pxb" style="--c:#b48cff" id="end">無限迴廊</button></div>'
    +(true?'<div class="row" style="gap:8px"><button class="btn ghost hc pxb" style="--c:#6fd3a8" id="coop">合作模式</button></div>':'')
@@ -1152,8 +1170,9 @@ function title(){devRestore();fit(1);sceneFx();fixRun(M.run);setPack(M.pack);
    +'<p class="sub" id="sync">'+esc(syncNote)+'</p>';
   if(DEV){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn" id="dev" style="background:#b04a6a">測試模式</button>')}
   showUpdate();checkVer();
+  wireStats();
   on("stt",()=>{STATS=!STATS;const c=document.getElementById("stats"),b=document.getElementById("stt");if(c)c.hidden=!STATS;if(b){b.textContent="我的紀錄 "+(STATS?"▴":"▾");b.setAttribute("aria-expanded",STATS?"true":"false")}});
-  on("coop",()=>coopHome());on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
+  on("coop",()=>coopHome());on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",()=>wrongBook());on("how",howTo);on("cdx",()=>codex("mon"));
   on("acct",()=>account());on("inst",installApp);on("log",changelog);on("pn",()=>account());on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
   on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));setPack(R.pack);R.shop=null;R.ev=null;tk++;logPlay(0);map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
 }
@@ -1244,12 +1263,16 @@ function howTo(){fit(1);sceneFx();
    +'</div><button class="btn" id="bk">回到首頁</button>';
   on("bk",title);window.scrollTo(0,0);
 }
-function wrongBook(){fit(1);sceneFx();
-  const ks=Object.keys(M.wrong).reverse();
-  let h='<h2>錯題本</h2><p class="sub">答錯、時間到、跳過和換掉的題目都會記在這裡。單字之後會更常出現，答對兩次移除；句子再遇到並答對一次就移除。</p><div class="card wl">';
-  if(!ks.length)h+='<p>目前沒有錯題。</p>';
+let WBTAB="";
+function wrongBook(tab){fit(1);sceneFx();
+  /* One tab per pack; an entry belongs to 成語詩詞 when it carries p:"zh". It opens on the pack chosen last. */
+  if(typeof tab==="string")WBTAB=tab;const pk=WBTAB||(M.pack==="zh"?"zh":"en"),all=Object.keys(M.wrong).reverse(),of=k=>M.wrong[k].p==="zh"?"zh":"en";
+  const ks=all.filter(k=>of(k)===pk),cnt={en:all.filter(k=>of(k)==="en").length,zh:all.filter(k=>of(k)==="zh").length};
+  let h='<h2>錯題本</h2><p class="sub">答錯、時間到、跳過和換掉的題目都會記在這裡。'+(pk==="zh"?'成語之後會更常出現，答對兩次移除；填字和詩詞再遇到並答對一次就移除。':'單字之後會更常出現，答對兩次移除；句子再遇到並答對一次就移除。')+'</p><div class="pkrow">'+Object.keys(PACKS).map(k=>'<button class="pkb'+(pk===k?' on':'')+'" data-wt="'+k+'">'+PACKS[k][0]+'（'+cnt[k]+'）</button>').join("")+'</div><div class="card wl">';
+  if(!ks.length)h+='<p>'+PACKS[pk][0]+'目前沒有錯題。</p>';
   ks.forEach(k=>{const e=M.wrong[k];const zp=e.p==="zh";h+=e.t==="w"?'<p><b>'+esc(k)+'</b>'+(zp?'':spk(k))+'　'+esc(e.b)+'</p>':'<p style="white-space:pre-wrap">'+esc(e.b)+(zp?'':spk(String(e.b).split("\n")[0]))+'</p>'});
   app.innerHTML=h+'</div><button class="btn" id="bk">回到首頁</button>';
+  app.querySelectorAll("[data-wt]").forEach(b=>b.addEventListener("click",()=>wrongBook(b.dataset.wt)));
   on("bk",title);wireSpk();window.scrollTo(0,0);
 }
 let DEVSEL={c:0,f:1,s:1,m:"墨水史萊姆",el:false,god:true,kill:false,d:0,rel:[],md:"normal"};
@@ -1359,9 +1382,10 @@ function settleRun(o){
     if(!o||o.dev||typeof o!=="object")return "";
     M.runs=(Number(M.runs)||0)+1;
     const fl=Number(o.floor)||1,st=Math.min(Number(o.step)||1,stepsOf(fl)),sc=Number(o.score)||0,g=gemEndless(fl-1);
-    if(o.mode!=="endless"){const nb=sc>(Number(M.best)||0);M.best=Math.max(Number(M.best)||0,sc);M.bestFloor=Math.max(Number(M.bestFloor)||0,fl);
+    const rc=REC(o.pack);
+    if(o.mode!=="endless"){const nb=sc>(Number(rc.best)||0);rc.best=Math.max(Number(rc.best)||0,sc);rc.bestFloor=Math.max(Number(rc.bestFloor)||0,fl);
       return "上一局已結算：走到第 "+fl+" 層 "+st+"/"+stepsOf(fl)+"，分數 "+sc+(nb?"（新紀錄）":"")+"。";}
-    let rec=false;if(endBetter(fl,st,sc)){rec=true;M.endF=fl;M.endS=st;M.endScore=sc}
+    let rec=false;if(endBetter(fl,st,sc,rc)){rec=true;rc.endF=fl;rc.endS=st;rc.endScore=sc}
     if(g>0)M.gemE=(Number(M.gemE)||0)+g;
     return "上一局無限迴廊已結算：走到第 "+fl+" 層 "+st+"/"+stepsOf(fl)+(rec?"（新紀錄）":"")+(g>0?"，獲得 "+g+" 刃晶":"")+"。";
   }catch(e){return ""}
@@ -1370,7 +1394,7 @@ function startRun(c,diff,mode,bring){
   tk++;
   const settled=M.run?settleRun(M.run):"";M.run=null;
   setPack(M.pack);
-  R={mode:mode||"normal",pack:PACK,curses:[],diff:diff||0,hadT:M.bestFloor>=2,best0:M.best,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.filter(unlocked).map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
+  R={mode:mode||"normal",pack:PACK,curses:[],diff:diff||0,hadT:Math.max(M.bestFloor||0,M.z?M.z.bestFloor||0:0)>=2,best0:REC().best||0,cls:c.name,cid:c.id,col:c.col,unl0:CLASSES.filter(unlocked).map(x=>x.id),hp:c.hp,maxhp:c.hp,atk:c.atk,gold:0,relics:[],floor:1,step:1,score:0,correct:0,asked:0,missed:[],phoenix:false,doors:null};
   R.scenes=pickScenes(R.mode);
   c.relics.forEach(addRelic);R.rr=c.id==="eng"?2:0;
   if(bring){addRelic(bring);R.bring=bring;saveM()}
@@ -1800,7 +1824,7 @@ function winBattle(){
   R.score+=Math.round((kind==="boss"?200:(kind==="elite"?80:30))*(1+0.5*(R.diff||0)));
   if(has("kit"))heal(4);
   if(cid()==="acct")heal(Math.max(2,Math.round(R.maxhp*0.1)));
-  if(!endless()){M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,R.floor)}saveM();
+  if(!endless()){const rc=REC();rc.best=Math.max(rc.best||0,R.score);rc.bestFloor=Math.max(rc.bestFloor||0,R.floor)}saveM();
   if(kind==="boss"&&R.floor>=3&&!endless()){R.lastBoss=e.name;R.score+=Math.round((500)*(1+0.5*(R.diff||0)));endRun(true);return}
   reward(kind,e.name,g);
 }
@@ -1926,16 +1950,17 @@ function endRun(win){fit(1);sceneFx();
   stopT();tk++;
   const fl=R.floor,newU=[];
   const hadT=R.hadT,hadA=M.correct-R.correct>=100;
-  M.runs++;if(win)M.wins++;M.run=null;M.runT=Date.now();
+  const rc=REC();
+  M.runs++;if(win)rc.wins=(Number(rc.wins)||0)+1;M.run=null;M.runT=Date.now();
   const en=endless(),st=Math.min(R.step,S());let endRec=false;
-  if(en&&endBetter(fl,st,R.score)){endRec=true;M.endF=fl;M.endS=st;M.endScore=R.score}
-  const rec=!en&&R.score>R.best0;if(!en){M.best=Math.max(M.best,R.score);M.bestFloor=Math.max(M.bestFloor,win?3:fl)}
+  if(en&&endBetter(fl,st,R.score,rc)){endRec=true;rc.endF=fl;rc.endS=st;rc.endScore=R.score}
+  const rec=!en&&R.score>R.best0;if(!en){rc.best=Math.max(rc.best||0,R.score);rc.bestFloor=Math.max(rc.bestFloor||0,win?3:fl)}
   CLASSES.forEach(c=>{if(unlocked(c)&&(R.unl0||[]).indexOf(c.id)<0)newU.push(c.name)});
   const gemGot=en?gemEndless(fl-1):(win?(R.diff||0)+1:0);
   if(gemGot>0)M.gemE=(Number(M.gemE)||0)+gemGot;
   saveM();
   const seen=[];R.missed.forEach(x=>{if(seen.indexOf(x)<0)seen.push(x)});
-  let h='<h2>'+(win?'通關！你打倒了'+esc(R.lastBoss||"魔王"):(en?'無限迴廊：你走到第 '+fl+' 層 '+st+'/'+S():'你倒在第 '+fl+' 層'))+'</h2>'+(en?'<p class="sub">'+(endRec?'這是你的新紀錄。':'你的最遠紀錄是第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF)+'。')+'</p>':'')
+  let h='<h2>'+(win?'通關！你打倒了'+esc(R.lastBoss||"魔王"):(en?'無限迴廊：你走到第 '+fl+' 層 '+st+'/'+S():'你倒在第 '+fl+' 層'))+'</h2>'+(en?'<p class="sub">'+(endRec?'這是你的新紀錄。':'你的最遠紀錄是第 '+rc.endF+' 層 '+rc.endS+'/'+stepsOf(rc.endF)+'。')+'</p>':'')
    +'<div class="card"><div class="row"><span>分數</span><span class="num">'+R.score+(rec&&R.score>0?'　新紀錄':'')+'</span></div><div class="row"><span>職業和難度</span><span>'+esc(R.cls)+'　'+(en?'無限迴廊':DIFFS[R.diff||0][0])+'</span></div><div class="row"><span>答對</span><span class="num">'+R.correct+' / '+R.asked+' 題</span></div><div class="row"><span>道具</span><span class="num">'+R.relics.length+' 件</span></div><div class="row"><span>刃晶</span><span>'+(gemGot>0?'<b style="color:#8fe3ff">+'+gemGot+'</b>　':(en?'<span class="sub">打倒第 1 層魔王才有　</span>':'<span class="sub">通關才有　</span>'))+'現有 '+gemHtml(gems())+'</span></div></div>';
   if(newU.length)h+='<div class="card"><h3 style="margin:0">解鎖新職業</h3><p>'+esc(newU.join("、"))+'</p></div>';
   if(seen.length){h+='<div class="card wl"><h3 style="margin:0">這一局答錯的題目</h3>';seen.forEach(x=>{h+='<p style="white-space:pre-wrap">'+esc(x)+'</p>'});h+='</div>'}
@@ -2587,7 +2612,7 @@ function coopAnswer(k){
   app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;b.classList.remove("out");if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
   ["cmibao","cpgn","crr"].forEach(id=>{const x=document.getElementById(id);if(x)x.remove()});
   say(q.say);
-  if(good){M.correct++;const kk=q.word?q.word[0]:q.key;if(kk&&M.wrong[kk]){const w=M.wrong[kk];w.n=(w.n||1)-1;if(w.n<=0)delete M.wrong[kk]}}else bookIt(q);
+  if(good){M.correct++;if(zh())REC().correct++;const kk=q.word?q.word[0]:q.key;if(kk&&M.wrong[kk]){const w=M.wrong[kk];w.n=(w.n||1)-1;if(w.n<=0)delete M.wrong[kk]}}else bookIt(q);
   coopMine();coopWait(CO.st);
   coopSend({t:"a",n:rd.n,k:k,el:el});
 }
@@ -2620,7 +2645,7 @@ function coopTick(){
 }
 /* The run is over for this player: count it and pay 刃晶 like the solo endless mode, by floors fully cleared. */
 function coopSettle(st){const gem=gemEndless(st.cleared||0);
-  M.coopF=Math.max(Number(M.coopF)||0,st.floor);M.coopN=(Number(M.coopN)||0)+1;M.runs=(Number(M.runs)||0)+1;
+  const rc=REC(st.pack);rc.coopF=Math.max(Number(rc.coopF)||0,st.floor);rc.coopN=(Number(rc.coopN)||0)+1;M.runs=(Number(M.runs)||0)+1;
   if(gem>0)M.gemE=(Number(M.gemE)||0)+gem;
   try{logPlay(1)}catch(e){}return gem}
 function coopOver(win,why){
