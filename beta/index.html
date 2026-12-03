@@ -779,7 +779,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="b64bb869d5e7";
+const BUILD="9ffbd34e889c";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1295,8 +1295,9 @@ function settleRun(o){
   try{
     if(!o||o.dev||typeof o!=="object")return "";
     M.runs=(Number(M.runs)||0)+1;
-    if(o.mode!=="endless")return "";
     const fl=Number(o.floor)||1,st=Math.min(Number(o.step)||1,stepsOf(fl)),sc=Number(o.score)||0,g=gemEndless(fl-1);
+    if(o.mode!=="endless"){const nb=sc>(Number(M.best)||0);M.best=Math.max(Number(M.best)||0,sc);M.bestFloor=Math.max(Number(M.bestFloor)||0,fl);
+      return "上一局已結算：走到第 "+fl+" 層 "+st+"/"+stepsOf(fl)+"，分數 "+sc+(nb?"（新紀錄）":"")+"。";}
     let rec=false;if(endBetter(fl,st,sc)){rec=true;M.endF=fl;M.endS=st;M.endScore=sc}
     if(g>0)M.gemE=(Number(M.gemE)||0)+g;
     return "上一局無限迴廊已結算：走到第 "+fl+" 層 "+st+"/"+stepsOf(fl)+(rec?"（新紀錄）":"")+(g>0?"，獲得 "+g+" 刃晶":"")+"。";
