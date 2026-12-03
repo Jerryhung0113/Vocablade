@@ -54,12 +54,12 @@ const twDay=t=>new Date(new Date(t).getTime()+8*3600e3).toISOString().slice(0,10
 function ago(t){if(!t)return "沒有紀錄";const m=(Date.now()-new Date(t).getTime())/60000;if(m<60)return Math.max(1,Math.round(m))+" 分鐘前";if(m<1440)return Math.round(m/60)+" 小時前";return Math.round(m/1440)+" 天前"}
 let D=null,sortBy="last",flt="played";
 function draw(){
-  const today=twDay(Date.now()),us=D.users,played=us.filter(u=>n(u.runs)>0||n(u.correct)>0);
+  const today=twDay(Date.now()),us=D.users,isPlayed=u=>n(u.runs)>0||n(u.correct)>0||!!u.inrun||n(u.mons)>0,played=us.filter(isPlayed);
   const liveDaily=D.daily.filter(d=>d.env==="game"),dToday=liveDaily.find(d=>d.day===today);
   const act7=us.filter(u=>u.last&&Date.now()-new Date(u.last).getTime()<7*864e5).length;
   let h='<div class="tiles">'
    +'<div class="tile"><span class="sub">帳號總數</span><b class="num">'+us.length+'</b><span class="sub">其中 Google 綁定 '+us.filter(u=>!u.guest).length+'</span></div>'
-   +'<div class="tile"><span class="sub">有玩過的人</span><b class="num">'+played.length+'</b><span class="sub">開過局或答對過題目</span></div>'
+   +'<div class="tile"><span class="sub">有玩過的人</span><b class="num">'+played.length+'</b><span class="sub">開過局、遇過怪或答對過題目</span></div>'
    +'<div class="tile"><span class="sub">今天玩的人</span><b class="num">'+(dToday?dToday.players:0)+'</b><span class="sub">今天共 '+(dToday?dToday.runs:0)+' 局</span></div>'
    +'<div class="tile"><span class="sub">最近 7 天有存檔</span><b class="num">'+act7+'</b><span class="sub">依雲端存檔時間</span></div></div>';
   h+='<h2>每天多少人玩（正式版）</h2><div class="card">';
@@ -67,7 +67,7 @@ function draw(){
   else{const mx=Math.max.apply(null,liveDaily.map(d=>n(d.players)));liveDaily.slice(0,21).forEach(d=>{h+='<div class="day"><span class="num">'+esc(d.day.slice(5))+'</span><div class="bar"><i style="width:'+Math.max(3,Math.round(n(d.players)/mx*100))+'%"></i></div><span class="num sub">'+n(d.players)+' 人　'+n(d.runs)+' 局</span></div>'})}
   h+='</div>';
   const SORT={last:["最近上線",u=>u.last?new Date(u.last).getTime():0],best:["最高分",u=>n(u.best)],correct:["答對題數",u=>n(u.correct)],runs:["局數",u=>n(u.runs)],floor:["迴廊最遠",u=>n(u.endf)],created:["最新加入",u=>new Date(u.created).getTime()]};
-  const FL={played:["有玩過",u=>n(u.runs)>0||n(u.correct)>0],google:["Google 綁定",u=>!u.guest],all:["全部",u=>true]};
+  const FL={played:["有玩過",isPlayed],google:["Google 綁定",u=>!u.guest],all:["全部",u=>true]};
   const list=us.filter(FL[flt][1]).sort((a,b)=>SORT[sortBy][1](b)-SORT[sortBy][1](a));
   h+='<h2>玩家（'+list.length+' 人）</h2><div class="ctl">'+Object.keys(FL).map(k=>'<button data-f="'+k+'"'+(k===flt?' class="on"':'')+'>'+FL[k][0]+'</button>').join("")
    +'<select id="sort" aria-label="排序">'+Object.keys(SORT).map(k=>'<option value="'+k+'"'+(k===sortBy?' selected':'')+'>排序：'+SORT[k][0]+'</option>').join("")+'</select></div>';
