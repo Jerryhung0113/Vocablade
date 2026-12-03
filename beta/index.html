@@ -779,7 +779,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="d176fc6b3617";
+const BUILD="47f4979f21c6";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1920,17 +1920,25 @@ function boot2(d){
   if(!ok)title();
   initSync();
 }
-/* ===================== Co-op mode, stage 1 (test version only) =====================
-   2-4 players in a room (4-digit code) fight one boss. No items yet.
-   Rules (set by Jerry): boss HP = base x players x 1.25. Everyone answers THE SAME question, round by round.
-   A round ends when everyone has answered or the time is up (no answer counts as wrong). Each right answer hits the boss.
-   For each wrong answer the boss strikes: that player takes full damage, every teammate takes half (rounded up).
-   Anyone at 0 HP, or anyone pressing leave: the whole team loses. A dropped connection gets 30 seconds to come back.
-   How it works: the room host keeps the real numbers and the question. Phones send only their choice; the host works out damage and
-   sends the whole state to everyone after every change, and again every 2.5 s so a phone that reconnects catches up.
+/* ===================== Co-op mode, stage 2 (test version only) =====================
+   2-4 players in a room (4-digit code) play one floor together: vote on the route, fight, draft rewards, beat the boss.
+   Rules (set by Jerry):
+   - Monster HP = base x players x 1.25. Everyone answers THE SAME question, round by round; a round ends when all have answered or time is up
+     (no answer = wrong). Each right answer hits the monster. For each wrong answer that player takes full damage, every teammate half (rounded up).
+   - Route: everyone votes for the next node; most votes wins, a tie is settled at random.
+   - Rewards are a draft: players+1 options appear, players pick one each in turn, and who picks first rotates every battle.
+     No item can be held by two players (shared pool).
+   - 阿粉的守護 saves whichever teammate takes a fatal hit. Anyone at 0 HP, or anyone pressing leave: the whole team loses.
+     A dropped connection gets 30 seconds to come back.
+   Not in this stage: monster special abilities, shops, events, gold, 刃晶 rewards. Shop and event nodes are turned into fights or rests.
+   How it works: the room host keeps the real state and does all the maths. Phones only send choices (vote, answer, pick, use item);
+   the host sends the whole state to everyone after every change, and again every 2.5 s so a phone that reconnects catches up.
    Transport: Supabase Realtime (broadcast + presence). With ?coopmock=1 in the address it uses the browser's BroadcastChannel instead,
    so several tabs on one computer can play together without the network (for testing). */
-const COOP={hpx:1.25,grace:30,max:4,hp:30,atk:4,bossAtk:7,mate:0.5};
+const COOP={hpx:1.25,grace:30,max:4,hp:30,atk:4,mate:0.5,voteSecs:20,pickSecs:25,
+  /* items whose effect the co-op battle supports */
+  ok:["calc","amulet","kit","coffee","alarm","stone","eraser","bento","glove","shield","lens","pen","glasses","redpen","energy","carbon","espresso","thorn","loan","hammer","phoenix","goldpen","perfect","seal","mibao","granny","penguin"],
+  sup:[["回復 8 生命","heal"],["生命上限 +4","max"],["攻擊 +1","atk"]]};
 let CO=null;
 function coopPid(){let p="";try{p=sessionStorage.getItem("coop_pid")||""}catch(e){}if(!p){p=(SBU?SBU.id.slice(0,6):"g")+"-"+Math.random().toString(36).slice(2,8);try{sessionStorage.setItem("coop_pid",p)}catch(e){}}return p}
 function coopMock(){return /[?&]coopmock=1/.test(location.search)}
@@ -1951,7 +1959,7 @@ function coopNet(code,me,h){
 }
 function coopHome(msg){fit(0);stopT();
   const ok=coopMock()||(SB&&SBU);
-  app.innerHTML='<h2>合作模式（測試中）</h2><p class="sub">2 到 4 個人一起打一隻魔王，大家答同一題。答對的人各自攻擊魔王；答錯的人受到魔王完整的傷害，隊友受到一半。有人被打倒或離開，整隊一起結束。</p>'
+  app.innerHTML='<h2>合作模式（測試中）</h2><p class="sub">2 到 4 個人一起闖一層：投票選路線、大家答同一題、輪流選道具，最後打魔王。答錯的人受到完整傷害，隊友受到一半。有人被打倒或離開，整隊一起結束。</p>'
    +(msg?'<div class="card"><p style="color:var(--red)">'+esc(msg)+'</p></div>':'')
    +(ok?'<div class="list"><button class="btn" id="cmk">開房間</button></div><div class="card"><p class="sub">朋友已經開好房間？輸入 4 位數房號：</p><div class="row" style="gap:8px"><input id="ccode" inputmode="numeric" maxlength="4" placeholder="0000" style="flex:1;min-width:0;font-size:22px;text-align:center;letter-spacing:.3em;padding:8px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px"><button class="btn" id="cjn" style="flex:none;width:auto;padding:0 18px">加入</button></div></div>'
        :'<div class="card"><p>現在連不上雲端，沒辦法連線。請確認網路後重新整理。</p></div>')
@@ -1963,12 +1971,13 @@ function coopHome(msg){fit(0);stopT();
 function coopJoin(code,host){
   const c=CLASSES[0];
   const me={pid:coopPid(),name:(PNAME||("訪客"+coopPid().slice(-4))).slice(0,12),cls:c.name,col:c.col,host:!!host,t:Date.now()};
-  CO={code:code,me:me,host:!!host,peers:[me],phase:"lobby",st:null,gone:{},t0:Date.now(),off:0,rn:0,rph:"",myK:undefined,myN:0};
+  CO={code:code,me:me,host:!!host,peers:[me],phase:"lobby",st:null,gone:{},t0:Date.now(),off:0,sig:"",rn:0,rph:"",myK:undefined,myN:0};
   CO.net=coopNet(code,me,{onMsg:coopOnMsg,onPeers:coopOnPeers,onStatus:s=>{if(!CO)return;CO.off=s==="SUBSCRIBED"?0:(CO.off||Date.now())}});
   CO.iv=setInterval(coopTick,500);
   coopLobby();
 }
 function coopStopHost(){if(!CO)return;if(CO.hb){clearInterval(CO.hb);CO.hb=null}if(CO.rt){clearTimeout(CO.rt);CO.rt=null}}
+function coopLater(f,ms){if(!CO)return;if(CO.rt)clearTimeout(CO.rt);CO.rt=setTimeout(()=>{if(CO&&CO.host&&CO.phase==="battle"){CO.rt=null;f()}},ms)}
 function coopLeave(silent){if(!CO)return;stopT();clearInterval(CO.iv);coopStopHost();try{if(!silent)CO.net.send({t:"bye",pid:CO.me.pid,name:CO.me.name,host:CO.host})}catch(e){}const n=CO.net;CO=null;R=null;setTimeout(()=>{try{n.leave()}catch(e){}},150)}
 function coopOnPeers(list){
   if(!CO)return;
@@ -1983,58 +1992,144 @@ function coopLobby(){if(!CO)return;fit(0);
   let h='<h2>合作房間</h2><div class="card" style="text-align:center"><p class="sub">房號</p><p class="num" style="font-size:44px;letter-spacing:.2em;margin:0;color:var(--gold)">'+esc(CO.code)+'</p><p class="sub">把房號告訴朋友，請他們在「合作模式」輸入。</p></div><div class="card"><p class="sub">隊伍（'+n+'/'+COOP.max+'）</p>';
   CO.peers.forEach(p=>{h+='<div class="row"><span>'+esc(p.name)+(p.pid===CO.me.pid?'（你）':'')+'</span><span class="sub">'+(p.host?'房主':'隊員')+'</span></div>'});
   h+='</div>';
-  if(CO.host)h+='<button class="btn" id="cgo"'+(n>=2?'':' disabled')+'>'+(n>=2?'開始戰鬥（'+n+' 人）':'等朋友加入…')+'</button>';
-  else h+='<div class="card"><p>'+(hostHere?'等房主按開始…':(Date.now()-CO.t0<6000?'正在找房間…':'找不到這個房間，請確認房號，或請房主重新開房間。'))+'</p></div>';
+  if(CO.host)h+='<button class="btn" id="cgo"'+(n>=2?'':' disabled')+'>'+(n>=2?'出發（'+n+' 人）':'等朋友加入…')+'</button>';
+  else h+='<div class="card"><p>'+(hostHere?'等房主按出發…':(Date.now()-CO.t0<6000?'正在找房間…':'找不到這個房間，請確認房號，或請房主重新開房間。'))+'</p></div>';
   app.innerHTML=h+'<button class="btn ghost" id="clv">離開房間</button>';
   on("cgo",coopStart);on("clv",()=>{coopLeave();coopHome()});
 }
 function coopRun(){R={mode:"coop",curses:[],diff:0,floor:1,step:1,hp:COOP.hp,maxhp:COOP.hp,atk:COOP.atk,gold:0,relics:[],score:0,correct:0,asked:0,missed:[],cls:CO.me.cls,col:CO.me.col}}
-/* ---- host side ---- */
-function coopPush(){if(!CO||!CO.host||!CO.st)return;const st=CO.st,rd=st.rd;st.seq++;if(rd)rd.left=Math.max(0,rd.secs-(Date.now()-rd.t0)/1000);CO.net.send({t:"s",st:st});coopApply(JSON.parse(JSON.stringify(st)))}
+function coopHas(st,pid,id){return !!(st.rel[pid]&&st.rel[pid].indexOf(id)>=0)}
+function coopPn(st,pid){const p=st.players.find(x=>x.pid===pid);return p?(CO&&pid===CO.me.pid?"你":p.name):"隊友"}
+/* ================= host side ================= */
+function coopPush(){if(!CO||!CO.host||!CO.st)return;const st=CO.st,rd=st.rd;st.seq++;st.now=Date.now();if(rd)rd.el=(Date.now()-rd.t0)/1000;CO.net.send({t:"s",st:st});coopApply(JSON.parse(JSON.stringify(st)))}
 function coopStart(){
   if(!CO||!CO.host||CO.peers.length<2)return;
   const pl=CO.peers.slice(0,COOP.max).map(p=>({pid:p.pid,name:p.name,cls:p.cls,col:p.col})),n=pl.length;
-  const nm=BOSSES[0][rnd(BOSSES[0].length)],hp=Math.round((28+18)*n*COOP.hpx),hpm={},cb={};pl.forEach(p=>{hpm[p.pid]=COOP.hp;cb[p.pid]=0});
-  CO.st={e:{kind:"boss",name:nm,hp:hp,max:hp,atk:COOP.bossAtk,trait:null,look:newLook()},players:pl,hp:hpm,combo:cb,maxhp:COOP.hp,seq:0,rd:null};
-  CO.phase="battle";CO.gone={};CO.rn=0;CO.rph="";coopRun();coopStopHost();
-  CO.hb=setInterval(()=>{if(CO&&CO.host&&CO.phase==="battle"&&CO.st.rd){const rd=CO.st.rd;rd.left=Math.max(0,rd.secs-(Date.now()-rd.t0)/1000);CO.net.send({t:"s",st:CO.st})}},2500);
-  coopRound();
+  CO.phase="battle";CO.gone={};CO.sig="";CO.rn=0;CO.rph="";coopRun();coopStopHost();
+  const st={seq:0,players:pl,hp:{},maxhp:{},atk:{},rel:{},combo:{},ps:{},ln:{},fl:{},bn:0,fz:0,gUsed:false,mUsed:false,pUsed:false,pos:{r:-1,i:-1},scr:"vote",e:null,rd:null,vote:null,dr:null,note:"",msg:""};
+  pl.forEach(p=>{st.hp[p.pid]=COOP.hp;st.maxhp[p.pid]=COOP.hp;st.atk[p.pid]=COOP.atk;st.rel[p.pid]=[];st.combo[p.pid]=0;st.ps[p.pid]=0;st.ln[p.pid]=0});
+  /* One floor of the normal map. Shops and events are not in co-op yet: events become fights, shops become rests. No monster abilities. */
+  st.map=mkMap().map((row,r)=>row.map(nd=>{let k=nd.k;if(k==="event")k="battle";if(k==="shop")k="rest";
+    let e=nd.e;if((k==="battle"||k==="elite")&&!e)e=mkEnemy(k,r+1);
+    if(e){e=JSON.parse(JSON.stringify(e));if(e.trait==="glass"){e.hp*=2;e.atk=Math.round(e.atk/2)}e.trait=null;e.trait2=null;e.hp=Math.round(e.hp*n*COOP.hpx);e.max=e.hp}
+    return k==="rest"?{k:k,to:nd.to}:{k:k,to:nd.to,e:e}}));
+  CO.st=st;
+  CO.hb=setInterval(()=>{if(CO&&CO.host&&CO.phase==="battle"&&CO.st){const s=CO.st;s.now=Date.now();if(s.rd)s.rd.el=(Date.now()-s.rd.t0)/1000;CO.net.send({t:"s",st:s})}},2500);
+  coopVoteStart();
 }
+function coopVoteStart(){
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,r=st.pos.r+1;
+  const opts=st.pos.r<0?st.map[0].map((x,i)=>i):st.map[st.pos.r][st.pos.i].to.slice();
+  st.rd=null;st.e=null;st.dr=null;
+  if(opts.length===1){coopEnter(r,opts[0]);return}
+  st.scr="vote";st.vote={r:r,opts:opts,by:{},t0:Date.now(),secs:COOP.voteSecs};coopPush();coopLater(coopVoteEnd,(COOP.voteSecs+1)*1000);
+}
+function coopVoteEnd(){
+  if(!CO||!CO.host||CO.phase!=="battle"||CO.st.scr!=="vote")return;const st=CO.st,v=st.vote,cnt={};
+  Object.keys(v.by).forEach(p=>{cnt[v.by[p]]=(cnt[v.by[p]]||0)+1});
+  let best=0;v.opts.forEach(i=>{best=Math.max(best,cnt[i]||0)});const top=v.opts.filter(i=>(cnt[i]||0)===best);
+  coopEnter(v.r,top[rnd(top.length)]);
+}
+function coopEnter(r,i){
+  const st=CO.st,nd=st.map[r][i];st.pos={r:r,i:i};st.vote=null;if(CO.rt){clearTimeout(CO.rt);CO.rt=null}
+  if(nd.k==="rest"){
+    const lines=[];st.players.forEach(p=>{const mx=st.maxhp[p.pid],h=Math.round(mx*0.35)+(coopHas(st,p.pid,"bento")?5:0),b=st.hp[p.pid];st.hp[p.pid]=Math.min(mx,b+h);lines.push(p.name+" 回復 "+(st.hp[p.pid]-b)+" 生命")});
+    st.scr="rest";st.note=lines.join("\n");coopPush();coopLater(coopVoteStart,3800);return}
+  st.e=JSON.parse(JSON.stringify(nd.e));st.bn++;st.fz=0;st.msg="";st.fl={};
+  const notes=[];
+  st.players.forEach(p=>{const id=p.pid;st.combo[id]=0;st.fl[id]={hits:0,turn:0,shield:coopHas(st,id,"shield"),eraser:coopHas(st,id,"eraser"),gx2:false};
+    if(coopHas(st,id,"loan")){const cut=Math.max(1,Math.round(st.maxhp[id]*0.2));st.atk[id]++;st.hp[id]=Math.max(1,st.hp[id]-cut);st.ln[id]=(st.ln[id]||0)+1;notes.push(p.name+" 的惡魔契約：攻擊 +1，生命 -"+cut);
+      if(st.ln[id]>=6){st.rel[id]=st.rel[id].filter(x=>x!=="loan");st.ln[id]=0;notes.push("契約期滿，惡魔契約消失了")}}});
+  st.msg=notes.join("。");st.scr="battle";st.rd=null;coopRound();
+}
+function coopSecs(st,pid,q){let s=q.secs+(coopHas(st,pid,"coffee")?3:0)+(coopHas(st,pid,"alarm")&&st.fl[pid].turn<3?3:0);if(coopHas(st,pid,"espresso"))s*=0.7;return Math.max(4,s)}
 function coopRound(){
-  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,q=makeQ(["e2z","z2e","col"],1);
-  st.rd={n:(st.rd?st.rd.n:0)+1,q:q,secs:q.secs,t0:Date.now(),left:q.secs,ph:"ask",done:{},res:null};CO.ans={};
-  if(CO.rt)clearTimeout(CO.rt);CO.rt=setTimeout(coopResolve,(q.secs+1.5)*1000);
-  coopPush();
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,boss=st.e.kind==="boss";
+  const q=makeQ(boss?["e2z","z2e","col"]:["e2z","e2z","z2e"],1),secs={};let mx=0;
+  st.players.forEach(p=>{secs[p.pid]=coopSecs(st,p.pid,q);mx=Math.max(mx,secs[p.pid])});
+  st.rd={n:(st.rd?st.rd.n:0)+1,q:q,secs:secs,t0:Date.now(),el:0,ph:"ask",done:{},res:null};CO.ans={};
+  coopPush();coopLater(coopResolve,(mx+1.5)*1000);
 }
-function coopHostAns(m){
-  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,rd=st.rd;
-  if(!rd||rd.ph!=="ask"||m.n!==rd.n||rd.done[m.pid]||!st.players.some(p=>p.pid===m.pid))return;
-  CO.ans[m.pid]={k:+m.k,el:+m.el||99};rd.done[m.pid]=1;
-  if(st.players.every(p=>rd.done[p.pid]))coopResolve();else coopPush();
+function coopHostMsg(m){
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st;
+  if(!st.players.some(p=>p.pid===m.pid))return;
+  if(m.t==="a"){const rd=st.rd;if(st.scr!=="battle"||!rd||rd.ph!=="ask"||m.n!==rd.n||rd.done[m.pid])return;
+    CO.ans[m.pid]={k:+m.k,el:+m.el||99};rd.done[m.pid]=1;if(st.players.every(p=>rd.done[p.pid]))coopResolve();else coopPush();return}
+  if(m.t==="v"){const v=st.vote;if(st.scr!=="vote"||!v||v.opts.indexOf(+m.i)<0)return;v.by[m.pid]=+m.i;if(st.players.every(p=>v.by[p.pid]!==undefined))coopVoteEnd();else coopPush();return}
+  if(m.t==="w"){const d=st.dr;if(st.scr!=="draft"||!d||!d.opts[+m.i])return;const a=d.want[+m.i]=d.want[+m.i]||[],x=a.indexOf(m.pid);if(x>=0)a.splice(x,1);else a.push(m.pid);coopPush();return}
+  if(m.t==="p"){const d=st.dr;if(st.scr!=="draft"||!d||d.order[d.turn]!==m.pid||!d.opts[+m.i]||d.taken[+m.i])return;coopPick(m.pid,+m.i);return}
+  if(m.t==="u"){const rd=st.rd;if(st.scr!=="battle"||!rd||rd.ph!=="ask"||!coopHas(st,m.pid,m.id))return;
+    if(m.id==="mibao"&&st.e.kind==="boss"&&!st.mUsed){st.mUsed=true;st.e.hp=0;rd.ph="rev";rd.res={};rd.kill=coopPn2(st,m.pid)+" 的米寶呼叫爸比救援！"+st.e.name+"被一擊斬殺。";coopPush();coopLater(coopWinBattle,2600);return}
+    if(m.id==="penguin"&&!st.pUsed&&!st.fz){st.pUsed=true;st.fz=3;st.msg=coopPn2(st,m.pid)+" 的小君企鵝把"+st.e.name+"凍住了：接下來 3 題答錯不會受傷。";coopPush();return}
+  }
 }
+function coopPn2(st,pid){const p=st.players.find(x=>x.pid===pid);return p?p.name:"隊友"}
 function coopResolve(){
-  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,rd=st.rd;if(!rd||rd.ph!=="ask")return;
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,rd=st.rd,e=st.e;if(st.scr!=="battle"||!rd||rd.ph!=="ask")return;
   if(CO.rt){clearTimeout(CO.rt);CO.rt=null}
-  const res={},wrong=[];
-  st.players.forEach(p=>{const a=CO.ans[p.pid],good=!!a&&a.k===rd.q.ans;
-    if(good){st.combo[p.pid]=(st.combo[p.pid]||0)+1;let d=COOP.atk+Math.min(st.combo[p.pid]-1,5);const crit=a.el<=2.5;if(crit)d*=2;st.e.hp=Math.max(0,st.e.hp-d);res[p.pid]={good:true,dmg:d,crit:crit}}
-    else{st.combo[p.pid]=0;wrong.push(p.pid);res[p.pid]={good:false,to:!a||a.k<0,hurt:0}}});
-  const half=Math.ceil(st.e.atk*COOP.mate);
-  st.players.forEach(p=>{let t=0;wrong.forEach(w=>{t+=(w===p.pid?st.e.atk:half)});if(t){st.hp[p.pid]=Math.max(0,st.hp[p.pid]-t)}res[p.pid].hurt=t});
+  const res={},wrong=[],H=(p,id)=>coopHas(st,p,id);
+  st.players.forEach(p=>{const id=p.pid,a=CO.ans[id],good=!!a&&a.k===rd.q.ans,f=st.fl[id],notes=[];f.turn++;
+    if(good){st.combo[id]=(st.combo[id]||0)+1;st.ps[id]=(st.ps[id]||0)+1;
+      const atkE=Math.ceil(st.atk[id]*(1+(H(id,"espresso")?0.3:0)+(H(id,"goldpen")?0.1:0)))*(f.gx2?2:1);
+      let d=atkE+Math.min(st.combo[id]-1,H(id,"energy")?8:5)*(H(id,"glove")?2:1);
+      if(H(id,"stone")&&f.hits===0)d+=3;
+      const crit=a.el<=(H(id,"glasses")?4.5:2.5);if(crit)d*=H(id,"hammer")?3:2;
+      if(H(id,"perfect")&&st.ps[id]%6===0){d*=3;notes.push("完美卷軸 3 倍")}
+      if(crit&&H(id,"carbon")&&Math.random()<0.25){d+=atkE;notes.push("武功祕笈補一擊")}
+      if(H(id,"seal")&&f.hits===0){const c=Math.ceil(e.max/4);d+=c;notes.push("王者印記 +"+c)}
+      f.hits++;e.hp=Math.max(0,e.hp-d);
+      if(crit&&H(id,"pen"))st.hp[id]=Math.min(st.maxhp[id],st.hp[id]+Math.max(1,Math.round(st.maxhp[id]*0.05)));
+      if(crit&&H(id,"goldpen"))st.hp[id]=Math.min(st.maxhp[id],st.hp[id]+Math.ceil(st.maxhp[id]*0.08));
+      res[id]={good:true,dmg:d,crit:crit,hurt:0,notes:notes}}
+    else{st.ps[id]=0;if(f.eraser&&st.combo[id]>0){f.eraser=false;notes.push("遺忘石保住連擊")}else st.combo[id]=0;
+      if(H(id,"thorn")&&e.hp>0){const td=Math.max(2,Math.ceil(e.max*0.15));e.hp=Math.max(0,e.hp-td);notes.push("荊棘之書反傷 "+td)}
+      let block=false;if(f.shield){f.shield=false;block=true;notes.push("皮革盾擋下")}else if(H(id,"redpen")&&Math.random()<0.3){block=true;notes.push("赦免之筆擋下")}
+      wrong.push({pid:id,block:block});res[id]={good:false,to:!a||a.k<0,hurt:0,notes:notes}}});
+  const half=Math.ceil(e.atk*COOP.mate);
+  if(st.fz>0){if(wrong.length)rd.frozen=true;st.fz--;if(!st.fz)st.msg=e.name+"身上的冰融化了。"}
+  else st.players.forEach(p=>{let t=0;wrong.forEach(w=>{t+=(w.pid===p.pid?(w.block?0:e.atk):half)});if(t)st.hp[p.pid]=Math.max(0,st.hp[p.pid]-t);res[p.pid].hurt=t});
+  /* fatal hits: 阿粉的守護 (anyone's, once per run) first, then the player's own 鳳凰羽毛 */
+  st.players.forEach(p=>{const id=p.pid;if(st.hp[id]>0)return;
+    const g=!st.gUsed&&st.players.find(x=>H(x.pid,"granny"));
+    if(g){st.gUsed=true;st.hp[id]=Math.ceil(st.maxhp[id]/2);st.fl[id].gx2=true;res[id].notes.push((g.pid===id?"":g.name+" 的")+"阿粉的守護救了"+(g.pid===id?"自己":p.name)+"：回復一半生命，這場攻擊 2 倍")}
+    else if(H(id,"phoenix")){st.rel[id]=st.rel[id].filter(x=>x!=="phoenix");st.hp[id]=1;res[id].notes.push("鳳凰羽毛留下 1 點生命後消失")}});
   rd.ph="rev";rd.res=res;coopPush();
   const dead=st.players.filter(p=>st.hp[p.pid]<=0);
-  if(st.e.hp<=0)CO.rt=setTimeout(()=>coopEnd(true,""),1800);
-  else if(dead.length)CO.rt=setTimeout(()=>coopEnd(false,esc(dead.map(p=>p.name).join("、"))+" 被打倒了，整隊一起結束。"),2600);
-  else CO.rt=setTimeout(coopRound,wrong.length?5200:2300);
+  if(e.hp<=0)coopLater(coopWinBattle,1900);
+  else if(dead.length)coopLater(()=>coopEnd(false,esc(dead.map(p=>p.name).join("、"))+" 被打倒了，整隊一起結束。"),2600);
+  else coopLater(coopRound,wrong.length?5200:2300);
 }
+function coopWinBattle(){
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,kind=st.e.kind;
+  st.players.forEach(p=>{if(coopHas(st,p.pid,"kit"))st.hp[p.pid]=Math.min(st.maxhp[p.pid],st.hp[p.pid]+4)});
+  if(kind==="boss"){coopEnd(true,"");return}
+  const n=st.players.length,ids=coopRelics(st,kind==="elite"?Math.max(1,Math.ceil(n/2)):1,kind); /* one item per normal fight, about half the team per elite; the rest of the options are supplies */
+  const opts=ids.map(id=>({rid:id}));shuf(COOP.sup.map((x,i)=>i)).concat(shuf(COOP.sup.map((x,i)=>i))).forEach(i=>{if(opts.length<n+1)opts.push({sup:i})});
+  const off=(st.bn-1)%n,order=st.players.map((p,i)=>st.players[(i+off)%n].pid);
+  st.dr={opts:opts,order:order,turn:0,taken:{},want:{},t0:Date.now(),secs:COOP.pickSecs,name:st.e.name};st.scr="draft";st.rd=null;coopPush();coopLater(coopPickAuto,(COOP.pickSecs+1)*1000);
+}
+function coopRelics(st,count,kind){
+  const owned={};st.players.forEach(p=>st.rel[p.pid].forEach(id=>{owned[id]=1}));
+  const pool=COOP.ok.filter(id=>RELICS[id]&&!owned[id]),w=DROP[kind]||DROP.battle,out=[];let guard=0;
+  while(out.length<count&&out.length<pool.length&&guard++<300){const x=Math.random()*(w[0]+w[1]+w[2]+(w[3]||0)),t=x<w[0]?"c":(x<w[0]+w[1]?"r":(x<w[0]+w[1]+w[2]?"l":"u"));const c=pool.filter(id=>RELICS[id][2]===t&&out.indexOf(id)<0);if(c.length)out.push(c[rnd(c.length)])}
+  return out;
+}
+function coopPick(pid,i){
+  const st=CO.st,d=st.dr,o=d.opts[i];d.taken[i]=pid;
+  if(o.rid){st.rel[pid].push(o.rid);if(o.rid==="calc")st.atk[pid]+=2;if(o.rid==="amulet"){st.maxhp[pid]+=8;st.hp[pid]+=8}}
+  else{const k=COOP.sup[o.sup][1];if(k==="heal")st.hp[pid]=Math.min(st.maxhp[pid],st.hp[pid]+8);if(k==="max"){st.maxhp[pid]+=4;st.hp[pid]+=4}if(k==="atk")st.atk[pid]++}
+  d.turn++;d.t0=Date.now();
+  if(d.turn>=d.order.length){coopPush();coopLater(coopVoteStart,1500)}else{coopPush();coopLater(coopPickAuto,(COOP.pickSecs+1)*1000)}
+}
+function coopPickAuto(){if(!CO||!CO.host||CO.st.scr!=="draft")return;const d=CO.st.dr;if(d.turn>=d.order.length)return;for(let i=0;i<d.opts.length;i++)if(!d.taken[i]){coopPick(d.order[d.turn],i);return}}
 function coopEnd(win,why){if(!CO||!CO.host||CO.phase!=="battle")return;coopStopHost();const m={t:"over",win:win,why:why};CO.net.send(m);coopOver(win,why)}
-/* ---- everyone ---- */
+/* ================= everyone ================= */
 function coopOnMsg(m){
   if(!CO||!m)return;
   if(m.t==="s"&&!CO.host){
-    if(CO.phase==="lobby"){if(m.st&&m.st.rd&&m.st.players.some(p=>p.pid===CO.me.pid)){CO.phase="battle";CO.gone={};CO.rn=0;CO.rph="";coopRun();coopApply(m.st)}return}
+    if(CO.phase==="lobby"){if(m.st&&m.st.players.some(p=>p.pid===CO.me.pid)){CO.phase="battle";CO.gone={};CO.sig="";CO.rn=0;CO.rph="";coopRun();coopApply(m.st)}return}
     if(CO.phase==="battle"&&m.st.seq>=CO.st.seq)coopApply(m.st);return}
-  if(m.t==="a"&&CO.host){coopHostAns(m);return}
+  if("avwpu".indexOf(m.t)>=0&&m.t.length===1){if(CO.host)coopHostMsg(m);return}
   if(m.t==="over"){if(CO.phase==="battle")coopOver(m.win,m.why);return}
   if(m.t==="lobby"&&!CO.host){stopT();CO.phase="lobby";CO.st=null;R=null;coopLobby();return}
   if(m.t==="bye"){
@@ -2042,65 +2137,108 @@ function coopOnMsg(m){
     if(CO.host&&CO.phase==="battle"&&CO.st.players.some(p=>p.pid===m.pid))coopEnd(false,esc(m.name||"有人")+" 離開了，整隊一起結束。");
   }
 }
+function coopSend(m){if(!CO)return;m.pid=CO.me.pid;if(CO.host)coopHostMsg(m);else CO.net.send(m)}
 function coopApply(st){
-  if(!CO||CO.phase!=="battle")return;CO.st=CO.host?CO.st:st;const rd=st.rd;if(!rd)return;
-  if(rd.n!==CO.rn||rd.ph!==CO.rph){
-    const newRound=rd.n!==CO.rn;CO.rn=rd.n;CO.rph=rd.ph;
-    if(rd.ph==="ask"){if(newRound||CO.myN!==rd.n){CO.myK=undefined}coopAsk(st)}else coopReveal(st);
-  }else{coopBars(st);coopWait(st)}
+  if(!CO||CO.phase!=="battle")return;if(!CO.host)CO.st=st;CO.seen=Date.now();CO.skew=Date.now()-(st.now||Date.now());
+  if(st.scr==="battle"){const rd=st.rd;if(!rd)return;
+    if(CO.sig!=="b"||rd.n!==CO.rn||rd.ph!==CO.rph||CO.bn!==st.bn){const nr=rd.n!==CO.rn||CO.bn!==st.bn;CO.sig="b";CO.rn=rd.n;CO.rph=rd.ph;CO.bn=st.bn;
+      if(rd.ph==="ask"){if(nr||CO.myN!==st.bn+"-"+rd.n)CO.myK=undefined;coopAsk(st)}else coopReveal(st)}
+    else{coopBars(st);coopWait(st);const mg=document.getElementById("cmsg");if(mg)mg.textContent=st.msg||""}
+    return}
+  stopT();
+  const part=st.scr==="vote"?[st.pos,st.vote.by]:(st.scr==="draft"?[st.bn,st.dr.turn,st.dr.taken,st.dr.want]:[st.pos,st.note]),sig=st.scr+JSON.stringify(part);
+  if(sig===CO.sig)return;CO.sig=sig;CO.rn=0;CO.rph="";
+  if(st.scr==="vote")coopVote(st);else if(st.scr==="draft")coopDraft(st);else coopRest(st);
+}
+function coopTeam(st){
+  let h='<div class="card" style="gap:6px">';
+  st.players.forEach(p=>{const id=p.pid;h+='<div><div class="row"><span class="who"'+(id===CO.me.pid?' style="color:var(--gold)"':'')+'>'+esc(p.name)+'</span><div class="bar"><i style="width:'+Math.max(0,Math.round(st.hp[id]/st.maxhp[id]*100))+'%"></i></div><span class="num hpn">'+Math.max(0,st.hp[id])+' / '+st.maxhp[id]+'</span></div>'
+    +'<p class="sub" style="font-size:12.5px;margin:0">攻擊 '+st.atk[id]+(st.rel[id].length?'　'+st.rel[id].map(r=>'<span style="color:'+rcol(r)+'">'+esc(RELICS[r][0])+'</span>').join("、"):'　還沒有道具')+'</p></div>'});
+  return h+'</div>';
+}
+function coopLeft(st,t0,secs){return Math.max(0,Math.ceil(secs-((Date.now()-(CO.skew||0))-t0)/1000))}
+function coopVote(st){fit(0);
+  const v=st.vote,row=st.map[v.r],T={battle:"戰鬥",elite:"菁英戰",boss:"魔王",rest:"休息處"},CL={battle:"#7fb4e6",elite:"#ef6a5b",boss:"#ef6a5b",rest:"#7fd08c"},mine=v.by[CO.me.pid];
+  let h='<h2>投票選路線</h2><p class="sub">第 '+(v.r+1)+' 步，共 '+st.map.length+' 步。票數最多的路線獲選，平手就隨機。<span class="num" id="ctime" data-t0="'+v.t0+'" data-s="'+v.secs+'">　剩 '+coopLeft(st,v.t0,v.secs)+' 秒</span></p><div class="list">';
+  v.opts.forEach(i=>{const nd=row[i],who=st.players.filter(p=>v.by[p.pid]===i).map(p=>p.pid===CO.me.pid?"你":p.name);
+    const nxt=st.map[v.r+1]?nd.to.map(j=>T[st.map[v.r+1][j].k]).filter((x,k,a)=>a.indexOf(x)===k).join("、"):"";
+    h+='<button class="pick'+(mine===i?' on':'')+'" data-v="'+i+'" style="border-color:'+(mine===i?'var(--gold)':CL[nd.k])+'"><span class="tag" style="color:'+CL[nd.k]+'">'+T[nd.k]+(who.length?'　<span style="color:var(--gold)">'+who.length+' 票：'+esc(who.join("、"))+'</span>':'')+'</span>'
+     +'<span class="t">'+(nd.e?esc(nd.e.name)+'　<span class="sub num">生命 '+nd.e.hp+'　攻擊 '+nd.e.atk+'</span>':'全隊回復 35% 生命')+'</span>'+(nxt?'<span class="sub">之後可以走到：'+nxt+'</span>':'')+'</button>'});
+  app.innerHTML=h+'</div>'+coopTeam(st)+'<button class="btn ghost" id="cquit2">離開（整隊結束）</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
+  app.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>coopSend({t:"v",i:+b.dataset.v})));coopWire();
+}
+function coopRest(st){fit(0);app.innerHTML='<h2>休息處</h2>'+(hasArt("node_rest")?'<div class="mon"><img class="px" style="height:96px" src="'+artUrl("node_rest")+'" alt=""></div>':'')+'<div class="card"><p style="white-space:pre-wrap">'+esc(st.note||"")+'</p></div>'+coopTeam(st)+'<p class="sub">馬上繼續前進…</p><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>'}
+function coopDraft(st){fit(0);
+  const d=st.dr,done=d.turn>=d.order.length,cur=done?null:d.order[d.turn],myTurn=cur===CO.me.pid;
+  let h='<h2>打倒了'+esc(d.name)+'</h2><p class="sub">輪流選獎勵，一人一個。'+(done?'選完了，繼續前進…':(myTurn?'<b style="color:var(--gold)">輪到你選。</b>':'輪到 '+esc(coopPn(st,cur))+' 選；你可以先按「我想要」讓隊友知道。'))+(done?'':'<span class="num" id="ctime" data-t0="'+d.t0+'" data-s="'+d.secs+'">　剩 '+coopLeft(st,d.t0,d.secs)+' 秒</span>')+'</p>'
+   +'<p class="sub" style="font-size:13px">順序：'+d.order.map((p,i)=>(i===d.turn?'<b style="color:var(--gold)">':'<span>')+esc(coopPn(st,p))+(i===d.turn?'</b>':'</span>')).join(" → ")+'</p><div class="list">';
+  d.opts.forEach((o,i)=>{const tk=d.taken[i],rc=o.rid?rar(o.rid):null,want=(d.want[i]||[]).map(p=>coopPn(st,p)),iw=(d.want[i]||[]).indexOf(CO.me.pid)>=0;
+    h+='<button class="pick" data-p="'+i+'"'+(tk||done||(!myTurn&&false)?' disabled':'')+' style="'+(rc?'border-color:'+rc[1]+';':'')+(tk?'opacity:.45':'')+'"><span class="tag"'+(rc?' style="color:'+rc[1]+'"':'')+'>'+(o.rid?'道具・'+rc[0]:'補給')+(tk?'　<span style="color:var(--muted)">'+esc(coopPn(st,tk))+' 拿走了</span>':'')+(want.length&&!tk?'　<span style="color:var(--gold)">想要：'+esc(want.join("、"))+'</span>':'')+'</span>'
+     +'<span class="t">'+(o.rid?ico(o.rid,22)+rnm(o.rid):esc(COOP.sup[o.sup][0]))+'</span>'+(o.rid?'<span class="sub">'+esc(RELICS[o.rid][1])+'</span>':'')
+     +(!tk&&!done?'<span class="sub" style="color:'+(myTurn?'var(--gold)':'var(--blue)')+'">'+(myTurn?'點這裡選這個':(iw?'已標記「我想要」，再點一次取消':'點這裡標記「我想要」'))+'</span>':'')+'</button>'});
+  app.innerHTML=h+'</div>'+coopTeam(st)+'<button class="btn ghost" id="cquit2">離開（整隊結束）</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
+  app.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>coopSend({t:myTurn?"p":"w",i:+b.dataset.p})));coopWire();
 }
 function coopBars(st){
-  st.players.forEach((p,i)=>{const b=document.getElementById("chb"+i),t=document.getElementById("cht"+i);if(b)b.style.width=Math.max(0,Math.round(st.hp[p.pid]/st.maxhp*100))+"%";if(t)t.textContent=Math.max(0,st.hp[p.pid])+" / "+st.maxhp});
+  st.players.forEach((p,i)=>{const b=document.getElementById("chb"+i),t=document.getElementById("cht"+i);if(b)b.style.width=Math.max(0,Math.round(st.hp[p.pid]/st.maxhp[p.pid]*100))+"%";if(t)t.textContent=Math.max(0,st.hp[p.pid])+" / "+st.maxhp[p.pid]});
   const eb=document.getElementById("ehb"),et=document.getElementById("eht");if(eb)eb.style.width=Math.max(0,Math.round(st.e.hp/st.e.max*100))+"%";if(et)et.textContent=Math.max(0,st.e.hp)+" / "+st.e.max;
 }
-function coopWait(st){const w=document.getElementById("cwait"),rd=st.rd;if(!w||!rd)return;const n=st.players.filter(p=>rd.done[p.pid]).length;w.textContent=(CO.myK!==undefined?"等隊友作答… ":"")+"已作答 "+n+"/"+st.players.length+(n?"："+st.players.filter(p=>rd.done[p.pid]).map(p=>p.pid===CO.me.pid?"你":p.name).join("、"):"")}
+function coopWait(st){const w=document.getElementById("cwait"),rd=st.rd;if(!w||!rd||rd.ph!=="ask")return;const n=st.players.filter(p=>rd.done[p.pid]).length;w.textContent=(CO.myK!==undefined?"等隊友作答… ":"")+"已作答 "+n+"/"+st.players.length+(n?"："+st.players.filter(p=>rd.done[p.pid]).map(p=>p.pid===CO.me.pid?"你":p.name).join("、"):"")}
 function coopTop(st){
-  const e=st.e;let h='<div class="btop"><div class="bhud">';
-  st.players.forEach((p,i)=>{h+='<div class="row"><span class="who"'+(p.pid===CO.me.pid?' style="color:var(--gold)"':'')+'>'+esc(p.name)+'</span><div class="bar"><i id="chb'+i+'" style="width:'+Math.max(0,Math.round(st.hp[p.pid]/st.maxhp*100))+'%"></i></div><span class="num hpn" id="cht'+i+'">'+Math.max(0,st.hp[p.pid])+' / '+st.maxhp+'</span></div>'});
+  const e=st.e,boss=e.kind==="boss",me=CO.me.pid;let h='<div class="btop"><div class="bhud">';
+  st.players.forEach((p,i)=>{h+='<div class="row"><span class="who"'+(p.pid===me?' style="color:var(--gold)"':'')+'>'+esc(p.name)+'</span><div class="bar"><i id="chb'+i+'" style="width:'+Math.max(0,Math.round(st.hp[p.pid]/st.maxhp[p.pid]*100))+'%"></i></div><span class="num hpn" id="cht'+i+'">'+Math.max(0,st.hp[p.pid])+' / '+st.maxhp[p.pid]+'</span></div>'});
   h+='<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
-   +'<div class="row"><span class="sub">合作 '+st.players.length+' 人　房號 '+esc(CO.code)+'　第 '+st.rd.n+' 題</span><span class="sub num">魔王攻擊 '+e.atk+'</span></div><p class="sub" id="cwarn" style="font-size:12.5px;color:var(--red);display:none"></p></div>'
-   +'<div class="'+stageCls()+' bossf'+(FLY.indexOf(e.name)>=0?" fly":"")+'"'+stageBg()+'><button class="tagr" id="cquit">離開</button><div class="actor" id="hero">'+heroArt(CO.me.cls,CO.me.col)+'</div><div class="actor mon" id="mon">'+monArt(e,150)+'</div></div></div>';
+   +'<div class="row"><span class="sub">第 '+(st.pos.r+1)+'/'+st.map.length+' 步　你的攻擊 '+st.atk[me]+(st.combo[me]>=2?'　連擊 '+st.combo[me]:'')+'</span><span class="sub num">怪物攻擊 '+e.atk+'</span></div>'
+   +'<p class="sub" id="cmsg" style="font-size:12.5px;min-height:0">'+esc(st.msg||"")+'</p><p class="sub" id="cwarn" style="font-size:12.5px;color:var(--red);display:none"></p></div>'
+   +'<div class="'+stageCls()+(boss?' bossf'+(FLY.indexOf(e.name)>=0?" fly":""):'')+'"'+stageBg()+'><button class="tagr" id="cquit">離開</button><div class="actor" id="hero">'+heroArt(CO.me.cls,CO.me.col)+'</div><div class="actor mon'+(st.fz>0?' frz':'')+'" id="mon">'+monArt(e,boss?150:118)+(st.fz>0?'<span class="ice"><i></i><b class="num">'+st.fz+'</b></span>':'')+'</div></div></div>';
   return h;
 }
 function coopCard(st,reveal){
-  const rd=st.rd,q=rd.q;let os="";
-  q.opts.forEach((o,i)=>{const mine=CO.myK===i,show=reveal||CO.myK!==undefined;os+='<button class="op'+(show?(i===q.ans?' right':(mine?' wrong':' gone')):'')+'" data-a="'+i+'"'+(show?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(o)+'</button>'});
-  return '<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:'+(reveal?0:100)+'%"></i></div><span class="num tn" id="tn">'+(reveal?0:Math.ceil(rd.left))+'</span></div><div class="row"><span class="sub">'+q.label+'</span><span class="sub">大家答同一題</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb" style="white-space:pre-wrap"></p><p class="sub" id="cwait" style="font-size:13px"></p></div>';
+  const rd=st.rd,q=rd.q,me=CO.me.pid,boss=st.e.kind==="boss";let os="",out=-1;
+  if(coopHas(st,me,"lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rd.n%w.length]}
+  q.opts.forEach((o,i)=>{const mine=CO.myK===i,show=reveal||CO.myK!==undefined;os+='<button class="op'+(show?(i===q.ans?' right':(mine?' wrong':' gone')):(i===out?' out':''))+'" data-a="'+i+'"'+(show||i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(o)+'</button>'});
+  const use=reveal?'':((boss&&coopHas(st,me,"mibao")&&!st.mUsed?'<button class="mini mibao fam" id="cmibao" aria-label="米寶的呼喚">'+ico("mibao",26)+'</button>':'')+(coopHas(st,me,"penguin")&&!st.pUsed&&!st.fz?'<button class="mini pgn fam" id="cpgn" aria-label="小君企鵝">'+ico("penguin",26)+'</button>':''));
+  return '<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:'+(reveal?0:100)+'%"></i></div><span class="num tn" id="tn">'+(reveal?0:Math.ceil(rd.secs[me]))+'</span></div><div class="row"><span class="sub">'+q.label+'</span><span style="display:flex;gap:6px;align-items:center">'+(use||'<span class="sub">第 '+rd.n+' 題</span>')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb" style="white-space:pre-wrap"></p><p class="sub" id="cwait" style="font-size:13px"></p></div>';
 }
-function coopWire(){on("cquit",()=>{if(window.confirm("要離開嗎？有人離開，整隊都會結束。")){coopLeave();coopHome()}})}
+function coopWire(){const f=()=>{if(window.confirm("要離開嗎？有人離開，整隊都會結束。")){coopLeave();coopHome()}};on("cquit",f);on("cquit2",f)}
 function coopAsk(st){
-  fit(1);const rd=st.rd,secs=rd.secs;app.innerHTML=coopTop(st)+coopCard(st,false);coopWire();coopWait(st);
+  fit(1);const rd=st.rd,secs=rd.secs[CO.me.pid];app.innerHTML=coopTop(st)+coopCard(st,false);coopWire();coopWait(st);
   app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>coopAnswer(+b.dataset.a)));
-  const my=++tk,bar=document.getElementById("tb"),tn=document.getElementById("tn");CO.qt0=Date.now()-(secs-rd.left)*1000;stopT();
+  on("cmibao",()=>coopSend({t:"u",id:"mibao"}));on("cpgn",()=>{coopSend({t:"u",id:"penguin"});if(typeof penguinFx==="function")penguinFx()});
+  const my=++tk,bar=document.getElementById("tb"),tn=document.getElementById("tn");CO.qt0=Date.now()-rd.el*1000;stopT();
   if(CO.myK!==undefined){coopMine();return}
   tmr=setInterval(()=>{if(my!==tk||!CO){stopT();return}const left=secs-(Date.now()-CO.qt0)/1000;if(bar)bar.style.width=Math.max(0,left/secs*100)+"%";if(tn)tn.textContent=Math.max(0,Math.ceil(left));if(left<=3&&tn){tn.classList.add("low");bar.classList.add("low")}if(left<=0)coopAnswer(-1)},100);
 }
 function coopMine(){const q=CO.st.rd.q,fb=document.getElementById("fb"),good=CO.myK===q.ans;if(fb){fb.className="fb "+(good?"good":"bad");fb.textContent=good?"答對了！":(CO.myK<0?"時間到。":"答錯了。")}}
 function coopAnswer(k){
-  if(!CO||CO.phase!=="battle"||CO.rph!=="ask"||CO.myK!==undefined)return;stopT();
-  const rd=CO.st.rd,q=rd.q,el=(Date.now()-CO.qt0)/1000,good=k===q.ans;CO.myK=k;CO.myN=rd.n;
-  app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
+  if(!CO||CO.phase!=="battle"||CO.rph!=="ask"||CO.myK!==undefined||!CO.st.rd)return;stopT();
+  const rd=CO.st.rd,q=rd.q,el=(Date.now()-CO.qt0)/1000,good=k===q.ans;CO.myK=k;CO.myN=CO.st.bn+"-"+rd.n;
+  app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;b.classList.remove("out");if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
+  ["cmibao","cpgn"].forEach(id=>{const x=document.getElementById(id);if(x)x.remove()});
   say(q.say);
   if(good){M.correct++;const kk=q.word?q.word[0]:q.key;if(kk&&M.wrong[kk]){const w=M.wrong[kk];w.n=(w.n||1)-1;if(w.n<=0)delete M.wrong[kk]}}else bookIt(q);
   coopMine();coopWait(CO.st);
-  const m={t:"a",pid:CO.me.pid,n:rd.n,k:k,el:el};
-  if(CO.host)coopHostAns(m);else CO.net.send(m);
+  coopSend({t:"a",n:rd.n,k:k,el:el});
 }
 function coopReveal(st){
-  fit(1);stopT();tk++;const rd=st.rd,q=rd.q,res=rd.res||{};
+  fit(1);stopT();tk++;const rd=st.rd,q=rd.q,res=rd.res||{},me=CO.me.pid;
   if(CO.myK===undefined)CO.myK=-1;
   app.innerHTML=coopTop(st)+coopCard(st,true);coopWire();
-  const lines=st.players.map(p=>{const r=res[p.pid]||{},who=p.pid===CO.me.pid?"你":p.name;return r.good?("✔ "+who+(r.crit?" 暴擊":"")+"，造成 "+r.dmg+" 點傷害"):("✘ "+who+(r.to?" 來不及作答":" 答錯"))});
-  const anyWrong=st.players.some(p=>res[p.pid]&&!res[p.pid].good),myHurt=(res[CO.me.pid]||{}).hurt||0;
-  const fb=document.getElementById("fb");if(fb){fb.className="fb "+(anyWrong?"bad":"good");fb.textContent=lines.join("\n")+(anyWrong?"\n"+st.e.name+"反擊，你受到 "+myHurt+" 點傷害。\n"+q.exp:"")}
-  const w=document.getElementById("cwait");if(w)w.textContent=st.e.hp<=0?"魔王倒下了！":"下一題馬上開始…";
+  const fb=document.getElementById("fb"),w=document.getElementById("cwait");
+  if(rd.kill){if(fb){fb.className="fb good";fb.textContent=rd.kill}if(w)w.textContent="魔王倒下了！";cls("#mon","hit");const m=document.getElementById("mon");if(m)m.classList.add("dead");return}
+  const lines=st.players.map(p=>{const r=res[p.pid]||{},who=p.pid===me?"你":p.name,nt=r.notes&&r.notes.length?"（"+r.notes.join("、")+"）":"";return r.good?("✔ "+who+(r.crit?" 暴擊":"")+"，造成 "+r.dmg+" 點傷害"+nt):("✘ "+who+(r.to?" 來不及作答":" 答錯")+nt)});
+  const anyWrong=st.players.some(p=>res[p.pid]&&!res[p.pid].good),myHurt=(res[me]||{}).hurt||0;
+  if(fb){fb.className="fb "+(anyWrong?"bad":"good");fb.textContent=lines.join("\n")+(anyWrong?"\n"+(rd.frozen?st.e.name+"被凍住了，沒有攻擊。":st.e.name+"反擊，你受到 "+myHurt+" 點傷害。")+"\n"+q.exp:"")}
+  if(w)w.textContent=st.e.hp<=0?st.e.name+"倒下了！":"下一題馬上開始…";
   if(st.players.some(p=>res[p.pid]&&res[p.pid].good))cls("#mon","hit");
-  if(anyWrong){cls("#hero","hurt");cls(".stage","shake")}
+  if(st.e.hp<=0){const m=document.getElementById("mon");if(m)m.classList.add("dead")}
+  if(anyWrong&&!rd.frozen){cls("#hero","hurt");cls(".stage","shake")}
 }
 function coopTick(){
   if(!CO)return;const now=Date.now();
   if(CO.phase==="lobby"){if(!CO.host&&!CO.peers.some(p=>p.host)&&now-CO.t0>6000&&now-CO.t0<7200)coopLobby();return}
   if(CO.phase!=="battle"||!CO.st)return;
+  const ct=document.getElementById("ctime");if(ct)ct.textContent="　剩 "+coopLeft(CO.st,+ct.dataset.t0,+ct.dataset.s)+" 秒";
   const here={};CO.peers.forEach(p=>{here[p.pid]=1});let warn="";
   if(CO.off){const left=COOP.grace-Math.floor((now-CO.off)/1000);if(left<=0){coopOver(false,"你的連線中斷超過 "+COOP.grace+" 秒。");return}warn="連線中斷，重新連線中… "+left+" 秒"}
   else{const pl=CO.st.players;for(let i=0;i<pl.length;i++){const p=pl[i];if(p.pid===CO.me.pid)continue;if(here[p.pid]){delete CO.gone[p.pid];continue}
@@ -2111,10 +2249,10 @@ function coopTick(){
 }
 function coopOver(win,why){
   if(!CO||CO.phase==="over")return;stopT();tk++;CO.phase="over";coopStopHost();
-  const st=CO.st,name=st?st.e.name:"魔王";R=null;saveM();fit(0);
-  app.innerHTML='<h2>'+(win?'合作成功！打倒了'+esc(name):'合作失敗')+'</h2>'+(why?'<div class="card"><p>'+why+'</p></div>':'')
-   +(st?'<div class="card">'+st.players.map(p=>'<div class="row"><span>'+esc(p.name)+(p.pid===CO.me.pid?'（你）':'')+'</span><span class="num">'+Math.max(0,st.hp[p.pid])+' / '+st.maxhp+'</span></div>').join("")+'<div class="row"><span>'+esc(name)+'</span><span class="num">'+Math.max(0,st.e.hp)+' / '+st.e.max+'</span></div><div class="row"><span class="sub">一共答了</span><span class="sub num">'+(st.rd?st.rd.n:0)+' 題</span></div></div>':'')
-   +(CO.host?'<button class="btn" id="cagain">回到房間，再來一場</button>':'<p class="sub">等房主決定要不要再來一場…</p>')+'<button class="btn ghost" id="clv">離開房間</button>';
+  const st=CO.st;R=null;saveM();fit(0);
+  app.innerHTML='<h2>'+(win?'合作成功！打倒了'+esc(st&&st.e?st.e.name:"魔王"):'合作失敗')+'</h2>'+(why?'<div class="card"><p>'+why+'</p></div>':'')
+   +(st?'<div class="card"><div class="row"><span class="sub">走到</span><span class="sub num">第 '+(st.pos.r+1)+' / '+st.map.length+' 步　打了 '+st.bn+' 場</span></div></div>'+coopTeam(st):'')
+   +(CO.host?'<button class="btn" id="cagain">回到房間，再來一次</button>':'<p class="sub">等房主決定要不要再來一次…</p>')+'<button class="btn ghost" id="clv">離開房間</button>';
   on("cagain",()=>{if(!CO)return;CO.phase="lobby";CO.st=null;CO.net.send({t:"lobby"});coopLobby()});
   on("clv",()=>{coopLeave();title()});
 }
