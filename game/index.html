@@ -506,9 +506,9 @@ const RELICS={
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，使用後消失。","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
- mibao:["米寶的呼喚","魔王戰時直接斬殺魔王。用過後要再過 3 層才能再用。","u"],
- granny:["阿粉的守護","受到致命傷時，回復一半生命，這場戰鬥接下來攻擊力變2倍。發動後要再過 2 層才能再發動。","u"],
- penguin:["小君企鵝","把敵人凍住 3 題：敵人不會攻擊、能力失效、作答時間不倒數。每層可以用 1 次。","u"]
+ mibao:["米寶的呼喚","魔王戰時直接斬殺魔王。發動後需冷卻 3 層。","u"],
+ granny:["阿粉的守護","受到致命傷時，回復一半生命，這場戰鬥接下來攻擊力變2倍。發動後需冷卻 2 層。","u"],
+ penguin:["小君企鵝","把敵人凍住 3 題：敵人不會攻擊、能力失效、作答時間不倒數。每層可以發動一次。","u"]
 };
 /* Flavor lines for items, shown in the codex under the effect. */
 const RELICLORE={mibao:"米寶呼叫遊戲開發者爸比救援。",granny:"乖孫欸，阿嬤保護你。",penguin:"你喜歡抹茶嗎？"};
@@ -778,7 +778,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="b2d01a355a3a";
+const BUILD="8ad3ef91a63f";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -940,7 +940,7 @@ const FAMGAP={mibao:3,granny:2,penguin:1};
 function famWait(id){const f=R&&R.fam&&R.fam[id];return f?Math.max(0,FAMGAP[id]-(R.floor-f)):0}
 function famReady(id){return famWait(id)===0}
 function famUse(id){if(!R.fam)R.fam={};R.fam[id]=R.floor}
-function famNote(id){if(id==="loan"&&R&&R.relics.indexOf(id)>=0)return "（已累積 +"+(R.loanN||0)+"，共 6 次）";if(!FAMGAP[id]||!R||R.relics.indexOf(id)<0)return "";const w=famWait(id);return w?(id==="penguin"?"（這一層已經用過，下一層可以再用）":"（休息中，再過 "+w+" 層可以再用）"):"（現在可以用）"}
+function famNote(id){if(id==="loan"&&R&&R.relics.indexOf(id)>=0)return "（已累積 +"+(R.loanN||0)+"，共 6 次）";if(!FAMGAP[id]||!R||R.relics.indexOf(id)<0)return "";const w=famWait(id);return w?(id==="penguin"?"（這一層已經發動過）":"（冷卻中，還要 "+w+" 層）"):"（現在可以發動）"}
 /* What the monster's next hit will do. 審判之劍 (judge): e.jx counts wrong answers in a row; each one adds half of its attack to the next hit (10, 15, 20, 25 ...). A right answer sets it back to 0. */
 function nextHit(e){return ht(e,"judge")?Math.round(e.atk*(1+0.5*(e.jx||0))):e.atk}
 function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
@@ -1491,7 +1491,7 @@ function nextQ(){fit(1);
     mibaoFx(()=>{if(my2!==tk||!B)return;
       e.hp=0;updBars();
       const m=document.getElementById("mon");if(m)m.classList.add("hit","dead");cls(".stage","critf");{const st=app.querySelector(".stage");if(st){const d=document.createElement("div");d.className="delst";d.textContent="DELETE!";st.appendChild(d)}}
-      const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="米寶呼叫遊戲開發者爸比救援！"+e.name+"被一擊斬殺。米寶要休息 3 層才能再呼叫。"}
+      const fb=document.getElementById("fb");if(fb){fb.className="fb good";fb.textContent="米寶呼叫遊戲開發者爸比救援！"+e.name+"被一擊斬殺。米寶的呼喚需冷卻 3 層。"}
       setTimeout(()=>{if(my2===tk&&B)winBattle()},1500)})});
   on("pgn",()=>{if(B.lock||!has("penguin")||!famReady("penguin")||frozen())return;
     famUse("penguin");B.freeze=3;stopT();
