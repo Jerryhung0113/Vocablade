@@ -778,7 +778,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="9c3965f5dfd3";
+const BUILD="b2d01a355a3a";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -929,6 +929,9 @@ function saveRun(){if(R&&R.dev)return;try{M.run=JSON.parse(JSON.stringify(Object
 function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
 function has(id){return R.relics.indexOf(id)>=0&&!(B&&B.off&&B.off.indexOf(id)>=0)}
 /* While 小君企鵝 has the monster frozen (B.freeze = questions left), none of its abilities work. */
+/* Attack used in battle: the base attack (minus anything a monster drained), then the percentage items (龍心寶石 +10%, 烈性藥劑 +30%), rounded up.
+   Percentage items only ever raise this number; combo bonuses, 磨刀石, 王者印記 and the like are added afterwards and are not multiplied by them. */
+function atkNow(){const pct=(has("espresso")?0.3:0)+(has("goldpen")?0.1:0);return Math.ceil(Math.max(1,R.atk-((B&&B.drain)||0))*(1+pct))}
 function frozen(){return !!(B&&B.freeze>0)}
 function ht(e,k){return !!e&&!(B&&B.freeze>0&&B.e===e)&&(e.trait===k||e.trait2===k)}
 /* The three family items (傳說) never vanish. Each rests after use: R.fam[id] = the floor it was last used on, and it is ready again FAMGAP floors later
@@ -1445,7 +1448,7 @@ function startBattle(e){
 function battleTop(e,info,big){
   return '<div class="btop"><div class="bhud"><div class="row"><span class="who">你</span><div class="bar"><i id="phb" style="width:'+Math.max(0,Math.round(R.hp/R.maxhp*100))+'%"></i></div><span class="num hpn" id="pht">'+Math.max(0,R.hp)+' / '+R.maxhp+'</span></div>'
    +'<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
-   +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,S())+'/'+S()+'　你的攻擊 '+R.atk+'</span><span class="sub num" id="eatk">怪物下一擊 '+nextHit(e)+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
+   +'<div class="row"><span class="sub">第 '+R.floor+' 層 '+Math.min(R.step,S())+'/'+S()+'　你的攻擊 '+(atkNow()!==R.atk?atkNow()+'（原本 '+R.atk+'）':R.atk)+'</span><span class="sub num" id="eatk">怪物下一擊 '+nextHit(e)+'</span></div>'+(info?'<p class="sub" style="font-size:12.5px">'+esc(info)+'</p>':'')+'</div>'
    +'<div class="'+stageCls()+big+(e.kind==="boss"?" bossf"+(FLY.indexOf(e.name)>=0?" fly":"")+(e.name==="吞天巨鯨"?" whale":""):"")+'"'+stageBg()+'><button class="tagr" id="pause">暫停</button><div class="actor'+(B&&B.gx2?' cheer':'')+'" id="hero">'+(B&&B.gx2?cheerHtml():'')+heroArt(R.cls,R.col)+'<span class="fx" id="fxp"></span></div><div class="actor mon" id="mon">'+monArt(e,e.kind==="boss"?150:118)+'<span class="slash" id="sl1"></span><span class="slash b" id="sl2"></span><span class="fx" id="fx"></span></div></div>'
    +'</div>';
 }
@@ -1612,15 +1615,16 @@ function answer(k){
   const sk=document.getElementById("skip");if(sk)sk.remove();
   if(good){
     B.combo++;R.pstreak=(R.pstreak||0)+1;noteRight(q);if(e.jx)e.jx=0;
-    let dmg=Math.max(1,R.atk-(B.drain||0))*(B.gx2?2:1)+(ht(e,"mud")?0:Math.min(B.combo-1,has("energy")?8:5)*((has("glove")?2:1)+(cid()==="mkt"?1:0)));
+    const atkE=atkNow();
+    let dmg=atkE*(B.gx2?2:1)+(ht(e,"mud")?0:Math.min(B.combo-1,has("energy")?8:5)*((has("glove")?2:1)+(cid()==="mkt"?1:0)));
     if(has("stone")&&B.hits===0)dmg+=3;
     const crit=el<=(has("glasses")?4.5:2.5);
     if(crit)dmg*=has("hammer")?3:2;
     let extra="";
     if(has("perfect")&&R.pstreak%6===0){dmg*=3;extra+="完美卷軸，傷害 3 倍。"}
-    if(crit&&has("carbon")&&Math.random()<0.25){dmg+=R.atk;extra+="武功祕笈，再補一擊。"}
-    if(has("seal")&&B.hits===0){const cut=Math.ceil(e.max/4);dmg+=cut;extra+="王者印記，額外削掉 "+cut+" 生命。"}
-    const pct=(has("espresso")?0.3:0)+(has("goldpen")?0.1:0);if(pct>0&&dmg>0)dmg=Math.ceil(dmg*(1+pct));
+    if(crit&&has("carbon")&&Math.random()<0.25){dmg+=atkE;extra+="武功祕笈，再補一擊。"}
+    /* 王者印記: a quarter of the monster's max HP on the first hit. It is its own damage, added after everything else below, so no multiplier, bonus or halving touches it. */
+    const sealCut=(has("seal")&&B.hits===0)?Math.ceil(e.max/4):0;
     B.hits++;
     if(ht(e,"armor"))dmg=Math.max(1,dmg-1);
     if(ht(e,"punch")&&el>B.secs/2){dmg=Math.ceil(dmg/2);extra+="太慢了，傷害減半。"}
@@ -1636,6 +1640,7 @@ function answer(k){
     if(B.venom){B.cure=(B.cure||0)+1;if(B.cure>=2){B.venom=false;B.vs=0;B.cure=0;extra+="毒解了。"}}
     if(ht(e,"root")&&!e.uprooted&&B.combo>=3){e.uprooted=true;extra+="樹根被拔起，"+e.name+"不再回復。"}
     if(ht(e,"tax")&&R.gold>0){R.gold--;extra+="被吸走 1 金幣。"}
+    if(sealCut&&dmg>0){dmg+=sealCut;extra+="王者印記，額外削掉 "+sealCut+" 生命。"}
     if(R.dev&&R.dev.kill&&dmg>0)dmg=Math.max(dmg,e.hp);
     e.hp-=dmg;R.score+=Math.round((10*R.floor)*(1+0.5*(R.diff||0)));
     if(crit&&has("pen"))heal(Math.max(1,Math.round(R.maxhp*0.05)));
