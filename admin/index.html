@@ -74,7 +74,9 @@ function draw(){
   list.forEach(u=>{
     h+='<div class="card"><div class="who"><span>'+(u.name?esc(u.name):'訪客 '+esc(u.id))+'</span>'+(u.guest?'<span class="tag">訪客</span>':'<span class="tag g">Google</span>')+(u.inrun?'<span class="tag r">有一局進行中</span>':'')+'</div>'
      +'<p class="sub" style="margin:2px 0 0">最近存檔：'+ago(u.last)+'　加入：'+esc(twDay(u.created))+'</p><div class="stats num">'
-     +[["最高分",n(u.best)],["答對題數",n(u.correct)],["局數",n(u.runs)],["通關次數",n(u.wins)],["最遠樓層",n(u.floor)],["迴廊最遠",n(u.endf)],["打倒魔王",n(u.bosses)],["刃晶",n(u.gems)],["圖鑑怪物",n(u.mons)],["圖鑑道具",n(u.items)],["錯題本",n(u.wrong)]].map(r=>'<div><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join("")+'</div></div>'});
+     +[["最高分",n(u.best)],["答對題數",n(u.correct)],["局數",n(u.runs)],["通關次數",n(u.wins)],["最遠樓層",n(u.floor)],["迴廊最遠",n(u.endf)],["打倒魔王",n(u.bosses)],["刃晶",n(u.gems)],["圖鑑怪物",n(u.mons)],["圖鑑道具",n(u.items)],["錯題本",n(u.wrong)]].map(r=>'<div><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join("")+'</div>'
+     /* 成語詩詞 pack keeps its own records; shown only for players who have any. 答對題數 and 局數 above are totals of both packs. */
+     +(n(u.zbest)||n(u.zcorrect)||n(u.zendf)||n(u.zfloor)?'<p class="sub" style="margin:8px 0 0">成語詩詞題庫</p><div class="stats num">'+[["最高分",n(u.zbest)],["答對題數",n(u.zcorrect)],["通關次數",n(u.zwins)],["最遠樓層",n(u.zfloor)],["迴廊最遠",n(u.zendf)]].map(r=>'<div><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join("")+'</div>':'')+'</div>'});
   out.innerHTML=h;
   out.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{flt=b.dataset.f;draw()}));
   document.getElementById("sort").addEventListener("change",e=>{sortBy=e.target.value;draw()});

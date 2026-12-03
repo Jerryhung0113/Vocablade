@@ -84,6 +84,9 @@ begin
       select left(u.id::text, 8) as id, p.name, u.is_anonymous as guest, u.created_at as created, s.updated_at as last,
         (s.data->>'best')::numeric as best, (s.data->>'bestFloor')::numeric as floor, (s.data->>'endF')::numeric as endf,
         (s.data->>'runs')::numeric as runs, (s.data->>'wins')::numeric as wins, (s.data->>'correct')::numeric as correct, (s.data->>'bossKills')::numeric as bosses,
+        -- 成語詩詞 pack: its own records live under data->'z' (added 2026-12-03). 'correct' and 'runs' above are totals of both packs.
+        (s.data->'z'->>'best')::numeric as zbest, (s.data->'z'->>'bestFloor')::numeric as zfloor, (s.data->'z'->>'endF')::numeric as zendf,
+        (s.data->'z'->>'wins')::numeric as zwins, (s.data->'z'->>'correct')::numeric as zcorrect,
         coalesce((s.data->>'gemE')::numeric, 0) - coalesce((s.data->>'gemS')::numeric, 0) as gems,
         (select count(*) from jsonb_object_keys(case when jsonb_typeof(s.data->'seenM')='object' then s.data->'seenM' else '{}'::jsonb end)) as mons,
         (select count(*) from jsonb_object_keys(case when jsonb_typeof(s.data->'seenR')='object' then s.data->'seenR' else '{}'::jsonb end)) as items,
