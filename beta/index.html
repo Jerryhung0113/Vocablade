@@ -504,7 +504,7 @@ const RELICS={
  pen:["吸血之筆","暴擊時回復 5% 生命上限","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
  carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +30%，但每題作答時間 -30%","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久+1，同時扣除總生命20%(最多扣至1)，累積+6後道具消失。","l"],
- anchor:["靈魂錨點","合作限定。隊友受到致命傷時，把他拉回來並回復一半生命，使用後消失。不能救自己。","l"],
+ anchor:["冰水桶","合作限定。隊友受到致命傷時，一桶冰水把他潑醒並回復一半生命，使用後消失。不能救自己。","l"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，使用後消失。","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
@@ -535,7 +535,7 @@ function fixRun(r){if(!r)return;
 function cid(){if(!R)return "";if(R.cid)return R.cid;const c=CLASSES.find(x=>x.name===R.cls);return c?c.id:""}
 const COOPONLY={anchor:1}; /* items that only exist in co-op: never dropped, sold or listed in solo */
 const ICONS={
- anchor:'<circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M8 11h8M4.5 14.5c.6 3.8 3.6 6.5 7.5 6.5s6.9-2.7 7.5-6.5"/>',
+ anchor:'<path d="M5 8h14l-1.6 12.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M5 8c1.5-6.5 12.5-6.5 14 0"/><path d="M9 12.5l1.2 1.2M13.5 12l1.5 1.5M10.5 16.5l1.2-1.2"/>',
  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><path stroke-width="2.6" d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',
  coffee:'<path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>',
  amulet:'<path d="M7 3l5 6 5-6"/><path d="M12 9l5 6-5 6-5-6z"/>',
@@ -782,7 +782,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="96581abb5dcb";
+const BUILD="3a3069399d19";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1122,7 +1122,7 @@ function codex(tab){fit(1);sceneFx();
     F3.forEach(n=>{const fl=[1,2,3].filter(f=>FLOORS[f-1].indexOf(n)>=0);mon(n,"第 "+fl[0]+" 層起")});
     BOSSES.forEach((g,i)=>g.forEach(n=>mon(n,"第 "+(i+1)+" 層魔王")));
   }else if(tab==="relic"){
-    const ids=Object.keys(RELICS).filter(k=>!COOPONLY[k]).sort((a,b)=>"crlu".indexOf(RELICS[a][2])-"crlu".indexOf(RELICS[b][2]));
+    const ids=Object.keys(RELICS).filter(k=>!COOPONLY[k]||BETA||coopMock()).sort((a,b)=>"crlu".indexOf(RELICS[a][2])-"crlu".indexOf(RELICS[b][2]));
     h=h.replace('<div class="card long cdx">',cnt(ids.filter(id=>DEV||M.seenR[id]).length,ids.length)+'<div class="card long cdx">');
     ids.forEach(id=>{const ok=DEV||!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???",ok?rcol(id):"").replace(/<\/div><\/div>$/,(ok&&RELICLORE[id]?'<p class="sub lore">'+esc(RELICLORE[id])+'</p>':'')+'</div></div>')});
   }else if(tab==="scene"){
@@ -1264,7 +1264,7 @@ function diffPick(c){fit(1);sceneFx();
 }
 /* Before a run: spend 刃晶 to bring one item already unlocked in the codex. One item at most, for this run only. Skipped when nothing can be bought. */
 function bringPick(c,diff,mode){fit(1);sceneFx();
-  const own=c.relics||[],list=Object.keys(RELICS).filter(id=>M.seenR[id]&&own.indexOf(id)<0).sort((a,b)=>GEMCOST[RELICS[b][2]]-GEMCOST[RELICS[a][2]]);
+  const own=c.relics||[],list=Object.keys(RELICS).filter(id=>M.seenR[id]&&!COOPONLY[id]&&own.indexOf(id)<0).sort((a,b)=>GEMCOST[RELICS[b][2]]-GEMCOST[RELICS[a][2]]);
   if(!list.length||gems()<1){startRun(c,diff,mode);return}
   let pick=null;
   const draw=()=>{
@@ -1708,8 +1708,8 @@ function answer(k){
     /* Fatal hit. Order: the 守護符 from an event first, then items by rarity: 阿粉的守護 (傳說) before 鳳凰羽毛 (史詩).
        阿粉的守護 stays and rests 2 floors; 鳳凰羽毛 vanishes when it fires. Each fatal hit uses up only the first one available; both may fire in the same battle. Nothing is asked. */
     if(R.hp<=0&&R.ins){R.ins=false;R.hp=1;msg+="守護符發動，讓你留下 1 點生命。"}
-    if(R.hp<=0&&has("granny")&&famReady("granny")){famUse("granny");R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer()}
     if(R.hp<=0&&has("phoenix")){removeRelic("phoenix");R.hp=1;msg+="鳳凰羽毛讓你留下 1 點生命，然後消失了。"}
+    if(R.hp<=0&&has("granny")&&famReady("granny")){famUse("granny");R.hp=Math.ceil(R.maxhp/2);B.gx2=true;msg+="阿粉出現保護你：回復一半生命，這場戰鬥接下來攻擊力變 2 倍。";fx("fxp","阿粉的守護","#f0b94a");grannyFx();addCheer()}
     if(R.hp<=0&&he)he.classList.add("dead");
     fb.className="fb bad";fb.textContent=msg;
     turnEnd(e,fb);
@@ -1937,7 +1937,7 @@ function boot2(d){
      No item can be held by two players (shared pool). Gold is personal; every fight pays everyone the same.
    - Shop: everyone shops at once with their own gold (30 s or all press done); each item exists once. Events: everyone chooses for themselves (15 s).
    - 阿粉的守護 saves whichever teammate takes a fatal hit (then rests 2 floors); 米寶的呼喚 rests 3 floors; 小君企鵝 once per floor (st.fam = floor last used).
-     靈魂錨點 (co-op only item): saves a TEAMMATE from a fatal hit at half HP, then it is gone.
+     冰水桶 (co-op only item, id "anchor"): saves a TEAMMATE from a fatal hit at half HP, then it is gone.
    - Anyone at 0 HP, or anyone pressing leave: the whole team loses. A dropped connection gets 30 seconds to come back.
    - Clearing floor 3 pays COOP.gem 刃晶 to everyone and counts in 我的紀錄 (M.coopW wins, M.coopF furthest floor).
    How it works: the room host keeps the real state and does all the maths. Phones only send choices (vote, answer, pick, buy, event choice, use item);
@@ -2191,13 +2191,13 @@ function coopResolve(){
     if(T("root")&&!e.t.rootOff){if(st.players.some(p=>st.combo[p.pid]>=3)){e.t.rootOff=1;team.push("樹根被拔起來了，"+e.name+"不再回復")}else e.hp=Math.min(e.max,e.hp+2*n)}
     if(T("inflate"))e.atk++;
   }
-  /* fatal hits, in order: 阿粉的守護 (anyone's, rests 2 floors), a teammate's 靈魂錨點, the player's own 鳳凰羽毛, the player's own 守護符 */
+  /* fatal hits, one saver per hit: the event 守護符 first, then by rarity, lowest first: own 鳳凰羽毛 (史詩), a teammate's 冰水桶 (史詩), anyone's 阿粉的守護 (傳說, rests 2 floors) */
   st.players.forEach(p=>{const id=p.pid;if(st.hp[id]>0)return;
     const g=coopFam(st,"granny")&&st.players.find(x=>coopHas(st,x.pid,"granny")),an=st.players.find(x=>x.pid!==id&&coopHas(st,x.pid,"anchor"));
-    if(g){st.fam.granny=st.floor;st.hp[id]=Math.ceil(st.maxhp[id]/2);st.fl[id].gx2=true;res[id].notes.push((g.pid===id?"":g.name+" 的")+"阿粉的守護救了"+(g.pid===id?"自己":p.name)+"：回復一半生命，"+(g.pid===id?"自己":p.name)+"這場攻擊 2 倍，守護需冷卻 2 層")}
-    else if(an){st.rel[an.pid]=st.rel[an.pid].filter(x=>x!=="anchor");st.hp[id]=Math.ceil(st.maxhp[id]/2);res[id].notes.push(an.name+" 的靈魂錨點把"+p.name+"拉了回來：回復一半生命，錨點消失")}
+    if(st.ins[id]){st.ins[id]=0;st.hp[id]=1;res[id].notes.push("守護符發動，留下 1 點生命")}
     else if(coopHas(st,id,"phoenix")){st.rel[id]=st.rel[id].filter(x=>x!=="phoenix");st.hp[id]=1;res[id].notes.push("鳳凰羽毛留下 1 點生命後消失")}
-    else if(st.ins[id]){st.ins[id]=0;st.hp[id]=1;res[id].notes.push("守護符發動，留下 1 點生命")}});
+    else if(an){st.rel[an.pid]=st.rel[an.pid].filter(x=>x!=="anchor");st.hp[id]=Math.ceil(st.maxhp[id]/2);res[id].notes.push(an.name+" 的冰水桶把"+p.name+"潑醒了：回復一半生命，冰水桶用掉了")}
+    else if(g){st.fam.granny=st.floor;st.hp[id]=Math.ceil(st.maxhp[id]/2);st.fl[id].gx2=true;res[id].notes.push((g.pid===id?"":g.name+" 的")+"阿粉的守護救了"+(g.pid===id?"自己":p.name)+"：回復一半生命，"+(g.pid===id?"自己":p.name)+"這場攻擊 2 倍，守護需冷卻 2 層")}});
   rd.team=team;rd.ph="rev";rd.res=res;coopPush();
   const dead=st.players.filter(p=>st.hp[p.pid]<=0);
   if(e.hp<=0)coopLater(coopWinBattle,1900);
@@ -2303,7 +2303,7 @@ function coopOnMsg(m){
 }
 function coopSend(m){if(!CO)return;m.pid=CO.me.pid;if(CO.host)coopHostMsg(m);else CO.net.send(m)}
 function coopApply(st){
-  if(!CO||CO.phase!=="battle")return;if(!CO.host)CO.st=st;if(R)R.floor=st.floor;CO.seen=Date.now();CO.skew=Date.now()-(st.now||Date.now());
+  if(!CO||CO.phase!=="battle")return;if(!CO.host)CO.st=st;if(R)R.floor=st.floor;(st.rel[CO.me.pid]||[]).forEach(id=>see("seenR",id));CO.seen=Date.now();CO.skew=Date.now()-(st.now||Date.now());
   if(st.scr==="battle"){const rd=st.rd;if(!rd)return;
     if(CO.sig!=="b"||rd.n!==CO.rn||rd.ph!==CO.rph||CO.bn!==st.bn){const nr=rd.n!==CO.rn||CO.bn!==st.bn;CO.sig="b";CO.rn=rd.n;CO.rph=rd.ph;CO.bn=st.bn;
       if(rd.ph==="ask"){if(nr||CO.myN!==st.bn+"-"+rd.n)CO.myK=undefined;coopAsk(st)}else coopReveal(st)}
