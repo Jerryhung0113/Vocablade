@@ -739,3 +739,8 @@ Jerry 確認的規則：三層照單人 6-8-10 步；怪物生命維持 人數 �
 ## 2026-12-03 合作模式：傳說道具動畫全隊都看得到（只在測試版）
 - 主機在發動時寫 `st.fx={k:"mibao"|"penguin"|"granny",t}`，每支手機在 `coopApply` 看到新的 `t` 就播一次（重連的手機不補播舊的）。米寶斬殺後等 4.5 秒才進選秀，讓動畫播完。
 - 四張合作道具圖示（冰水桶、急救箱、隔壁的小抄、和諧之笛）還沒生；目前用線條圖。
+
+## 2026-12-03 四張合作道具圖示（只在測試版）
+- 用 Gemini 生成（Claude 透過內建瀏覽器下指令，只用文字，綠底）：`icon_ice_bucket`（冰水桶）、`icon_medic_box`（急救箱）、`icon_crib_note`（隔壁的小抄）、`icon_harmony_flute`（和諧之笛）。`ART_ICON` 已登記，`ART_V` 改成 `20261203e`。
+- 這次 Claude 連到的是 Jerry 的公司筆電（`gp-gp0379-nb`），上面沒有 Vocablade 資料夾，也拿不到「下載」資料夾的權限，所以改在 Gemini 頁面裡直接去背、縮成最長邊 112px 的 WebP 再傳回來，沒有用 `tools/key.py`。1024px 原圖有按下載，應該在那台筆電的「下載」資料夾（`Gemini_Generated_Image_*`），沒有收進 repo。
+- Gemini 要用網址 `https://gemini.google.com/u/1/app` 才是已登入的帳號（`/u/0` 是公司帳號，會要求重新驗證）。
