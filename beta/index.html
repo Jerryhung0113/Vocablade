@@ -779,7 +779,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="19a4dfe062e7";
+const BUILD="2eef44e86330";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1163,7 +1163,7 @@ const CHANGELOG=[
   "首頁新增「加到桌面」按鈕，一鍵把遊戲放到手機桌面。",
   "修正手機字體調大時，畫面被擠出螢幕、按不到按鈕的問題：現在會自動縮放到一頁放得下。",
   "圖鑑：沒遇過的怪物和道具會顯示黑影；點一下可以看大圖；新增場景分頁。",
-  "道具最多帶 14 件，超過時可以選一件交換。商店可以買攻擊 +1。",
+  "道具最多帶 8 件，超過時可以選一件交換。商店可以買攻擊 +1。",
   "調整多件道具：荊棘之書、鬧鐘、清醒藥水、旅人便當、烈性藥劑、惡魔契約、龍心寶石。",
   "新的攻擊、暴擊和打倒魔王的特效。地圖上會顯示你目前的位置。",
   "拿掉拼字題；修正 20 多題有兩個正確答案的題目。",
@@ -1776,7 +1776,7 @@ function rest(){fit(1);sceneFx();
 }
 /* Take a relic away again (used by events that sell or trade relics). Undoes the permanent stat changes that addRelic made. */
 /* The player can hold RCAP relics (two rows on the HUD). Going over it opens this screen before the map: pick one to give up. */
-const RCAP=14;
+const RCAP=8;
 function relicSwap(pick){fit(1);
   const newest=R.relics[R.relics.length-1],over=R.relics.length-RCAP;
   let h='<h2>道具滿了</h2><p class="sub">最多只能帶 '+RCAP+' 個道具，現在有 '+R.relics.length+' 個。選一個放棄'+(over>1?'（還要放棄 '+over+' 個）':'')+'，也可以放棄剛拿到的。</p><div class="card wl" style="gap:6px">';
@@ -1937,7 +1937,7 @@ function boot2(d){
    the host sends the whole state to everyone after every change, and again every 2.5 s so a phone that reconnects catches up.
    Transport: Supabase Realtime (broadcast + presence). With ?coopmock=1 in the address it uses the browser's BroadcastChannel instead,
    so several tabs on one computer can play together without the network (for testing). */
-const COOP={hpx:1.25,grace:30,max:4,hp:30,atk:4,mate:0.5,voteSecs:8,pickSecs:8,cap:6,gap:{granny:2,mibao:3,penguin:1},
+const COOP={hpx:1.25,grace:30,max:4,hp:30,atk:4,mate:0.5,voteSecs:8,pickSecs:8,swapSecs:15,cap:6,gap:{granny:2,mibao:3,penguin:1},
   /* items whose effect the co-op battle supports */
   ok:["calc","amulet","kit","coffee","alarm","stone","eraser","bento","glove","shield","lens","pen","glasses","redpen","energy","carbon","espresso","thorn","loan","hammer","phoenix","goldpen","perfect","seal","mibao","granny","penguin"],
   sup:[["回復 8 生命","heal"],["生命上限 +4","max"],["攻擊 +1","atk"]]};
@@ -2061,7 +2061,7 @@ function coopHostMsg(m){
     CO.ans[m.pid]={k:+m.k,el:+m.el||99};rd.done[m.pid]=1;if(st.players.every(p=>rd.done[p.pid]))coopResolve();else coopPush();return}
   if(m.t==="v"){const v=st.vote;if(st.scr!=="vote"||!v||v.opts.indexOf(+m.i)<0)return;v.by[m.pid]=+m.i;if(st.players.every(p=>v.by[p.pid]!==undefined))coopVoteEnd();else coopPush();return}
   if(m.t==="w"){const d=st.dr;if(st.scr!=="draft"||!d||!d.opts[+m.i])return;const a=d.want[+m.i]=d.want[+m.i]||[],x=a.indexOf(m.pid);if(x>=0)a.splice(x,1);else a.push(m.pid);coopPush();return}
-  if(m.t==="p"){const d=st.dr;if(st.scr!=="draft"||!d||d.order[d.turn]!==m.pid||!d.opts[+m.i]||d.taken[+m.i])return;coopPick(m.pid,+m.i);return}
+  if(m.t==="p"){const d=st.dr;if(st.scr!=="draft"||!d||d.order[d.turn]!==m.pid||!d.opts[+m.i]||d.taken[+m.i])return;coopPick(m.pid,+m.i,m.drop);return}
   if(m.t==="u"){const rd=st.rd;if(st.scr!=="battle"||!rd||rd.ph!=="ask"||!coopHas(st,m.pid,m.id))return;
     if(m.id==="mibao"&&st.e.kind==="boss"&&coopFam(st,"mibao")){st.fam.mibao=st.floor;st.e.hp=0;rd.ph="rev";rd.res={};rd.kill=coopPn2(st,m.pid)+" 的米寶呼叫爸比救援！"+st.e.name+"被一擊斬殺。米寶的呼喚需冷卻 3 層。";coopPush();coopLater(coopWinBattle,2600);return}
     if(m.id==="penguin"&&coopFam(st,"penguin")&&!st.fz){st.fam.penguin=st.floor;st.fz=3;st.msg=coopPn2(st,m.pid)+" 的小君企鵝把"+st.e.name+"凍住了：接下來 3 題答錯不會受傷。";coopPush();return}
@@ -2110,7 +2110,7 @@ function coopWinBattle(){
   const n=st.players.length,ids=coopRelics(st,kind==="elite"?Math.max(1,Math.ceil(n/2)):1,kind); /* one item per normal fight, about half the team per elite; the rest of the options are supplies */
   const opts=ids.map(id=>({rid:id}));shuf(COOP.sup.map((x,i)=>i)).concat(shuf(COOP.sup.map((x,i)=>i))).forEach(i=>{if(opts.length<n+1)opts.push({sup:i})});
   const off=(st.bn-1)%n,order=st.players.map((p,i)=>st.players[(i+off)%n].pid);
-  st.dr={opts:opts,order:order,turn:0,taken:{},want:{},t0:Date.now(),secs:COOP.pickSecs,name:st.e.name};st.scr="draft";st.rd=null;coopPush();coopLater(coopPickAuto,(COOP.pickSecs+1)*1000);
+  st.dr={opts:opts,order:order,turn:0,taken:{},want:{},t0:Date.now(),secs:COOP.pickSecs,name:st.e.name};st.dr.secs=coopTurnSecs(st,st.dr);st.scr="draft";st.rd=null;coopPush();coopLater(coopPickAuto,(st.dr.secs+1)*1000);
 }
 function coopRelics(st,count,kind){
   const owned={};st.players.forEach(p=>st.rel[p.pid].forEach(id=>{owned[id]=1}));
@@ -2118,18 +2118,24 @@ function coopRelics(st,count,kind){
   while(out.length<count&&out.length<pool.length&&guard++<300){const x=Math.random()*(w[0]+w[1]+w[2]+(w[3]||0)),t=x<w[0]?"c":(x<w[0]+w[1]?"r":(x<w[0]+w[1]+w[2]?"l":"u"));const c=pool.filter(id=>RELICS[id][2]===t&&out.indexOf(id)<0);if(c.length)out.push(c[rnd(c.length)])}
   return out;
 }
-function coopPick(pid,i){
-  const st=CO.st,d=st.dr,o=d.opts[i];if(o.rid&&coopFull(st,pid))return; /* at most COOP.cap items each */
+function coopTurnSecs(st,d){return d.turn<d.order.length&&coopFull(st,d.order[d.turn])?COOP.swapSecs:COOP.pickSecs} /* a full bag needs two taps (item, then what to give up), so that turn gets longer */
+function coopPick(pid,i,drop){
+  const st=CO.st,d=st.dr,o=d.opts[i];
+  if(o.rid&&coopFull(st,pid)){ /* at most COOP.cap items each: a full player must give one up; it goes back to the shared pool */
+    const x=st.rel[pid].indexOf(drop);if(x<0)return;st.rel[pid].splice(x,1);
+    if(drop==="calc")st.atk[pid]=Math.max(1,st.atk[pid]-2);
+    if(drop==="amulet"){st.maxhp[pid]=Math.max(1,st.maxhp[pid]-8);st.hp[pid]=Math.min(st.hp[pid],st.maxhp[pid])}
+    d.sw=d.sw||{};d.sw[i]=drop}
   d.taken[i]=pid;
   if(o.rid){st.rel[pid].push(o.rid);if(o.rid==="calc")st.atk[pid]+=2;if(o.rid==="amulet"){st.maxhp[pid]+=8;st.hp[pid]+=8}}
   else{const k=COOP.sup[o.sup][1];if(k==="heal")st.hp[pid]=Math.min(st.maxhp[pid],st.hp[pid]+8);if(k==="max"){st.maxhp[pid]+=4;st.hp[pid]+=4}if(k==="atk")st.atk[pid]++}
-  d.turn++;d.t0=Date.now();
-  if(d.turn>=d.order.length){coopPush();coopLater(coopVoteStart,1500)}else{coopPush();coopLater(coopPickAuto,(COOP.pickSecs+1)*1000)}
+  d.turn++;d.t0=Date.now();d.secs=coopTurnSecs(st,d);
+  if(d.turn>=d.order.length){coopPush();coopLater(coopVoteStart,1500)}else{coopPush();coopLater(coopPickAuto,(d.secs+1)*1000)}
 }
 function coopPickAuto(){if(!CO||!CO.host||CO.st.scr!=="draft")return;const d=CO.st.dr;if(d.turn>=d.order.length)return;const pid=d.order[d.turn],st=CO.st;
   for(let i=0;i<d.opts.length;i++)if(!d.taken[i]&&!(d.opts[i].rid&&coopFull(st,pid))){coopPick(pid,i);return}
   /* nothing this player can take (bag full and only items left): skip the turn */
-  d.turn++;d.t0=Date.now();coopPush();if(d.turn>=d.order.length)coopLater(coopVoteStart,1500);else coopLater(coopPickAuto,(COOP.pickSecs+1)*1000)}
+  d.turn++;d.t0=Date.now();d.secs=coopTurnSecs(st,d);coopPush();if(d.turn>=d.order.length)coopLater(coopVoteStart,1500);else coopLater(coopPickAuto,(d.secs+1)*1000)}
 function coopEnd(win,why){if(!CO||!CO.host||CO.phase!=="battle")return;coopStopHost();const m={t:"over",win:win,why:why};CO.net.send(m);coopOver(win,why)}
 /* ================= everyone ================= */
 function coopOnMsg(m){
@@ -2192,15 +2198,22 @@ function coopVote(st){fit(0);
 function coopRest(st){fit(0);app.innerHTML='<h2>休息處</h2>'+(hasArt("node_rest")?'<div class="mon"><img class="px" style="height:96px" src="'+artUrl("node_rest")+'" alt=""></div>':'')+'<div class="card"><p style="white-space:pre-wrap">'+esc(st.note||"")+'</p></div>'+coopTeam(st)+'<p class="sub">馬上繼續前進…</p><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>'}
 function coopDraft(st){fit(0);
   const d=st.dr,done=d.turn>=d.order.length,cur=done?null:d.order[d.turn],myTurn=cur===CO.me.pid;
+  if(!myTurn||CO.swI===undefined||!d.opts[CO.swI]||d.taken[CO.swI]||!coopFull(st,CO.me.pid))CO.swI=undefined;
+  if(CO.swI!==undefined){const o=d.opts[CO.swI],rc=rar(o.rid);
+    let s='<h2>要換掉哪一件？</h2><p class="sub">你的道具已經滿 '+COOP.cap+' 件。點一件舊道具，換成 <b style="color:'+rc[1]+'">'+rnm(o.rid)+'</b>；換掉的道具會回到道具池。<span class="num" id="ctime" data-t0="'+d.t0+'" data-s="'+d.secs+'">　剩 '+coopLeft(st,d.t0,d.secs)+' 秒</span></p><div class="list">';
+    st.rel[CO.me.pid].forEach(id=>{const r=rar(id);s+='<button class="pick" data-d="'+id+'" style="border-color:'+r[1]+'"><span class="tag" style="color:'+r[1]+'">換掉・'+r[0]+'</span><span class="t">'+ico(id,22)+rnm(id)+'</span><span class="sub">'+esc(RELICS[id][1])+'</span></button>'});
+    app.innerHTML=s+'</div><button class="btn ghost" id="cswno">不換了，回去重選</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
+    app.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{const i=CO.swI;CO.swI=undefined;coopSend({t:"p",i:i,drop:b.dataset.d})}));
+    on("cswno",()=>{CO.swI=undefined;coopDraft(CO.st)});return}
   let h='<h2>打倒了'+esc(d.name)+'</h2><p class="sub">輪流選獎勵，一人一個。'+(done?'選完了，繼續前進…':(myTurn?'<b style="color:var(--gold)">輪到你選。</b>':'輪到 '+esc(coopPn(st,cur))+' 選；你可以先按「我想要」讓隊友知道。'))+(done?'':'<span class="num" id="ctime" data-t0="'+d.t0+'" data-s="'+d.secs+'">　剩 '+coopLeft(st,d.t0,d.secs)+' 秒</span>')+'</p>'
    +'<p class="sub" style="font-size:13px">順序：'+d.order.map((p,i)=>(i===d.turn?'<b style="color:var(--gold)">':'<span>')+esc(coopPn(st,p))+(i===d.turn?'</b>':'</span>')).join(" → ")+'</p><div class="list">';
   d.opts.forEach((o,i)=>{const tk=d.taken[i],rc=o.rid?rar(o.rid):null,want=(d.want[i]||[]).map(p=>coopPn(st,p)),iw=(d.want[i]||[]).indexOf(CO.me.pid)>=0;
     const full=o.rid&&coopFull(st,CO.me.pid);
-    h+='<button class="pick" data-p="'+i+'"'+(tk||done||(myTurn&&full)?' disabled':'')+' style="'+(rc?'border-color:'+rc[1]+';':'')+(tk?'opacity:.45':'')+'"><span class="tag"'+(rc?' style="color:'+rc[1]+'"':'')+'>'+(o.rid?'道具・'+rc[0]:'補給')+(tk?'　<span style="color:var(--muted)">'+esc(coopPn(st,tk))+' 拿走了</span>':'')+(want.length&&!tk?'　<span style="color:var(--gold)">想要：'+esc(want.join("、"))+'</span>':'')+'</span>'
+    h+='<button class="pick" data-p="'+i+'"'+(tk||done?' disabled':'')+' style="'+(rc?'border-color:'+rc[1]+';':'')+(tk?'opacity:.45':'')+'"><span class="tag"'+(rc?' style="color:'+rc[1]+'"':'')+'>'+(o.rid?'道具・'+rc[0]:'補給')+(tk?'　<span style="color:var(--muted)">'+esc(coopPn(st,tk))+' 拿走了'+(d.sw&&d.sw[i]?'（換掉'+esc(RELICS[d.sw[i]][0])+'）':'')+'</span>':'')+(want.length&&!tk?'　<span style="color:var(--gold)">想要：'+esc(want.join("、"))+'</span>':'')+'</span>'
      +'<span class="t">'+(o.rid?ico(o.rid,22)+rnm(o.rid):esc(COOP.sup[o.sup][0]))+'</span>'+(o.rid?'<span class="sub">'+esc(RELICS[o.rid][1])+'</span>':'')
-     +(!tk&&!done?'<span class="sub" style="color:'+(myTurn?'var(--gold)':'var(--blue)')+'">'+(myTurn&&full?'你的道具已經滿 '+COOP.cap+' 件，不能再拿':myTurn?'點這裡選這個':(iw?'已標記「我想要」，再點一次取消':'點這裡標記「我想要」'))+'</span>':'')+'</button>'});
+     +(!tk&&!done?'<span class="sub" style="color:'+(myTurn?'var(--gold)':'var(--blue)')+'">'+(myTurn&&full?'道具滿了：點這裡，選一件舊的換掉':myTurn?'點這裡選這個':(iw?'已標記「我想要」，再點一次取消':'點這裡標記「我想要」'))+'</span>':'')+'</button>'});
   app.innerHTML=h+'</div>'+coopTeam(st)+'<button class="btn ghost" id="cquit2">離開（整隊結束）</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
-  app.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>coopSend({t:myTurn?"p":"w",i:+b.dataset.p})));coopWire();
+  app.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.p;if(myTurn&&d.opts[i].rid&&coopFull(st,CO.me.pid)){CO.swI=i;coopDraft(CO.st);return}coopSend({t:myTurn?"p":"w",i:i})}));coopWire();
 }
 function coopBars(st){
   st.players.forEach((p,i)=>{const b=document.getElementById("chb"+i),t=document.getElementById("cht"+i);if(b)b.style.width=Math.max(0,Math.round(st.hp[p.pid]/st.maxhp[p.pid]*100))+"%";if(t)t.textContent=Math.max(0,st.hp[p.pid])+" / "+st.maxhp[p.pid]});
