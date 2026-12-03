@@ -779,7 +779,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="2eef44e86330";
+const BUILD="127b72c8211d";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1937,7 +1937,7 @@ function boot2(d){
    the host sends the whole state to everyone after every change, and again every 2.5 s so a phone that reconnects catches up.
    Transport: Supabase Realtime (broadcast + presence). With ?coopmock=1 in the address it uses the browser's BroadcastChannel instead,
    so several tabs on one computer can play together without the network (for testing). */
-const COOP={hpx:1.25,grace:30,max:4,hp:30,atk:4,mate:0.5,voteSecs:8,pickSecs:8,swapSecs:15,cap:6,gap:{granny:2,mibao:3,penguin:1},
+const COOP={hpx:1.25,grace:30,max:4,hp:30,atk:4,mate:0.5,voteSecs:15,pickSecs:15,swapSecs:15,cap:6,gap:{granny:2,mibao:3,penguin:1},
   /* items whose effect the co-op battle supports */
   ok:["calc","amulet","kit","coffee","alarm","stone","eraser","bento","glove","shield","lens","pen","glasses","redpen","energy","carbon","espresso","thorn","loan","hammer","phoenix","goldpen","perfect","seal","mibao","granny","penguin"],
   sup:[["回復 8 生命","heal"],["生命上限 +4","max"],["攻擊 +1","atk"]]};

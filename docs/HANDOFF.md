@@ -694,3 +694,6 @@ Vocablade 的檢索結果：
 - 滿 6 件的人那一回合時間是 15 秒（`COOP.swapSecs`），其他人維持 8 秒；時間到仍自動拿補給。
 - 測試：`/home/claude/t/coop_test6.py`（替換）、`coop_test3.py`（三人全程）、`solo8.py`（單人上限）。
 - 更新紀錄沒有動。
+
+## 2026-12-03 合作模式：選路線、選道具時間都改 15 秒（只在測試版）
+- `COOP.voteSecs`、`COOP.pickSecs` 8 → 15（`swapSecs` 本來就是 15）。全員投完或選完仍會立刻往下走。
