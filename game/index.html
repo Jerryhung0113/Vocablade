@@ -504,6 +504,8 @@ const RELICS={
  pen:["吸血之筆","暴擊時回復 5% 生命上限","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
  carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +30%，但每題作答時間 -30%","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久+1，同時扣除總生命20%(最多扣至1)，累積+6後道具消失。","l"],
+ medic:["急救箱","合作限定。你每次暴擊，血量最低的隊友回復 10% 生命（不包含自己）。","l"],crib:["隔壁的小抄","合作限定。隊友先答對時，你的畫面會刪掉一個錯誤選項。","r"],flute:["和諧之笛","合作限定。全隊同一回合都答對時，每人傷害 +50%。","l"],
+ anchor:["冰水桶","合作限定。隊友受到致命傷時，一桶冰水把他潑醒並回復一半生命，使用後消失。不能救自己。","l"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，使用後消失。","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
@@ -532,7 +534,12 @@ function fixRun(r){if(!r)return;
   if(r.map)r.map.forEach(row=>row.forEach(n=>{if(n&&n.e&&n.e.name)n.e.name=monName(n.e.name)}));if(r.lastBoss)r.lastBoss=monName(r.lastBoss);
   const c=CLASSES.find(x=>x.id===r.cid);if(c)r.cls=c.name;else if(OLDCLS[r.cls])r.cls=OLDCLS[r.cls]}
 function cid(){if(!R)return "";if(R.cid)return R.cid;const c=CLASSES.find(x=>x.name===R.cls);return c?c.id:""}
+const COOPONLY={anchor:1,medic:1,crib:1,flute:1}; /* items that only exist in co-op: never dropped, sold or listed in solo */
 const ICONS={
+ medic:'<rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M9 7V4.5h6V7M12 10.5v6M9 13.5h6"/>',
+ crib:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4"/>',
+ flute:'<path d="M3 17.5L18.5 6.5l2 2.8L5 20.3z"/><path stroke-width="2.6" d="M9.5 15.2h.01M12.5 13.1h.01M15.5 11h.01"/><path d="M19 3.5c1 .6 1.6 1.4 1.8 2.5"/>',
+ anchor:'<path d="M5 8h14l-1.6 12.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M5 8c1.5-6.5 12.5-6.5 14 0"/><path d="M9 12.5l1.2 1.2M13.5 12l1.5 1.5M10.5 16.5l1.2-1.2"/>',
  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><path stroke-width="2.6" d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',
  coffee:'<path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>',
  amulet:'<path d="M7 3l5 6 5-6"/><path d="M12 9l5 6-5 6-5-6z"/>',
@@ -551,7 +558,7 @@ const ICONS={
 /* Test version: the same file runs from beta/ (test) and game/ (live). In beta/ it uses its own local save, its own cloud table and the art in game/art/. */
 const BETA=/\/beta\//.test(location.pathname);
 const ART_DIR=BETA?"../game/art/":"art/",ART={};
-const ART_ICON={mibao:"icon_mibao_call",granny:"icon_granny_guard",penguin:"icon_penguin",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_dragon_heart",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
+const ART_ICON={anchor:"icon_ice_bucket",medic:"icon_medic_box",crib:"icon_crib_note",flute:"icon_harmony_flute",mibao:"icon_mibao_call",granny:"icon_granny_guard",penguin:"icon_penguin",calc:"icon_calculator",coffee:"icon_coffee",amulet:"icon_charm",glove:"icon_gloves",kit:"icon_firstaid",shield:"icon_folder_shield",lens:"icon_magnifier",pen:"icon_vampire_pen",abacus:"icon_abacus",glasses:"icon_glasses",hammer:"icon_stamp_hammer",phoenix:"icon_phoenix_feather",thorn:"icon_thorn_notebook",dict:"icon_dictionary",bento:"icon_lunchbox",purse:"icon_coin_purse",eraser:"icon_eraser",alarm:"icon_alarm_clock",stone:"icon_whetstone",card:"icon_point_card",redpen:"icon_red_pen",energy:"icon_energy_drink",thermos:"icon_thermos",carbon:"icon_carbon_paper",espresso:"icon_espresso",loan:"icon_loan_contract",goldpen:"icon_dragon_heart",hourglass:"icon_hourglass",perfect:"icon_perfect_test",seal:"icon_chairman_seal"};
 /* Monsters that were renamed. Saved runs and codex entries made before the rename still use the old names. */
 const RENAMED={"鐵面巨人":"稅吏巨像","沸騰壺怪":"咖啡暴徒","鐵鉗蟹":"釘釘蟹","三首魔蛇":"三首魔龍","質問者":"審問梟","榜單怪":"暴跌看板","紅筆死神":"斷罪者"};
 /* "新" marks: a monster or item not yet in the codex, so collectors can see what is worth going for. */
@@ -563,7 +570,7 @@ const ART_MON={"刺蝟騎士":"monster_hedgehog_knight","貪睡蘑菇":"monster_
 const ART_HERO={"守護者":"hero_accountant_idle","狂戰士":"hero_trader_idle","鑑定師":"hero_auditor_idle","劍舞者":"hero_marketer_idle","機關師":"hero_engineer_idle","旅行商人":"hero_hr_idle"};
 const ART_NODE={battle:"node_battle",elite:"node_elite",boss:"node_boss",shop:"node_shop",rest:"node_rest",event:"node_event"};
 /* Bump ART_V whenever a picture is replaced under the same file name, so phones fetch the new one instead of the cached copy. */
-const ART_V="20261203d";
+const ART_V="20261203e";
 function artUrl(f){return ART_DIR+f+".webp?v="+ART_V}
 function hasArt(f){return !!(f&&ART[f])}
 /* Try to load every picture once at start. Anything that fails to load simply stays on the drawn SVG. */
@@ -585,7 +592,7 @@ const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受�
  retry:["黏人","答錯的那一題會馬上再考一次"],regen:["再生","每 3 回合回復 4 生命"],slow:["慢吞吞","作答時間 +3 秒，但生命多三成五"],hoard:["囤積","開場偷走你 10 金幣，打倒牠還你 20"],staple:["釘住","你答錯後，下一次攻擊傷害減半"],undead:["打不死","生命多七成，但攻擊 -2"],
  jam:["迷霧","每題隨機遮住一個選項的後半段"],punch:["催促","超過一半時間才答對，傷害減半"],updown:["上上下下","攻擊力每回合在高、低之間切換"],tax:["吸金","你每攻擊一次，扣 1 金幣"],inflate:["膨脹","每過一回合攻擊 +1"],swing:["波動","你受到的傷害隨機變成一半或 1.5 倍"],lock:["封印","只出 8 個字母以上的長單字"],spam:["轟炸","你每連續答對一題，下一題時間再少 1 秒（最多 4 秒），答錯才重置"],
  shred:["粉碎","你答錯時，隨機一件道具在這場戰鬥失效"],revive:["復活","被打倒時復活一次，回復三成生命"],copy:["分身","生命剩一半時回復一半生命（一次）"],chain:["連環問","要連續答對 2 題才打得出傷害，第 2 題傷害 1.5 倍"],trap:["幻象","錯誤選項都是長得很像的字"],target:["倒數","5 回合內沒打倒，攻擊加倍"],
- season:["輪轉","每 3 題換一種題型：單字、搭配詞、文法"],audit2:["掠奪","開場扣你三成金幣，之後每答錯再扣 10"],wall:["三道防線","你的前 3 次攻擊會被擋下"],absorb:["吞噬","你每答錯一次，牠回復 6 生命"],shock:["厄運","每題有兩成機率只有 4 秒"],heads:["三個頭","三條血，依序要用單字、搭配詞、文法題打掉"],review:["審判","沒有暴擊的攻擊，傷害減半"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"],
+ season:["輪轉","每 3 題換一種題型：單字、搭配詞、文法"],audit2:["掠奪","開場扣你三成金幣，之後每答錯再扣 10"],wall:["三道防線","你的前 3 次攻擊會被擋下"],absorb:["吞噬","你每答錯一次，牠回復 6 生命"],shock:["厄運","每題有兩成機率只有 4 秒"],heads:["三個頭","三條血，依序要用單字、搭配詞、文法題打掉。第二個頭：作答時間 -2 秒；第三個頭：答錯受到的傷害 1.5 倍"],review:["審判","沒有暴擊的攻擊，傷害減半"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"],
  spike:["荊棘","你暴擊時，自己也受 2 點傷害"],sleepy:["貪睡","前 2 回合不攻擊，之後攻擊 +3"],dodge:["閃避","你的攻擊有兩成機率被躲開"],shadow:["暗影","題目出現 3 秒後就消失"],venom:["劇毒","答錯會中毒，每回合扣 2 生命，連續答對 2 題才解毒"],miasma:["疊毒","每答錯一次，毒就多一層，每回合扣「層數 × 2」生命；連續答對 2 題，毒全部解掉"],frost:["冰凍","答錯後，下一題時間少 3 秒"],shuffle:["洗牌","時間過一半時，選項會重新排列"],
  shell:["護盾","每 3 回合張開護盾，擋下你下一次攻擊"],glass:["易碎","生命只有一半，但攻擊加倍"],soul:["吸魂","你每答錯一次，你的攻擊在這場 -1（最低 1）"],root:["扎根","每回合回復 2 生命；你連續答對 3 題就能拔起樹根，之後不再回復"],mirror:["反射","你的暴擊有一半傷害會反彈給你（不會致命）；生命剩一半以下時，只出中翻英"],warp:["時間加速","每答 3 題，作答時間少 1 秒，最少剩一半；生命剩一半時，攻擊 +3"]};
 /* Each monster has its own fixed ability. FLOORS lists which monsters can appear on each floor, so harder question types only show up deeper. */
@@ -739,7 +746,7 @@ function setNote(t){syncNote=t;const e=document.getElementById("sync");if(e)e.te
 function hhmm(){const d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function mergeM(o){
   if(!o||typeof o!=="object")return;
-  ["runs","best","bestFloor","wins","correct"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});
+  ["runs","best","bestFloor","wins","correct","coopW","coopF","coopN"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});
   if(endBetter(Number(o.endF)||0,Number(o.endS)||0,Number(o.endScore)||0)){M.endF=Number(o.endF)||0;M.endS=Number(o.endS)||0;M.endScore=Number(o.endScore)||0}
   ["gemE","gemS"].forEach(k=>{M[k]=Math.max(Number(M[k])||0,Number(o[k])||0)});if(o.gemG)M.gemG=1;
   if(o.fix1)M.fix1=1;
@@ -779,7 +786,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="9ffbd34e889c";
+const BUILD="7b52cc0c6a7f";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -948,7 +955,7 @@ function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
 function curse(k){return R&&R.curses?R.curses.filter(x=>x===k).length:0}
 function heal(n){R.hp=Math.min(R.maxhp,R.hp+n)}
 /* An item can be offered if the player does not hold it. Items that vanish when used (鳳凰羽毛, 米寶的呼喚, 阿粉的守護) can turn up again later in the same run. */
-function canGet(k){return R.relics.indexOf(k)<0}
+function canGet(k){return R.relics.indexOf(k)<0&&!COOPONLY[k]}
 function addRelic(id){if(!canGet(id))return;if(id==="mibao")R.mibaoGot=1;R.relics.push(id);see("seenR",id);if(id==="calc")R.atk+=2;if(id==="amulet"){R.maxhp+=8;heal(8)}}
 /* Pick n relics the player does not own yet. w = chance weights for [普通, 稀有, 史詩]; needL forces one 史詩 into the result when any is left. */
 function freeRelics(n,w,needL){
@@ -1041,6 +1048,7 @@ function makeQ(types,f){
   if(q.word)markSeen(q.word[0]);
   return q;
 }
+function headNo(e){return e.hp>e.max*2/3?0:(e.hp>e.max/3?1:2)}
 function qTypes(e){
   const f=R.floor;
   if(ht(e,"heads")){const ph=e.hp>e.max*2/3?0:(e.hp>e.max/3?1:2);return ph===0?["e2z","z2e"]:(ph===1?["col"]:["gram"])}
@@ -1091,16 +1099,17 @@ function title(){devRestore();fit(1);sceneFx();fixRun(M.run);
    +(SB&&!DEV?'<p class="sub" id="pn" style="cursor:pointer;text-align:center">玩家：'+(PNAME?'<b style="color:var(--gold)">'+esc(PNAME)+'</b>':'點這裡取名')+'</p>':'')+(canInstall()?'<button class="mini" id="inst">加到桌面</button>':'')+'</div>'
    +'<div class="mon">'+(hasArt("title_td_body")&&hasArt("title_td_wing_l")&&hasArt("title_td_wing_r")?'<span class="dragon td"><span class="tdbox"><img class="px title-art tdw tdl" src="'+artUrl("title_td_wing_l")+'" alt=""><img class="px title-art tdw tdr" src="'+artUrl("title_td_wing_r")+'" alt=""><img class="px title-art tdb" src="'+artUrl("title_td_body")+'" alt="時之龍"></span>'+titleLetters()+'</span>':hasArt("boss_dragon_900")?'<span class="dragon"><img class="px title-art" src="'+artUrl("boss_dragon_900")+'" alt="黃金智龍">'+titleLetters()+'</span>':monSvg({c:MCOL[0],s:3,e:1,h:0,m:1},true))+'</div>'
    +'<div class="row" style="justify-content:center;gap:10px"><span class="gempill">刃晶 '+gemHtml(gems())+'</span><button class="mini stt" id="stt" aria-expanded="'+(STATS?'true':'false')+'">我的紀錄 '+(STATS?'▴':'▾')+'</button></div>'
-   +'<div class="card stats" id="stats"'+(STATS?'':' hidden')+'><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div></div>'
+   +'<div class="card stats" id="stats"'+(STATS?'':' hidden')+'><div class="row"><span>最高分</span><span class="num">'+M.best+'</span></div><div class="row"><span>最深到達</span><span class="num">第 '+(M.bestFloor||0)+' 層</span></div><div class="row"><span>通關次數</span><span class="num">'+M.wins+'</span></div><div class="row"><span>累計答對</span><span class="num">'+M.correct+' 題</span></div><div class="row"><span>單字題庫</span><span class="num">'+ALLV.length+' 個</span></div><div class="row"><span>迴廊最遠</span><span class="num">'+(M.endF?'第 '+M.endF+' 層 '+M.endS+'/'+stepsOf(M.endF):'還沒挑戰')+'</span></div>'+((BETA||coopMock())?'<div class="row"><span>合作場數</span><span class="num">'+(M.coopN||0)+' 場</span></div><div class="row"><span>合作最遠</span><span class="num">'+(M.coopF?'第 '+M.coopF+' 層':'還沒挑戰')+'</span></div>':'')+'</div>'
    +'<div class="list">'+(M.run?'<button class="btn res2 pxb fill" style="--c:#e2b659" id="res"><span>繼續上一局</span><small>'+(M.run.mode==="endless"?'無限迴廊　':'')+esc(M.run.cls)+'　第 '+M.run.floor+' 層 '+Math.min(M.run.step,M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'/'+(M.run.map&&M.run.map.length?M.run.map.length:stepsOf(M.run.floor))+'</small></button>':'')
    +'<div class="row" style="gap:8px"><button class="btn pxb'+(M.run?' ghost hc" style="--c:#e2b659"':' fill" style="--c:#e2b659"')+' id="go">'+(M.run?'新的一局':'開始新的一局')+'</button><button class="btn ghost hc pxb" style="--c:#b48cff" id="end">無限迴廊</button></div>'
+   +(BETA||coopMock()?'<div class="row" style="gap:8px"><button class="btn ghost hc pxb" style="--c:#6fd3a8" id="coop">合作模式（測試中）</button></div>':'')
    +'<div class="row" style="gap:8px"><button class="btn ghost b3 hc pxb" style="--c:#ff8a80" id="wb">錯題本</button><button class="btn ghost b3 hc pxb" style="--c:#6fd3a8" id="cdx">圖鑑</button><button class="btn ghost b3 hc pxb" style="--c:#7fb8ff" id="how">怎麼玩</button></div>'
    +'<div class="row" style="gap:8px">'+(window.claude||DEV?'':'<button class="btn ghost b3 hc pxb" style="--c:#f28fcb" id="acct">帳號</button>')+'<button class="btn ghost b3 hc pxb" id="log" style="--c:#ffb86b;position:relative">更新紀錄'+(CHANGELOG.length&&M.seenLog!==CHANGELOG[0].d?'<i style="position:absolute;top:2px;right:2px;width:8px;height:8px;background:#ff6f6f"></i>':'')+'</button>'+(TTS&&!NOSND?'<button class="btn ghost b3 hc pxb" style="--c:#a9b4b9" id="snd">發音：'+(M.mute?'關':'開')+'</button>':'<span class="sub" style="font-size:12px;text-align:center;flex:1">'+(NOSND?'LINE 裡沒有發音，請改用 Chrome 開':'這個瀏覽器不支援發音')+'</span>')+'</div></div>'
    +'<p class="sub" id="sync">'+esc(syncNote)+'</p>';
   if(DEV){const l=app.querySelector(".list");if(l)l.insertAdjacentHTML("afterbegin",'<button class="btn" id="dev" style="background:#b04a6a">測試模式</button>')}
   showUpdate();checkVer();
   on("stt",()=>{STATS=!STATS;const c=document.getElementById("stats"),b=document.getElementById("stt");if(c)c.hidden=!STATS;if(b){b.textContent="我的紀錄 "+(STATS?"▴":"▾");b.setAttribute("aria-expanded",STATS?"true":"false")}});
-  on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
+  on("coop",()=>coopHome());on("dev",()=>devPanel());on("go",()=>classPick("normal"));on("end",()=>classPick("endless"));on("wb",wrongBook);on("how",howTo);on("cdx",()=>codex("mon"));
   on("acct",()=>account());on("inst",installApp);on("log",changelog);on("pn",()=>account());on("snd",()=>{M.mute=M.mute?0:1;saveM();if(!M.mute)say("Vocablade",true);title()});
   on("res",()=>{try{fixRun(M.run);R=JSON.parse(JSON.stringify(M.run));R.shop=null;R.ev=null;tk++;logPlay(0);map()}catch(e){R=null;M.run=null;title()}});window.scrollTo(0,0);
 }
@@ -1118,7 +1127,7 @@ function codex(tab){fit(1);sceneFx();
     F3.forEach(n=>{const fl=[1,2,3].filter(f=>FLOORS[f-1].indexOf(n)>=0);mon(n,"第 "+fl[0]+" 層起")});
     BOSSES.forEach((g,i)=>g.forEach(n=>mon(n,"第 "+(i+1)+" 層魔王")));
   }else if(tab==="relic"){
-    const ids=Object.keys(RELICS).sort((a,b)=>"crlu".indexOf(RELICS[a][2])-"crlu".indexOf(RELICS[b][2]));
+    const ids=Object.keys(RELICS).filter(k=>!COOPONLY[k]||BETA||coopMock()).sort((a,b)=>"crlu".indexOf(RELICS[a][2])-"crlu".indexOf(RELICS[b][2]));
     h=h.replace('<div class="card long cdx">',cnt(ids.filter(id=>DEV||M.seenR[id]).length,ids.length)+'<div class="card long cdx">');
     ids.forEach(id=>{const ok=DEV||!!M.seenR[id];h+=item(hasArt(ART_ICON[id])?'<img class="cimg'+(ok?'':' shadow')+'" src="'+artUrl(ART_ICON[id])+'" alt="">':'<span class="cimg'+(ok?'':' shadow')+'">'+ico(id,28)+'</span>',ok?RELICS[id][0]:"???",rar(id)[0],ok?RELICS[id][1]:"???",ok?rcol(id):"").replace(/<\/div><\/div>$/,(ok&&RELICLORE[id]?'<p class="sub lore">'+esc(RELICLORE[id])+'</p>':'')+'</div></div>')});
   }else if(tab==="scene"){
@@ -1162,7 +1171,7 @@ const CHANGELOG=[
   "首頁新增「加到桌面」按鈕，一鍵把遊戲放到手機桌面。",
   "修正手機字體調大時，畫面被擠出螢幕、按不到按鈕的問題：現在會自動縮放到一頁放得下。",
   "圖鑑：沒遇過的怪物和道具會顯示黑影；點一下可以看大圖；新增場景分頁。",
-  "道具最多帶 14 件，超過時可以選一件交換。商店可以買攻擊 +1。",
+  "道具最多帶 8 件，超過時可以選一件交換。商店可以買攻擊 +1。",
   "調整多件道具：荊棘之書、鬧鐘、清醒藥水、旅人便當、烈性藥劑、惡魔契約、龍心寶石。",
   "新的攻擊、暴擊和打倒魔王的特效。地圖上會顯示你目前的位置。",
   "拿掉拼字題；修正 20 多題有兩個正確答案的題目。",
@@ -1217,7 +1226,7 @@ function devPanel(msg){fit(0);sceneFx();stopT();tk++;R=null;B=null;devRestore();
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="del"'+(d.el?' checked':'')+'>菁英（不適用魔王）</label>'
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="dg"'+(d.god?' checked':'')+'>無敵（生命不會減少）</label>'
    +'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="dk"'+(d.kill?' checked':'')+'>一擊必殺（答對直接打倒）</label>'
-   +'<details><summary class="sub">道具（已選 '+d.rel.length+' 件）</summary>'+Object.keys(RELICS).map(id=>'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-r="'+id+'"'+(d.rel.indexOf(id)>=0?' checked':'')+'><span style="white-space:nowrap;flex:none">'+rnm(id)+'</span><span class="sub" style="flex:1;min-width:0">'+esc(RELICS[id][1])+'</span></label>').join("")+'</details></div>'
+   +'<details><summary class="sub">道具（已選 '+d.rel.length+' 件）</summary>'+Object.keys(RELICS).filter(k=>!COOPONLY[k]).map(id=>'<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-r="'+id+'"'+(d.rel.indexOf(id)>=0?' checked':'')+'><span style="white-space:nowrap;flex:none">'+rnm(id)+'</span><span class="sub" style="flex:1;min-width:0">'+esc(RELICS[id][1])+'</span></label>').join("")+'</details></div>'
    +'<details class="card"><summary class="sub">目前的道具掉落機率</summary>'+[["一般戰鬥","battle","1 格（"+DROP.battleChance+"% 會給）"],["菁英怪","elite","1 格"],["魔王","boss","3 格"],["商店","shop","2 格"]].map(x=>{const w=DROP[x[1]];return '<p class="sub" style="margin:6px 0"><b>'+x[0]+'</b>（'+x[2]+'）<br>普通 '+w[0]+'%　稀有 '+w[1]+'%　史詩 '+w[2]+'%　傳說 '+(w[3]||0)+'%</p>'}).join('')+'<p class="sub" style="margin:6px 0">要修改：到 GitHub 打開 game/index.html，最上面的 DROP 就是這些數字。</p></details>'
    +'<div class="list"><button class="btn" id="dgo">開始戰鬥</button><button class="btn" id="dmap" style="background:#7fb4e6">從這一層的地圖開始</button><p class="sub" style="margin:0;text-align:center">地圖：用上面選的職業、層數、難度和道具，從那一層第 1 步走起，之後和正常遊戲一樣。不會存檔。第 4 層以上一律是無限迴廊。</p><button class="btn ghost" id="bk">回到首頁</button></div>';
   app.innerHTML=h;
@@ -1260,7 +1269,7 @@ function diffPick(c){fit(1);sceneFx();
 }
 /* Before a run: spend 刃晶 to bring one item already unlocked in the codex. One item at most, for this run only. Skipped when nothing can be bought. */
 function bringPick(c,diff,mode){fit(1);sceneFx();
-  const own=c.relics||[],list=Object.keys(RELICS).filter(id=>M.seenR[id]&&own.indexOf(id)<0).sort((a,b)=>GEMCOST[RELICS[b][2]]-GEMCOST[RELICS[a][2]]);
+  const own=c.relics||[],list=Object.keys(RELICS).filter(id=>M.seenR[id]&&!COOPONLY[id]&&own.indexOf(id)<0).sort((a,b)=>GEMCOST[RELICS[b][2]]-GEMCOST[RELICS[a][2]]);
   if(!list.length||gems()<1){startRun(c,diff,mode);return}
   let pick=null;
   const draw=()=>{
@@ -1488,7 +1497,7 @@ function nextQ(){fit(1);
   if(B.again){B.q=B.again;B.again=null;const o=B.q.opts[B.q.ans];B.q.opts=shuf(B.q.opts.slice());B.q.ans=B.q.opts.indexOf(o)}else B.q=makeQ(qTypes(e),R.floor);
   B.lock=false;
   if(ht(e,"updown"))e.atk=Math.max(1,e.atk0+(B.turn%2===0?3:-2));
-  const q=B.q;let secs=(ht(e,"warp")?Math.max(Math.ceil(q.secs/2),q.secs-Math.floor(B.turn/3)):q.secs)+(has("coffee")?3:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
+  const q=B.q;let secs=(ht(e,"warp")?Math.max(Math.ceil(q.secs/2),q.secs-Math.floor(B.turn/3)):q.secs)+(has("coffee")?3:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)-(ht(e,"heads")&&headNo(e)===1?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
   if(ht(e,"warp")&&e.hp<=e.max/2&&!e.warped){e.warped=true;e.atk+=3;e.atk0=e.atk}
   let shock=false;if(ht(e,"shock")&&Math.random()<0.2){secs=4;shock=true}
   if(ht(e,"final")&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2;e.atk0=e.atk}}
@@ -1686,7 +1695,7 @@ function answer(k){
     else if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(has("redpen")&&Math.random()<0.3){msg+="赦免之筆幫你擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(ht(e,"sleepy")&&B.turn<=2){msg+=e.name+"還在睡，沒有攻擊。"}
-    else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):nextHit(e);R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
+    else{let hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):nextHit(e);if(ht(e,"heads")&&headNo(e)===2)hit=Math.round(hit*1.5);R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
     if(ht(e,"judge")){e.jx=(e.jx||0)+1;msg+="審判之劍：牠的下一擊傷害變成 "+nextHit(e)+"。"}
     if(ht(e,"rage")){e.atk++;e.atk0=(e.atk0||e.atk-1)+1}
     if(has("thorn")&&e.hp>0){const td=Math.max(2,Math.ceil(e.max*0.15));e.hp-=td;msg+="荊棘之書讓"+e.name+"受到 "+td+" 點傷害。"}
@@ -1742,7 +1751,8 @@ function winBattle(){
 }
 function reward(kind,name,g){fit(1);sceneFx();
   const opts=[];
-  const boons=shuf([["回復 8 生命",()=>heal(8)],["獲得 15 金幣",()=>{gain(15)}],["生命上限 +4",()=>{R.maxhp+=4;heal(4)}]].concat((R.tb||0)<10?[["作答時間 +0.3 秒（目前 +"+tbSecs().toFixed(1)+" 秒，上限 +3 秒）",()=>{R.tb=(R.tb||0)+1}]]:[]));
+  const h25=Math.max(1,Math.round(R.maxhp*0.25)),m10=Math.max(1,Math.round(R.maxhp*0.1));
+  const boons=shuf([["回復 25% 生命（"+h25+"）",()=>heal(h25)],["獲得 15 金幣",()=>{gain(15)}],["生命上限 +10%（+"+m10+"）",()=>{R.maxhp+=m10;heal(m10)}]].concat((R.tb||0)<10?[["作答時間 +0.3 秒（目前 +"+tbSecs().toFixed(1)+" 秒，上限 +3 秒）",()=>{R.tb=(R.tb||0)+1}]]:[]));
   if(Math.random()<0.25)boons.unshift(["攻擊 +1",()=>{R.atk++}]);
   const nRel=kind==="battle"?(Math.random()*100<DROP.battleChance?1:0):(kind==="elite"?1:3);
   freeRelics(nRel,DROP[kind]||DROP.battle).forEach(id=>opts.push({tag:"道具・"+rar(id)[0],rc:rar(id)[1],ic:id,t:RELICS[id][0],d:RELICS[id][1],f:()=>addRelic(id)}));
@@ -1775,7 +1785,7 @@ function rest(){fit(1);sceneFx();
 }
 /* Take a relic away again (used by events that sell or trade relics). Undoes the permanent stat changes that addRelic made. */
 /* The player can hold RCAP relics (two rows on the HUD). Going over it opens this screen before the map: pick one to give up. */
-const RCAP=14;
+const RCAP=8;
 function relicSwap(pick){fit(1);
   const newest=R.relics[R.relics.length-1],over=R.relics.length-RCAP;
   let h='<h2>道具滿了</h2><p class="sub">最多只能帶 '+RCAP+' 個道具，現在有 '+R.relics.length+' 個。選一個放棄'+(over>1?'（還要放棄 '+over+' 個）':'')+'，也可以放棄剛拿到的。</p><div class="card wl" style="gap:6px">';
@@ -1811,7 +1821,7 @@ const EVN=20;
 function evOk(id){
   if(id===9||id===12)return tradable().length>0;
   if(id===18)return endless()&&R.curses&&R.curses.length>0;
-  if(id===19)return endless()&&Object.keys(RELICS).some(k=>RELICS[k][2]==="l"&&R.relics.indexOf(k)<0);
+  if(id===19)return endless()&&Object.keys(RELICS).some(k=>RELICS[k][2]==="l"&&!COOPONLY[k]&&R.relics.indexOf(k)<0);
   return true;
 }
 function eventScene(){fit(1);sceneFx();
@@ -1830,7 +1840,7 @@ function eventScene(){fit(1);sceneFx();
   const give=(w,needL)=>{const r=freeRelics(1,w,needL)[0];if(r)addRelic(r);return r};
   const rn=r=>"「"+RELICS[r][0]+"」（"+rar(r)[0]+"）："+RELICS[r][1];
   const pay=(n,f)=>[true&&R.gold>=n,()=>{R.gold-=n;f()}];
-  if(id===0){t="治癒之泉";d="路旁有一座泛著微光的泉水，旁邊立著一個投幣箱。";ops=[["投 12 金幣喝一口，回復 10 生命",R.gold>=12,()=>{R.gold-=12;heal(10);done("冰涼的泉水讓你恢復了精神。")}],["離開",true,()=>done("你看了泉水一眼，繼續趕路。")]]}
+  if(id===0){t="治癒之泉";d="路旁有一座泛著微光的泉水，旁邊立著一個投幣箱。";ops=[["投 12 金幣喝一口，回復 25% 生命（"+Math.max(1,Math.round(R.maxhp*0.25))+"）",R.gold>=12,()=>{R.gold-=12;heal(Math.max(1,Math.round(R.maxhp*0.25)));done("冰涼的泉水讓你恢復了精神。")}],["離開",true,()=>done("你看了泉水一眼，繼續趕路。")]]}
   else if(id===1){t="疲憊的旅人";d="有個旅人累倒在路邊，身旁的行李散了一地。";ops=[["幫他扛行李（失去 5 生命，攻擊 +1）",R.hp>5,()=>{R.hp-=5;R.atk++;done("你陪他走了一大段路。你累壞了，但力氣練出來了。")}],["悄悄走過去",true,()=>done("你放輕腳步離開。")]]}
   else if(id===2){t="半開的寶箱";d="角落有一個半開的寶箱，沒有人看守。";ops=[["打開看看",true,()=>{if(Math.random()<0.7){const g=gain(30);done("裡面有 "+g+" 金幣。")}else{R.hp-=5;done("是陷阱！飛出來的暗箭擦過你，失去 5 生命。")}}],["不碰",true,()=>done("你決定不冒險。")]]}
   else if(id===3){t="謎語守門人";d="一個披著斗篷的人擋住去路：「答對我的題目，就送你一件道具。答錯扣 6 生命。」";ops=[["接受考驗",true,()=>quiz(t,1,0,(ok,notes)=>{if(ok){const r=give([40,45,15]);if(r)done(notes+"\n\n守門人給了你"+rn(r));else{const g=gain(40);done(notes+"\n\n你已經有全部的道具，守門人改給你 "+g+" 金幣。")}}else{R.hp-=6;done(notes+"\n\n失去 6 生命。")}})],["拒絕",true,()=>done("守門人聳聳肩，讓你過去了。")]]}
@@ -1842,14 +1852,14 @@ function eventScene(){fit(1);sceneFx();
   else if(id===9){t="收舊貨的行商";d="一個行商在路邊擺攤收購舊貨，每件 40 金幣。";ops=shuf(tradable()).slice(0,3).map(r=>["賣掉"+RELICS[r][0]+"（得 40 金幣）",true,()=>{removeRelic(r);R.gold+=40;done("你賣掉了「"+RELICS[r][0]+"」，拿到 40 金幣。")}]);ops.push(["不賣",true,()=>done("你捨不得。")])}
   else if(id===10){t="鍛造大師";d="「付我 30 金幣，我把你的武器磨到削鐵如泥。」";ops=[["付 30 金幣（攻擊 +2）",R.gold>=30,()=>{R.gold-=30;R.atk+=2;done("武器變得鋒利無比。攻擊 +2。")}],["婉拒",true,()=>done("你點頭致意，繼續趕路。")]]}
   else if(id===11){t="巫醫的診斷";d="巫醫看了看你的氣色：「你需要好好休息。休息完會恢復精神，但體力回不到從前了。」";ops=[["好好休息（生命上限 -4，生命回滿）",R.maxhp>8,()=>{R.maxhp-=4;R.hp=R.maxhp;done("你睡了很久。生命回滿，生命上限 -4。")}],["再說吧",true,()=>done("你謝過巫醫，繼續上路。")]]}
-  else if(id===12){t="愛交換的妖精";d="「我用我的跟你換一件同等級的，換到什麼看運氣。」";ops=shuf(tradable()).slice(0,3).map(r=>["交出"+RELICS[r][0]+"（"+rar(r)[0]+"）",true,()=>{const lv=RELICS[r][2],c=Object.keys(RELICS).filter(k=>RELICS[k][2]===lv&&canGet(k));if(!c.length){done("妖精翻了翻口袋，沒有同等級的東西可以換。");return}const g=c[rnd(c.length)];removeRelic(r);addRelic(g);done("你用「"+RELICS[r][0]+"」換到了"+rn(g))}]);ops.push(["不換",true,()=>done("你覺得手上的比較好。")])}
+  else if(id===12){t="愛交換的妖精";d="「我用我的跟你換一件同等級的，換到什麼看運氣。」";ops=shuf(tradable()).slice(0,3).map(r=>["交出"+RELICS[r][0]+"（"+rar(r)[0]+"）",true,()=>{const lv=RELICS[r][2],c=Object.keys(RELICS).filter(k=>!COOPONLY[k]).filter(k=>RELICS[k][2]===lv&&canGet(k));if(!c.length){done("妖精翻了翻口袋，沒有同等級的東西可以換。");return}const g=c[rnd(c.length)];removeRelic(r);addRelic(g);done("你用「"+RELICS[r][0]+"」換到了"+rn(g))}]);ops.push(["不換",true,()=>done("你覺得手上的比較好。")])}
   else if(id===13){t="隱居的賢者";d="「20 金幣，我教你幾個答題技巧。」";ops=[["付 20 金幣（接下來 3 場戰鬥每題 +2 秒）",R.gold>=20,()=>{R.gold-=20;R.tutor=(R.tutor||0)+3;done("你學到了一些訣竅。接下來 3 場戰鬥每題作答時間 +2 秒。")}],["不用了",true,()=>done("你覺得靠自己就夠了。")]]}
   else if(id===14){t="守護符小販";d="「20 金幣一張守護符。出事的時候你會感謝我。」"+(R.ins?"（你已經有一張守護符了。）":"");ops=[["付 20 金幣買守護符",R.gold>=20&&!R.ins,()=>{R.gold-=20;R.ins=true;done("你把守護符貼身收好。下一次受到致命傷時會留下 1 點生命，只有一次。")}],["不買",true,()=>done("你說要回去考慮看看。")]]}
   else if(id===15){t="路邊的野果";d="路邊的樹上結著一顆熟透的果子。";ops=[["吃掉（回復 8 生命）",true,()=>{heal(8);done("很甜。回復 8 生命。")}],["留給別人",true,()=>done("你忍住了。")]]}
   else if(id===16){t="三道試煉";d="石碑上浮現一行字：「連續答對三題，就給你獎勵。答錯也不罰，但什麼都沒有。」";ops=[["接受（3 題，不限時）",true,()=>quiz(t,3,0,(ok,notes)=>{if(ok>=3){const r=give([0,100,0]);done(notes+"\n\n全對！石碑裂開，裡面是"+(r?rn(r):gain(50)+" 金幣。"))}else done(notes+"\n\n沒有全對，這次沒有獎勵。")})],["繞過去",true,()=>done("石碑上的字慢慢消失了。")]]}
   else if(id===17){t="閃電問答的幽魂";d="窄橋中間飄著一個幽魂。要過橋的話，它一定會考你一題，而且只給 5 秒。";ops=[["過橋（答對攻擊 +1，答錯失去 4 生命）",true,()=>quiz(t,1,5,(ok,notes)=>{if(ok){R.atk++;done(notes+"\n\n幽魂點了點頭。攻擊 +1。")}else{R.hp-=4;done(notes+"\n\n幽魂穿過你的身體。失去 4 生命。")}})],["繞遠路",true,()=>done("你多走了很遠的路，但心情很平靜。")]]}
   else if(id===18){t="淨化祭司";d="「你身上沾了不乾淨的東西，我幫你清一清。會有點痛。」";ops=[["請祭司幫忙（失去 10 生命，解除一條詛咒）",R.hp>10&&R.curses.length>0,()=>{R.hp-=10;const i=rnd(R.curses.length),k=R.curses.splice(i,1)[0];done("祭司拿法杖用力敲了你幾下。失去 10 生命，解除了詛咒「"+CURSES[k][0]+"」。")}],["不用了",true,()=>done("祭司搖搖頭，繼續祈禱。")]]}
-  else{t="迴廊商人";d="一個看不清臉的人攤開布包：「我不收錢，只收你的體力。」";ops=[["交易（生命上限 -8，得到一件史詩道具）",R.maxhp>12,()=>{const r=give([0,0,100],true);if(!r){done("他的布包是空的。");return}R.maxhp-=8;R.hp=Math.min(R.hp,R.maxhp);done("你覺得身體變重了。生命上限 -8，得到"+rn(r))}],["離開",true,()=>done("你頭也不回地走了。")]]}
+  else{t="迴廊商人";d="一個看不清臉的人攤開布包：「我不收錢，只收你的體力。」";ops=[["交易（生命上限 -20%，也就是 -"+Math.max(1,Math.round(R.maxhp*0.2))+"，得到一件史詩道具）",R.maxhp>12,()=>{const r=give([0,0,100],true);if(!r){done("他的布包是空的。");return}const cut=Math.max(1,Math.round(R.maxhp*0.2));R.maxhp-=cut;R.hp=Math.min(R.hp,R.maxhp);done("你覺得身體變重了。生命上限 -"+cut+"，得到"+rn(r))}],["離開",true,()=>done("你頭也不回地走了。")]]}
   let h=hud()+'<h2>'+esc(t)+'</h2>'+(hasArt("node_event")?'<div class="mon"><img class="px" style="height:72px" src="'+artUrl("node_event")+'" alt=""></div>':'')+'<p>'+esc(d)+'</p><div class="list">';
   ops.forEach((o,i)=>{h+='<button class="pick" data-e="'+i+'"'+(o[1]?'':' disabled')+'><span class="t" style="font-size:15.5px">'+esc(o[0])+'</span></button>'});
   app.innerHTML=h+'</div>';
@@ -1918,6 +1928,652 @@ function boot2(d){
   try{if(d&&d.R&&typeof d.R==="object"&&d.R.maxhp){R=d.R;R.doors=R.doors||null;R.shop=null;R.ev=null;map();ok=true}}catch(e){R=null}
   if(!ok)title();
   initSync();
+}
+/* ===================== Co-op mode, stage 3 (test version only) =====================
+   2-4 players in a room (4-digit code) play an endless run together (floors of 6, 8, 10, 10, 10... steps; from floor 4 the solo endless rules apply: stronger monsters, second abilities, a curse on floors 4, 7, 10...): vote on the route, fight, draft rewards, shop, events, bosses.
+   Rules (set by Jerry):
+   - Monster HP = base x players x 1.25. Everyone answers THE SAME question, round by round; a round ends when all have answered or time is up
+     (no answer = wrong). Each right answer hits the monster. For each wrong answer that player takes full damage, every teammate half (rounded up).
+   - Monster abilities: ones about time and question type hit everyone; "when you answer wrong" ones that hurt the player (poison, 吸魂, gold theft)
+     only hit the player who was wrong; ones that make the monster stronger fire once per round however many were wrong; ones that block attacks
+     count rounds; heals are multiplied by team size. COOP.noT lists the abilities that are switched off.
+   - Route: everyone votes for the next node (15 s); most votes wins, a tie is settled at random.
+   - Each player can hold at most 6 items (COOP.cap); with a full bag a new item replaces an old one, which returns to the shared pool.
+   - Rewards are a draft: players+1 options appear, players pick one each in turn (15 s), and who picks first rotates every battle.
+     No item can be held by two players (shared pool). Gold is personal; every fight pays everyone the same.
+   - Shop: everyone shops at once with their own gold (30 s or all press done); each item exists once. Events: everyone chooses for themselves (15 s).
+   - 阿粉的守護 saves whichever teammate takes a fatal hit (then rests 2 floors); 米寶的呼喚 rests 3 floors; 小君企鵝 once per floor (st.fam = floor last used).
+     冰水桶 (co-op only item, id "anchor"): saves a TEAMMATE from a fatal hit at half HP, then it is gone.
+   - Classes: everyone picks one in the room, one player per class, all six open. Class abilities work as in solo, except 機關師's question swap
+     swaps the question for the whole team, and 旅行商人 gives the whole team a shop on every floor with one more item.
+   - Anyone at 0 HP, or anyone pressing leave: the whole team loses. A dropped connection gets 30 seconds to come back.
+   - There is no win: the run ends when someone falls, leaves or stays disconnected. Everyone is then paid 刃晶 by floors cleared (gemEndless, as in solo endless),
+     and 我的紀錄 counts it (M.coopN runs, M.coopF furthest floor).
+   How it works: the room host keeps the real state and does all the maths. Phones only send choices (vote, answer, pick, buy, event choice, use item);
+   the host sends the whole state to everyone after every change, and again every 2.5 s so a phone that reconnects catches up.
+   Transport: Supabase Realtime (broadcast + presence). With ?coopmock=1 in the address it uses the browser's BroadcastChannel instead,
+   so several tabs on one computer can play together without the network (for testing). */
+const COOP={hpx:1.25,grace:30,max:4,hp:30,atk:4,mate:0.5,voteSecs:15,pickSecs:15,swapSecs:15,shopSecs:30,evSecs:15,gem:3,cap:6,noT:["retry"],ev:[0,1,2,4,6,7,8,9,10,14,15,18,19,20,21],gap:{granny:2,mibao:3,penguin:1},
+  /* items whose effect the co-op battle supports */
+  ok:["calc","amulet","kit","coffee","alarm","stone","eraser","bento","glove","shield","lens","pen","glasses","redpen","energy","carbon","espresso","thorn","loan","hammer","phoenix","goldpen","perfect","seal","anchor","medic","crib","flute","mibao","granny","penguin"],
+  sup:[["回復 25% 生命","heal"],["生命上限 +10%","max"],["攻擊 +1","atk"]]};
+let CO=null;
+function coopPid(){let p="";try{p=sessionStorage.getItem("coop_pid")||""}catch(e){}if(!p){p=(SBU?SBU.id.slice(0,6):"g")+"-"+Math.random().toString(36).slice(2,8);try{sessionStorage.setItem("coop_pid",p)}catch(e){}}return p}
+function coopMock(){return /[?&]coopmock=1/.test(location.search)}
+function coopNet(code,me,h){
+  if(coopMock()){
+    const bc=new BroadcastChannel("vb-coop-"+code),seen={};let meta=me,alive=true;
+    const hello=()=>{if(alive)bc.postMessage({_h:1,meta:meta})};
+    bc.onmessage=ev=>{const m=ev.data;if(!alive||!m)return;if(m._h)seen[m.meta.pid]={meta:m.meta,t:Date.now()};else if(m._bye)delete seen[m.pid];else h.onMsg(m)};
+    const iv=setInterval(()=>{hello();const now=Date.now();Object.keys(seen).forEach(k=>{if(now-seen[k].t>2500)delete seen[k]});h.onPeers([meta].concat(Object.keys(seen).map(k=>seen[k].meta)))},600);
+    hello();setTimeout(()=>h.onStatus("SUBSCRIBED"),30);
+    return {send:m=>{if(alive)bc.postMessage(JSON.parse(JSON.stringify(m)))},leave:silent=>{if(!alive)return;alive=false;clearInterval(iv);if(!silent)bc.postMessage({_bye:1,pid:meta.pid});bc.close()},setMeta:m=>{meta=m;hello()}};
+  }
+  const ch=SB.channel("vb-coop-"+code,{config:{broadcast:{self:false},presence:{key:me.pid}}});let meta=me;
+  ch.on("broadcast",{event:"m"},p=>h.onMsg(p.payload));
+  ch.on("presence",{event:"sync"},()=>{const s=ch.presenceState();h.onPeers(Object.keys(s).map(k=>s[k][0]).filter(Boolean))});
+  ch.subscribe(st=>{if(st==="SUBSCRIBED")ch.track(meta);h.onStatus(st)});
+  return {send:m=>{try{ch.send({type:"broadcast",event:"m",payload:m})}catch(e){}},leave:()=>{try{ch.untrack()}catch(e){}try{SB.removeChannel(ch)}catch(e){}},setMeta:m=>{meta=m;try{ch.track(meta)}catch(e){}}};
+}
+function coopHome(msg){fit(0);stopT();
+  const ok=coopMock()||(SB&&SBU);
+  app.innerHTML='<h2>合作模式（測試中）</h2><p class="sub">2 到 4 個人一起闖無限迴廊：投票選路線、大家答同一題、輪流選道具，逛商店、遇事件，一層一層往下，看能走多遠。答錯的人受到完整傷害，隊友受到一半。有人被打倒或離開，整隊一起結束並結算，刃晶照打通的層數給。</p>'
+   +(msg?'<div class="card"><p style="color:var(--red)">'+esc(msg)+'</p></div>':'')
+   +(ok?'<div class="list"><button class="btn" id="cmk">開房間</button></div><div class="card"><p class="sub">朋友已經開好房間？輸入 4 位數房號：</p><div class="row" style="gap:8px"><input id="ccode" inputmode="numeric" maxlength="4" placeholder="0000" style="flex:1;min-width:0;font-size:22px;text-align:center;letter-spacing:.3em;padding:8px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px"><button class="btn" id="cjn" style="flex:none;width:auto;padding:0 18px">加入</button></div></div>'
+       :'<div class="card"><p>現在連不上雲端，沒辦法連線。請確認網路後重新整理。</p></div>')
+   +'<button class="btn ghost" id="bk">回首頁</button>';
+  on("cmk",()=>coopJoin(String(Math.floor(1000+Math.random()*9000)),true));
+  on("cjn",()=>{const v=(document.getElementById("ccode").value||"").replace(/[^0-9]/g,"");if(v.length!==4){coopHome("房號是 4 位數字。");return}coopJoin(v,false)});
+  on("bk",title);
+}
+function coopJoin(code,host){
+  const me={pid:coopPid(),name:(PNAME||("訪客"+coopPid().slice(-4))).slice(0,12),cid:"",ct:0,cls:"",col:"#3fae8a",host:!!host,t:Date.now()};
+  CO={code:code,me:me,host:!!host,peers:[me],phase:"lobby",st:null,gone:{},t0:Date.now(),off:0,sig:"",rn:0,rph:"",myK:undefined,myN:0};
+  CO.net=coopNet(code,me,{onMsg:coopOnMsg,onPeers:coopOnPeers,onStatus:s=>{if(!CO)return;CO.off=s==="SUBSCRIBED"?0:(CO.off||Date.now())}});
+  CO.iv=setInterval(coopTick,500);
+  coopLobby();
+}
+function coopStopHost(){if(!CO)return;if(CO.hb){clearInterval(CO.hb);CO.hb=null}if(CO.rt){clearTimeout(CO.rt);CO.rt=null}}
+function coopLater(f,ms){if(!CO)return;if(CO.rt)clearTimeout(CO.rt);CO.rt=setTimeout(()=>{if(CO&&CO.host&&CO.phase==="battle"){CO.rt=null;f()}},ms)}
+function coopLeave(silent){if(!CO)return;stopT();clearInterval(CO.iv);coopStopHost();try{if(!silent)CO.net.send({t:"bye",pid:CO.me.pid,name:CO.me.name,host:CO.host})}catch(e){}const n=CO.net;CO=null;R=null;setTimeout(()=>{try{n.leave()}catch(e){}},150)}
+/* Classes in co-op: one player per class. Whoever picked first keeps it (pick time, then player id, settles a tie). All six are open here, whatever the player has unlocked in solo. */
+function coopClsOwner(cid){let o=null;CO.peers.forEach(p=>{const q=p.pid===CO.me.pid?CO.me:p;if(q.cid===cid&&(!o||q.ct<o.ct||(q.ct===o.ct&&q.pid<o.pid)))o=q});return o}
+function coopClsPick(cid){if(!CO||CO.phase!=="lobby")return;const o=coopClsOwner(cid);if(o&&o.pid!==CO.me.pid)return;const c=CLASSES.find(x=>x.id===cid);if(!c)return;
+  CO.me.cid=cid;CO.me.ct=Date.now();CO.me.cls=c.name;CO.me.col=c.col;CO.cmsg="";CO.net.setMeta(CO.me);CO.lsig="";coopLobby()}
+function coopClsDesc(c){return c.id==="eng"?"每一層可以幫全隊換題 2 次。":c.desc}
+function coopOnPeers(list){
+  if(!CO)return;
+  const seen={};CO.peers=list.filter(p=>p&&p.pid&&!seen[p.pid]&&(seen[p.pid]=1)).map(p=>p.pid===CO.me.pid?CO.me:p).sort((a,b)=>(b.host?1:0)-(a.host?1:0)||a.t-b.t);
+  if(CO.phase==="lobby"){
+    if(!CO.host&&CO.peers.length>COOP.max&&CO.peers.slice(0,COOP.max).every(p=>p.pid!==CO.me.pid)){coopLeave(true);coopHome("這個房間已經滿了（最多 "+COOP.max+" 人）。");return}
+    if(CO.me.cid){const o=coopClsOwner(CO.me.cid);if(o&&o.pid!==CO.me.pid){const c=CLASSES.find(x=>x.id===CO.me.cid);CO.cmsg=(c?c.name:"這個職業")+"被 "+o.name+" 先選走了，請換一個。";CO.me.cid="";CO.me.ct=0;CO.me.cls="";CO.net.setMeta(CO.me)}}
+    const sig=JSON.stringify([CO.peers.map(p=>[p.pid,p.name,p.cid,p.host]),CO.cmsg||"",Date.now()-CO.t0<7500]);
+    if(sig!==CO.lsig){CO.lsig=sig;coopLobby()}
+  }
+}
+function coopLobby(){if(!CO)return;fit(0);
+  const hostHere=CO.peers.some(p=>p.host),n=CO.peers.length,team=CO.peers.slice(0,COOP.max),ready=team.every(p=>p.cid)&&new Set(team.map(p=>p.cid)).size===team.length;
+  const y=app.scrollTop||0;
+  let h='<h2>合作房間</h2><div class="card" style="text-align:center"><p class="sub">房號</p><p class="num" style="font-size:44px;letter-spacing:.2em;margin:0;color:var(--gold)">'+esc(CO.code)+'</p><p class="sub">把房號告訴朋友，請他們在「合作模式」輸入。</p></div><div class="card"><p class="sub">隊伍（'+n+'/'+COOP.max+'）</p>';
+  CO.peers.forEach(p=>{const c=CLASSES.find(x=>x.id===p.cid);h+='<div class="row"><span>'+esc(p.name)+(p.pid===CO.me.pid?'（你）':'')+'　<span style="color:'+(c?c.col:'var(--muted)')+'">'+(c?c.name:'還沒選職業')+'</span></span><span class="sub">'+(p.host?'房主':'隊員')+'</span></div>'});
+  h+='</div><p class="sub">選職業：每個職業只能一個人選。</p>'+(CO.cmsg?'<p class="sub" style="color:var(--red)">'+esc(CO.cmsg)+'</p>':'')+'<div class="list">';
+  CLASSES.forEach(c=>{const o=coopClsOwner(c.id),mine=o&&o.pid===CO.me.pid,taken=o&&!mine;
+    h+='<button class="pick'+(mine?' on':'')+'" data-c="'+c.id+'"'+(taken?' disabled':'')+' style="border-color:'+(mine?'var(--gold)':c.col)+';'+(taken?'opacity:.45':'')+'"><span class="tag" style="color:'+c.col+'">生命 '+c.hp+'　攻擊 '+c.atk+(mine?'　<span style="color:var(--gold)">你選了這個</span>':(taken?'　<span style="color:var(--muted)">'+esc(o.name)+' 選了</span>':''))+'</span><span class="t" style="display:flex;align-items:center;gap:8px">'+(hasArt(ART_HERO[c.name])?'<img class="px" src="'+artUrl(ART_HERO[c.name])+'" alt="" style="height:44px">':'')+esc(c.name)+'</span><span class="sub">'+esc(coopClsDesc(c))+'</span></button>'});
+  h+='</div>';
+  if(CO.host)h+='<button class="btn" id="cgo"'+(n>=2&&ready?'':' disabled')+'>'+(n<2?'等朋友加入…':(ready?'出發（'+n+' 人）':'等所有人選好職業…'))+'</button>';
+  else h+='<div class="card"><p>'+(hostHere?(CO.me.cid?'等房主按出發…':'先選一個職業。'):(Date.now()-CO.t0<6000?'正在找房間…':'找不到這個房間，請確認房號，或請房主重新開房間。'))+'</p></div>';
+  app.innerHTML=h+'<button class="btn ghost" id="clv">離開房間</button>';app.scrollTop=y;
+  app.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>coopClsPick(b.dataset.c)));
+  on("cgo",coopStart);on("clv",()=>{coopLeave();coopHome()});
+}
+function coopRun(){R={mode:"coop",curses:[],diff:0,floor:1,step:1,hp:COOP.hp,maxhp:COOP.hp,atk:COOP.atk,gold:0,relics:[],score:0,correct:0,asked:0,missed:[],cls:CO.me.cls,col:CO.me.col}}
+/* family items rest by floors, same as solo: ready when never used, or used COOP.gap floors ago */
+function coopFam(st,id){const f=st.fam&&st.fam[id];return !f||st.floor-f>=COOP.gap[id]}
+function coopHas(st,pid,id){return !!(st.rel[pid]&&st.rel[pid].indexOf(id)>=0)}
+/* has the item AND it is not switched off for this battle (粉碎) */
+function coopOn(st,pid,id){return coopHas(st,pid,id)&&!(st.fl[pid]&&st.fl[pid].off&&st.fl[pid].off.indexOf(id)>=0)}
+/* monster ability is active (a frozen monster has none) */
+function coopT(st,k){const e=st.e;return !!e&&!(st.fz>0)&&(e.trait===k||e.trait2===k)}
+function coopPn(st,pid){const p=st.players.find(x=>x.pid===pid);return p?(CO&&pid===CO.me.pid?"你":p.name):"隊友"}
+/* Ability text for co-op: the numbers that grow with team size, and the ones that count by round instead of by attack. */
+function coopTraitText(e,n){return [e.trait,e.trait2].filter(Boolean).map(t=>{const o={regen:"每 3 回合回復 "+4*n+" 生命",absorb:"每回合只要有人答錯，牠回復 "+6*n+" 生命",root:"每回合回復 "+2*n+" 生命；有人連續答對 3 題就能拔起樹根，之後不再回復",wall:"全隊前 3 回合的攻擊會被擋下",shell:"每 3 回合張開護盾，擋下全隊那一回合的攻擊",judge:"每回合只要有人答錯，牠下一次攻擊的傷害 +50%；全員答對才恢復",rage:"每回合只要有人答錯，牠的攻擊 +1",chain:"每個人要連續答對 2 題才打得出傷害，第 2 題傷害 1.5 倍",hoard:"開場偷走每人 10 金幣，打倒牠每人還 20",fat:"生命比較多，打倒後金幣加倍"};return TRAITS[t][0]+"："+(o[t]||TRAITS[t][1])}).join("　")}
+/* ================= host side ================= */
+function coopPush(){if(!CO||!CO.host||!CO.st)return;const st=CO.st,rd=st.rd;st.seq++;st.now=Date.now();if(rd)rd.el=(Date.now()-rd.t0)/1000;CO.net.send({t:"s",st:st});coopApply(JSON.parse(JSON.stringify(st)))}
+/* One floor of the normal map (6, 8, 10 steps). Monsters keep their abilities, except the few in COOP.noT that make no sense with several players. */
+function coopMap(st){
+  const n=st.players.length;R.floor=st.floor;R.cid=st.players.some(p=>p.cid==="hr")?"hr":""; /* 旅行商人 on the team: every floor has a shop */
+  R.mode=st.floor>3?"endless":"coop";R.curses=st.curses.slice(); /* floors 1-3 are the normal three floors; from floor 4 mkEnemy applies the endless scaling and the hp / atk curses */
+  const evs=shuf(COOP.ev.slice());let en=0;
+  return mkMap().map((row,r)=>row.map(nd=>{const k=nd.k;
+    if(k==="rest"||k==="shop")return {k:k,l:nd.l,to:nd.to};
+    if(k==="event")return {k:k,l:nd.l,to:nd.to,ev:evs[en++%evs.length]};
+    let e=nd.e||mkEnemy(k,r+1);e=JSON.parse(JSON.stringify(e));
+    if(COOP.noT.indexOf(e.trait)>=0)e.trait=null;if(COOP.noT.indexOf(e.trait2)>=0)e.trait2=null;
+    e.hp=Math.round(e.hp*n*COOP.hpx);e.max=e.hp;
+    return {k:k,l:nd.l,to:nd.to,e:e}}));
+}
+function coopCurse(st,k){return st.curses?st.curses.filter(x=>x===k).length:0}
+function coopStart(){
+  if(!CO||!CO.host||CO.peers.length<2)return;
+  const team=CO.peers.slice(0,COOP.max);if(!team.every(p=>CLASSES.some(c=>c.id===p.cid))||new Set(team.map(p=>p.cid)).size!==team.length)return;
+  const pl=team.map(p=>{const c=CLASSES.find(x=>x.id===p.cid);return {pid:p.pid,name:p.name,cid:c.id,cls:c.name,col:c.col}});
+  CO.phase="battle";CO.gone={};CO.sig="";CO.rn=0;CO.rph="";coopRun();coopStopHost();
+  const st={seq:0,players:pl,hp:{},maxhp:{},atk:{},rel:{},gold:{},ins:{},rr:{},dz:{},curses:[],cleared:0,combo:{},ps:{},ln:{},fl:{},bn:0,fz:0,floor:1,fam:{},pos:{r:-1,i:-1},scr:"vote",e:null,rd:null,vote:null,dr:null,shop:null,ev:null,note:"",msg:""};
+  pl.forEach(p=>{const c=CLASSES.find(x=>x.id===p.cid);st.hp[p.pid]=c.hp;st.maxhp[p.pid]=c.hp;st.atk[p.pid]=c.atk;st.rel[p.pid]=[];st.gold[p.pid]=0;st.combo[p.pid]=0;st.ps[p.pid]=0;st.ln[p.pid]=0;st.rr[p.pid]=c.id==="eng"?2:0;
+    c.relics.forEach(id=>coopAdd(st,p.pid,id))});
+  st.map=coopMap(st);
+  CO.st=st;
+  CO.hb=setInterval(()=>{if(CO&&CO.host&&CO.phase==="battle"&&CO.st){const s=CO.st;s.now=Date.now();if(s.rd)s.rd.el=(Date.now()-s.rd.t0)/1000;CO.net.send({t:"s",st:s})}},2500);
+  st.scr="start";coopPush();coopLater(coopVoteStart,1800);
+}
+/* After a node is finished: on to the next vote, or (after a floor's boss) up to the next floor. */
+function coopNext(){
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st;
+  if(st.up){st.up=false;st.floor++;st.newCurse="";
+    st.players.forEach(p=>{if(p.cid==="eng")st.rr[p.pid]=2;st.hp[p.pid]=Math.min(st.maxhp[p.pid],st.hp[p.pid]+Math.round(st.maxhp[p.pid]*0.4))}); /* same as solo: 40% back between floors */
+    if(st.floor>=4&&(st.floor-1)%3===0){const ks=Object.keys(CURSES),k=ks[rnd(ks.length)];st.curses.push(k);st.newCurse=k} /* floors 4, 7, 10...: one more curse for the rest of the run */
+    st.pos={r:-1,i:-1};st.e=null;st.rd=null;st.dr=null;st.shop=null;st.ev=null;st.map=coopMap(st);st.scr="start";coopPush();coopLater(coopVoteStart,st.floor>=4?3200:2600);return}
+  coopVoteStart();
+}
+function coopVoteStart(){
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,r=st.pos.r+1;
+  const opts=st.pos.r<0?st.map[0].map((x,i)=>i):st.map[st.pos.r][st.pos.i].to.slice();
+  st.rd=null;st.e=null;st.dr=null;st.shop=null;st.ev=null;
+  if(opts.length===1){coopEnter(r,opts[0]);return}
+  st.scr="vote";st.vote={r:r,opts:opts,by:{},t0:Date.now(),secs:COOP.voteSecs};coopPush();coopLater(coopVoteEnd,(COOP.voteSecs+1)*1000);
+}
+function coopVoteEnd(){
+  if(!CO||!CO.host||CO.phase!=="battle"||CO.st.scr!=="vote")return;const st=CO.st,v=st.vote,cnt={};
+  Object.keys(v.by).forEach(p=>{cnt[v.by[p]]=(cnt[v.by[p]]||0)+1});
+  let best=0;v.opts.forEach(i=>{best=Math.max(best,cnt[i]||0)});const top=v.opts.filter(i=>(cnt[i]||0)===best);
+  coopEnter(v.r,top[rnd(top.length)]);
+}
+function coopBento(st){st.players.forEach(p=>{if(coopHas(st,p.pid,"bento"))st.hp[p.pid]=Math.min(st.maxhp[p.pid],st.hp[p.pid]+5)})}
+function coopEnter(r,i){
+  const st=CO.st,nd=st.map[r][i],n=st.players.length;st.pos={r:r,i:i};st.vote=null;if(CO.rt){clearTimeout(CO.rt);CO.rt=null}
+  if(nd.k==="rest"){
+    const lines=[];st.players.forEach(p=>{const mx=st.maxhp[p.pid],h=Math.round(mx*0.35*(coopCurse(st,"rest")?0.5:1))+(coopHas(st,p.pid,"bento")?5:0),b=st.hp[p.pid];st.hp[p.pid]=Math.min(mx,b+h);lines.push(p.name+" 回復 "+(st.hp[p.pid]-b)+" 生命")});
+    st.scr="rest";st.note=lines.join("\n");coopPush();coopLater(coopNext,3800);return}
+  if(nd.k==="shop"){coopBento(st);coopShopOpen();return}
+  if(nd.k==="event"){coopBento(st);coopEventOpen(nd.ev);return}
+  const e=st.e=JSON.parse(JSON.stringify(nd.e));e.atk0=e.atk;e.t={judge:0,wall:3};st.bn++;st.fz=0;st.msg="";st.fl={};
+  const notes=[];
+  st.players.forEach(p=>{const id=p.pid;st.combo[id]=0;st.fl[id]={hits:0,turn:0,shield:coopHas(st,id,"shield"),eraser:coopHas(st,id,"eraser"),gx2:false,psn:0,cure:0,stap:false,frost:false,spam:0,chain:0,soul:0,off:[]};
+    if(coopHas(st,id,"loan")){const cut=Math.max(1,Math.round(st.maxhp[id]*0.2));st.atk[id]++;st.hp[id]=Math.max(1,st.hp[id]-cut);st.ln[id]=(st.ln[id]||0)+1;notes.push(p.name+" 的惡魔契約：攻擊 +1，生命 -"+cut);
+      if(st.ln[id]>=6){st.rel[id]=st.rel[id].filter(x=>x!=="loan");st.ln[id]=0;notes.push("契約期滿，惡魔契約消失了")}}});
+  if(coopT(st,"hoard")){st.players.forEach(p=>{st.gold[p.pid]=Math.max(0,st.gold[p.pid]-10)});notes.push(e.name+"偷走每人 10 金幣")}
+  if(coopT(st,"audit2")){st.players.forEach(p=>{st.gold[p.pid]-=Math.floor(st.gold[p.pid]*0.3)});notes.push(e.name+"扣走每人三成金幣")}
+  st.msg=notes.join("。");st.scr="intro";st.rd=null;coopPush();coopLater(()=>{if(CO.st.scr==="intro"){CO.st.scr="battle";coopRound()}},2300);
+}
+function coopSecs(st,pid,q,n){
+  const e=st.e,f=st.fl[pid],T=k=>coopT(st,k);let s=q.secs;
+  if(T("quick"))s-=2;if(T("slow"))s+=3;
+  if(T("heads")&&headNo(e)===1)s-=2;
+  if(T("final")&&e.hp<=e.max/2)s-=2;
+  if(T("warp"))s=Math.max(q.secs/2,s-Math.floor((n-1)/3));
+  if(T("frost")&&f.frost)s-=3;
+  if(T("spam"))s-=Math.min(4,f.spam||0);
+  s+=(coopOn(st,pid,"coffee")?3:0)+(coopOn(st,pid,"alarm")&&f.turn<3?3:0);s-=coopCurse(st,"time");if(st.dz&&st.dz[pid])s-=2;if(coopOn(st,pid,"espresso"))s*=0.7;return Math.max(4,s)}
+function coopQTypes(st,n){
+  const e=st.e,f=st.floor,T=k=>coopT(st,k);
+  if(T("heads")){const ph=e.hp>e.max*2/3?0:(e.hp>e.max/3?1:2);return ph===0?["e2z","z2e"]:(ph===1?["col"]:["gram"])}
+  if(T("season")){const ph=Math.floor((n-1)/3)%3;return ph===0?["e2z","z2e"]:(ph===1?["col"]:["gram"])}
+  if(T("rev")||(T("mirror")&&e.hp<=e.max/2))return ["z2e"];
+  if(T("col"))return ["col"];if(T("gram"))return ["gram"];if(T("lock"))return ["e2zL","z2eL"];if(T("ink"))return ["e2z"];if(T("trap"))return ["e2zS","z2eS"];
+  if(e.kind==="boss")return f===1?["e2z","z2e","col"]:(f===2?["z2e","col","gram"]:["gram","gram","col","z2e"]);
+  return f===1?["e2z","e2z","z2e"]:(f===2?["e2z","z2e","col"]:["e2z","z2e","col","gram"]);
+}
+function coopRound(){
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,e=st.e,T=k=>coopT(st,k),n=(st.rd?st.rd.n:0)+1;
+  if(T("updown"))e.atk=Math.max(1,e.atk0+(n%2===1?3:-2));
+  R.floor=st.floor;const q=makeQ(coopQTypes(st,n),st.floor),secs={};let mx=0;
+  const shock=T("shock")&&Math.random()<0.2;
+  st.players.forEach(p=>{secs[p.pid]=shock?4:coopSecs(st,p.pid,q,n);mx=Math.max(mx,secs[p.pid])});
+  st.rd={n:n,q:q,secs:secs,t0:Date.now(),el:0,ph:"ask",done:{},res:null,fx:{jam:T("jam")?rnd(q.opts.length):-1,shadow:T("shadow"),shuffle:T("shuffle"),shock:shock}};CO.ans={};
+  coopPush();coopLater(coopResolve,(mx+1.5)*1000);
+}
+function coopHostMsg(m){
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st;
+  if(!st.players.some(p=>p.pid===m.pid))return;
+  if(m.t==="a"){const rd=st.rd;if(st.scr!=="battle"||!rd||rd.ph!=="ask"||m.n!==rd.n||rd.done[m.pid])return;
+    CO.ans[m.pid]={k:+m.k,el:+m.el||99};rd.done[m.pid]=1;if(+m.k===rd.q.ans)(rd.ok=rd.ok||[]).push(m.pid);if(st.players.every(p=>rd.done[p.pid]))coopResolve();else coopPush();return}
+  if(m.t==="v"){const v=st.vote;if(st.scr!=="vote"||!v||v.opts.indexOf(+m.i)<0)return;v.by[m.pid]=+m.i;if(st.players.every(p=>v.by[p.pid]!==undefined))coopVoteEnd();else coopPush();return}
+  if(m.t==="w"){const d=st.dr;if(st.scr!=="draft"||!d||!d.opts[+m.i])return;const a=d.want[+m.i]=d.want[+m.i]||[],x=a.indexOf(m.pid);if(x>=0)a.splice(x,1);else a.push(m.pid);coopPush();return}
+  if(m.t==="p"){const d=st.dr;if(st.scr!=="draft"||!d||d.order[d.turn]!==m.pid||!d.opts[+m.i]||d.taken[+m.i])return;coopPick(m.pid,+m.i,m.drop);return}
+  if(m.t==="b"){coopShopBuy(m.pid,+m.i,m.drop);return}
+  if(m.t==="d"){const s=st.shop;if(st.scr!=="shop"||!s)return;s.done[m.pid]=1;if(st.players.every(p=>s.done[p.pid]))coopShopEnd();else coopPush();return}
+  if(m.t==="e"){const ev=st.ev;if(st.scr!=="event"||!ev||ev.ph!=="ask"||ev.by[m.pid]!==undefined||!ev.ops[m.pid]||!ev.ops[m.pid][+m.i]||!ev.ops[m.pid][+m.i][1])return;ev.by[m.pid]=+m.i;if(st.players.every(p=>ev.by[p.pid]!==undefined))coopEventEnd();else coopPush();return}
+  if(m.t==="u"&&m.id==="reroll"){const rd=st.rd;if(st.scr!=="battle"||!rd||rd.ph!=="ask"||!(st.rr[m.pid]>0)||rd.done[m.pid])return;
+    st.rr[m.pid]--;R.floor=st.floor;const q=makeQ(coopQTypes(st,rd.n),st.floor),secs={};let mx=0;
+    st.players.forEach(p=>{secs[p.pid]=rd.fx&&rd.fx.shock?4:coopSecs(st,p.pid,q,rd.n);mx=Math.max(mx,secs[p.pid])});
+    rd.q=q;rd.secs=secs;rd.t0=Date.now();rd.el=0;rd.done={};rd.ok=[];rd.v=(rd.v||0)+1;if(rd.fx)rd.fx.jam=rd.fx.jam>=0?rnd(q.opts.length):-1;CO.ans={};
+    st.msg=coopPn2(st,m.pid)+" 幫全隊換了一題（這層還能換 "+st.rr[m.pid]+" 次）。";coopPush();coopLater(coopResolve,(mx+1.5)*1000);return}
+  if(m.t==="u"){const rd=st.rd;if(st.scr!=="battle"||!rd||rd.ph!=="ask"||!coopHas(st,m.pid,m.id))return;
+    if(m.id==="mibao"&&st.e.kind==="boss"&&coopFam(st,"mibao")){st.fam.mibao=st.floor;st.fx={k:"mibao",t:Date.now()};st.e.hp=0;rd.ph="rev";rd.res={};rd.kill=coopPn2(st,m.pid)+" 的米寶呼叫爸比救援！"+st.e.name+"被一擊斬殺。米寶的呼喚需冷卻 3 層。";coopPush();coopLater(coopWinBattle,4500);return}
+    if(m.id==="penguin"&&coopFam(st,"penguin")&&!st.fz){st.fam.penguin=st.floor;st.fx={k:"penguin",t:Date.now()};st.fz=3;st.msg=coopPn2(st,m.pid)+" 的小君企鵝把"+st.e.name+"凍住了：接下來 3 題答錯不會受傷，牠的能力也失效。";coopPush();return}
+  }
+}
+function coopPn2(st,pid){const p=st.players.find(x=>x.pid===pid);return p?p.name:"隊友"}
+function coopResolve(){
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,rd=st.rd,e=st.e;if(st.scr!=="battle"||!rd||rd.ph!=="ask")return;
+  if(CO.rt){clearTimeout(CO.rt);CO.rt=null}
+  const res={},wrong=[],H=(p,id)=>coopOn(st,p,id),frozen=st.fz>0,T=k=>!frozen&&(e.trait===k||e.trait2===k),n=st.players.length,team=[];
+  /* 三道防線 / 護盾 stop every attack of this round; 三個頭: one round cannot cut through to the next head */
+  const blocked=(T("wall")&&e.t.wall>0)||(T("shell")&&rd.n%3===0);
+  const bound=T("heads")?(e.hp>e.max*2/3?Math.floor(e.max*2/3):(e.hp>e.max/3?Math.floor(e.max/3):0)):0;
+  let attacked=false;
+  const headBite=T("heads")&&headNo(e)===2; /* the third head was up when the question was asked */
+  const harmony=st.players.every(p=>{const a=CO.ans[p.pid];return !!a&&a.k===rd.q.ans})&&st.players.some(p=>H(p.pid,"flute")); /* 和諧之笛: one holder is enough for the whole team */
+  st.players.forEach(p=>{const id=p.pid,a=CO.ans[id],good=!!a&&a.k===rd.q.ans,f=st.fl[id],notes=[];f.turn++;f.psn0=f.psn;
+    if(good){st.combo[id]=(st.combo[id]||0)+1;st.ps[id]=(st.ps[id]||0)+1;attacked=true;
+      const base=Math.max(1,st.atk[id]-(f.soul||0));
+      const atkE=Math.ceil(base*(1+(H(id,"espresso")?0.3:0)+(H(id,"goldpen")?0.1:0)))*(f.gx2?2:1);
+      let d=atkE+(T("mud")?0:Math.min(st.combo[id]-1,H(id,"energy")?8:5)*((H(id,"glove")?2:1)+(p.cid==="mkt"?1:0)));
+      if(H(id,"stone")&&f.hits===0)d+=3;
+      const crit=a.el<=(H(id,"glasses")?4.5:2.5);if(crit)d*=H(id,"hammer")?3:2;
+      if(H(id,"perfect")&&st.ps[id]%6===0){d*=3;notes.push("完美卷軸 3 倍")}
+      if(crit&&H(id,"carbon")&&Math.random()<0.25){d+=atkE;notes.push("武功祕笈補一擊")}
+      if(harmony){d=Math.ceil(d*1.5);notes.push("和諧之笛 +50%")}
+      if(f.stap){d=Math.ceil(d/2);f.stap=false;notes.push("被釘住，傷害減半")}
+      if(T("punch")&&a.el>rd.secs[id]/2){d=Math.ceil(d/2);notes.push("催促：太慢，傷害減半")}
+      if(T("review")&&!crit){d=Math.ceil(d/2);notes.push("審判：沒暴擊，傷害減半")}
+      if(T("armor"))d=Math.max(1,d-1);
+      let land=true;
+      if(T("chain")){f.chain=(f.chain||0)+1;if(f.chain%2===1){land=false;notes.push("連環問：再答對一題才打得出傷害")}else d=Math.ceil(d*1.5)}
+      if(land&&blocked){land=false;notes.push(T("wall")&&e.t.wall>0?"被防線擋下":"被護盾擋下")}
+      if(land&&T("dodge")&&Math.random()<0.2){land=false;notes.push("被躲開了")}
+      if(land){if(H(id,"seal")&&f.hits===0){const c=Math.ceil(e.max/4);d+=c;notes.push("王者印記 +"+c)}
+        f.hits++;e.hp=Math.max(bound,e.hp-d)}else d=0;
+      if(crit&&H(id,"pen"))st.hp[id]=Math.min(st.maxhp[id],st.hp[id]+Math.max(1,Math.round(st.maxhp[id]*0.05)));
+      if(crit&&H(id,"goldpen"))st.hp[id]=Math.min(st.maxhp[id],st.hp[id]+Math.ceil(st.maxhp[id]*0.08));
+      if(crit&&H(id,"medic")){const c=st.players.filter(x=>x.pid!==id&&st.hp[x.pid]>0&&st.hp[x.pid]<st.maxhp[x.pid]).sort((x,y)=>st.hp[x.pid]-st.hp[y.pid])[0];
+        if(c){const h=Math.max(1,Math.ceil(st.maxhp[c.pid]*0.1)),b=st.hp[c.pid];st.hp[c.pid]=Math.min(st.maxhp[c.pid],b+h);notes.push("急救箱幫"+c.name+"回復 "+(st.hp[c.pid]-b))}}
+      if(crit&&T("spike")){st.hp[id]=Math.max(1,st.hp[id]-2);notes.push("荊棘反刺 2")}
+      if(crit&&land&&T("mirror")){const b=Math.min(st.hp[id]-1,Math.ceil(d/2));if(b>0){st.hp[id]-=b;notes.push("反射 "+b)}}
+      if(T("tax")&&st.gold[id]>0){st.gold[id]--;notes.push("被吸走 1 金幣")}
+      if(T("spam"))f.spam=Math.min(4,(f.spam||0)+1);
+      if(f.psn>0){f.cure++;if(f.cure>=2){f.psn=0;f.psn0=0;f.cure=0;notes.push("解毒了")}}
+      res[id]={good:true,dmg:d,crit:crit,hurt:0,notes:notes}}
+    else{st.ps[id]=0;f.chain=0;f.spam=0;f.cure=0;if(f.eraser&&st.combo[id]>0){f.eraser=false;notes.push("遺忘石保住連擊")}else st.combo[id]=0;
+      if(H(id,"thorn")&&e.hp>0){const td=Math.max(2,Math.ceil(e.max*0.15));e.hp=Math.max(bound,e.hp-td);notes.push("荊棘之書反傷 "+td)}
+      let block=false;if(f.shield){f.shield=false;block=true;notes.push("皮革盾擋下")}else if(H(id,"redpen")&&Math.random()<0.3){block=true;notes.push("赦免之筆擋下")}
+      if(T("staple"))f.stap=true;
+      f.frost=T("frost");
+      if(T("venom")){if(!f.psn)notes.push("中毒了");f.psn=1}
+      if(T("miasma")){f.psn++;notes.push("毒 "+f.psn+" 層")}
+      if(T("soul")){f.soul=(f.soul||0)+1;notes.push("攻擊 -1")}
+      if(T("steal")){const g=Math.min(5,st.gold[id]);st.gold[id]-=g;if(g)notes.push("被偷 "+g+" 金幣")}
+      if(T("audit2")){const g=Math.min(10,st.gold[id]);st.gold[id]-=g;if(g)notes.push("被扣 "+g+" 金幣")}
+      if(T("shred")){const c=st.rel[id].filter(x=>f.off.indexOf(x)<0&&!COOP.gap[x]);if(c.length){const x=c[rnd(c.length)];f.off.push(x);notes.push(RELICS[x][0]+"這場失效")}}
+      wrong.push({pid:id,block:block});res[id]={good:false,to:!a||a.k<0,hurt:0,notes:notes}}
+    if(good)f.frost=false});
+  if(T("wall")&&e.t.wall>0&&attacked)e.t.wall--;
+  /* the monster hits back */
+  let A=e.atk+(T("final")&&e.hp<=e.max/2?2:0)+(T("warp")&&e.hp<=e.max/2?3:0)+(T("sleepy")&&rd.n>2?3:0);
+  if(T("target")&&rd.n>5)A*=2;
+  if(T("judge"))A=Math.round(A*(1+0.5*e.t.judge));
+  if(headBite)A=Math.round(A*1.5);
+  const asleep=T("sleepy")&&rd.n<=2;
+  if(frozen){if(wrong.length)rd.frozen=true;st.fz--;if(!st.fz)st.msg=e.name+"身上的冰融化了。"}
+  else if(asleep){if(wrong.length)rd.calm=e.name+"還在睡，沒有攻擊。"}
+  else st.players.forEach(p=>{let t=0;wrong.forEach(w=>{t+=(w.pid===p.pid?(w.block?0:A):Math.ceil(A*COOP.mate))});
+    if(t&&T("swing"))t=Math.max(1,Math.round(t*(Math.random()<0.5?0.5:1.5)));
+    if(t)st.hp[p.pid]=Math.max(0,st.hp[p.pid]-t);res[p.pid].hurt=t});
+  /* poison ticks for anyone who was already poisoned before this round */
+  st.players.forEach(p=>{const f=st.fl[p.pid];if(!frozen&&f.psn0>0&&f.psn>0){const d=2*f.psn0;st.hp[p.pid]=Math.max(0,st.hp[p.pid]-d);res[p.pid].notes.push("中毒 -"+d)}});
+  if(wrong.length){if(T("rage"))e.atk++;if(T("judge"))e.t.judge++;if(T("absorb")&&e.hp>0){e.hp=Math.min(e.max,e.hp+6*n);team.push(e.name+"吞噬，回復 "+6*n+" 生命")}}
+  else if(T("judge"))e.t.judge=0;
+  if(e.hp<=0&&T("revive")&&!e.t.rev1){e.t.rev1=1;e.hp=Math.round(e.max*0.3);team.push(e.name+"復活了，回復三成生命")}
+  if(e.hp>0){
+    if(T("copy")&&!e.t.copy1&&e.hp<=e.max/2){e.t.copy1=1;e.hp=Math.min(e.max,e.hp+Math.round(e.max/2));team.push(e.name+"分身，回復一半生命")}
+    if(T("regen")&&rd.n%3===0){e.hp=Math.min(e.max,e.hp+4*n);team.push(e.name+"再生，回復 "+4*n+" 生命")}
+    if(T("root")&&!e.t.rootOff){if(st.players.some(p=>st.combo[p.pid]>=3)){e.t.rootOff=1;team.push("樹根被拔起來了，"+e.name+"不再回復")}else e.hp=Math.min(e.max,e.hp+2*n)}
+    if(T("inflate"))e.atk++;
+  }
+  /* fatal hits, one saver per hit: the event 守護符 first, then by rarity, highest first: anyone's 阿粉的守護 (傳說, rests 2 floors), a teammate's 冰水桶 (史詩), own 鳳凰羽毛 (史詩) */
+  st.players.forEach(p=>{const id=p.pid;if(st.hp[id]>0)return;
+    const g=coopFam(st,"granny")&&st.players.find(x=>coopHas(st,x.pid,"granny")),an=st.players.find(x=>x.pid!==id&&coopHas(st,x.pid,"anchor"));
+    if(st.ins[id]){st.ins[id]=0;st.hp[id]=1;res[id].notes.push("守護符發動，留下 1 點生命")}
+    else if(g){st.fam.granny=st.floor;st.fx={k:"granny",t:Date.now()};st.hp[id]=Math.ceil(st.maxhp[id]/2);st.fl[id].gx2=true;res[id].notes.push((g.pid===id?"":g.name+" 的")+"阿粉的守護救了"+(g.pid===id?"自己":p.name)+"：回復一半生命，"+(g.pid===id?"自己":p.name)+"這場攻擊 2 倍，守護需冷卻 2 層")}
+    else if(an){st.rel[an.pid]=st.rel[an.pid].filter(x=>x!=="anchor");st.hp[id]=Math.ceil(st.maxhp[id]/2);res[id].notes.push(an.name+" 的冰水桶把"+p.name+"潑醒了：回復一半生命，冰水桶用掉了")}
+    else if(coopHas(st,id,"phoenix")){st.rel[id]=st.rel[id].filter(x=>x!=="phoenix");st.hp[id]=1;res[id].notes.push("鳳凰羽毛留下 1 點生命後消失")}});
+  rd.team=team;rd.ph="rev";rd.res=res;coopPush();
+  const dead=st.players.filter(p=>st.hp[p.pid]<=0);
+  if(e.hp<=0)coopLater(coopWinBattle,1900);
+  else if(dead.length)coopLater(()=>coopEnd(false,esc(dead.map(p=>p.name).join("、"))+" 被打倒了，整隊一起結束。"),2600);
+  else coopLater(coopRound,wrong.length?5200:2300);
+}
+function coopWinBattle(){
+  if(!CO||!CO.host||CO.phase!=="battle")return;const st=CO.st,e=st.e,kind=e.kind,fat=e.trait==="fat",hoard=e.trait==="hoard";
+  st.players.forEach(p=>{if(coopHas(st,p.pid,"kit"))st.hp[p.pid]=Math.min(st.maxhp[p.pid],st.hp[p.pid]+4);
+    if(p.cid==="acct")st.hp[p.pid]=Math.min(st.maxhp[p.pid],st.hp[p.pid]+Math.max(2,Math.round(st.maxhp[p.pid]*0.1)))});
+  const g=Math.round((7+st.floor*4+rnd(6))*(kind==="boss"?3:(kind==="elite"?2:1))*(fat?2:1)*Math.pow(0.75,coopCurse(st,"gold")))+(hoard?20:0);
+  st.players.forEach(p=>{st.gold[p.pid]+=g});
+  st.dz={};
+  if(kind==="boss"){st.up=true;st.cleared=st.floor}
+  const n=st.players.length,ids=coopRelics(st,kind==="battle"?1:Math.max(1,Math.ceil(n/2)),kind); /* one item per normal fight, about half the team per elite or boss; the rest of the options are supplies */
+  const opts=ids.map(id=>({rid:id}));shuf(COOP.sup.map((x,i)=>i)).concat(shuf(COOP.sup.map((x,i)=>i))).forEach(i=>{if(opts.length<n+1)opts.push({sup:i})});
+  const off=(st.bn-1)%n,order=st.players.map((p,i)=>st.players[(i+off)%n].pid);
+  st.dr={opts:opts,order:order,turn:0,taken:{},want:{},t0:Date.now(),secs:COOP.pickSecs,name:e.name,gold:g,up:kind==="boss"};st.dr.secs=coopTurnSecs(st,st.dr);st.scr="draft";st.rd=null;coopPush();coopLater(coopPickAuto,(st.dr.secs+1)*1000);
+}
+function coopRelics(st,count,kind){
+  const owned={};st.players.forEach(p=>st.rel[p.pid].forEach(id=>{owned[id]=1}));
+  const pool=COOP.ok.filter(id=>RELICS[id]&&!owned[id]),w=Array.isArray(kind)?kind:(DROP[kind]||DROP.battle),out=[];let guard=0;
+  while(out.length<count&&out.length<pool.length&&guard++<300){const x=Math.random()*(w[0]+w[1]+w[2]+(w[3]||0)),t=x<w[0]?"c":(x<w[0]+w[1]?"r":(x<w[0]+w[1]+w[2]?"l":"u"));const c=pool.filter(id=>RELICS[id][2]===t&&out.indexOf(id)<0);if(c.length)out.push(c[rnd(c.length)])}
+  return out;
+}
+function coopTurnSecs(st,d){return d.turn<d.order.length&&coopFull(st,d.order[d.turn])?COOP.swapSecs:COOP.pickSecs} /* a full bag needs two taps (item, then what to give up), so that turn gets longer */
+/* give / take an item, with its permanent stat change */
+function coopAdd(st,pid,id){st.rel[pid].push(id);if(id==="calc")st.atk[pid]+=2;if(id==="amulet"){st.maxhp[pid]+=8;st.hp[pid]+=8}}
+function coopDrop(st,pid,id){const x=st.rel[pid].indexOf(id);if(x<0)return false;st.rel[pid].splice(x,1);
+  if(id==="calc")st.atk[pid]=Math.max(1,st.atk[pid]-2);
+  if(id==="amulet"){st.maxhp[pid]=Math.max(1,st.maxhp[pid]-8);st.hp[pid]=Math.min(st.hp[pid],st.maxhp[pid])}return true}
+function coopPick(pid,i,drop){
+  const st=CO.st,d=st.dr,o=d.opts[i];
+  if(o.rid&&coopFull(st,pid)){ /* at most COOP.cap items each: a full player must give one up; it goes back to the shared pool */
+    if(!coopDrop(st,pid,drop))return;d.sw=d.sw||{};d.sw[i]=drop}
+  d.taken[i]=pid;
+  if(o.rid)coopAdd(st,pid,o.rid);
+  else{const k=COOP.sup[o.sup][1];if(k==="heal")st.hp[pid]=Math.min(st.maxhp[pid],st.hp[pid]+Math.max(1,Math.round(st.maxhp[pid]*0.25)));if(k==="max"){const n=Math.max(1,Math.round(st.maxhp[pid]*0.1));st.maxhp[pid]+=n;st.hp[pid]+=n}if(k==="atk")st.atk[pid]++}
+  d.turn++;d.t0=Date.now();d.secs=coopTurnSecs(st,d);
+  if(d.turn>=d.order.length){coopPush();coopLater(coopNext,1500)}else{coopPush();coopLater(coopPickAuto,(d.secs+1)*1000)}
+}
+function coopPickAuto(){if(!CO||!CO.host||CO.st.scr!=="draft")return;const d=CO.st.dr;if(d.turn>=d.order.length)return;const pid=d.order[d.turn],st=CO.st;
+  for(let i=0;i<d.opts.length;i++)if(!d.taken[i]&&!(d.opts[i].rid&&coopFull(st,pid))){coopPick(pid,i);return}
+  /* nothing this player can take (bag full and only items left): skip the turn */
+  d.turn++;d.t0=Date.now();d.secs=coopTurnSecs(st,d);coopPush();if(d.turn>=d.order.length)coopLater(coopNext,1500);else coopLater(coopPickAuto,(d.secs+1)*1000)}
+/* ---- shop: everyone shops at the same time with their own gold. Items are one of a kind: first to buy gets it. ---- */
+function coopShopOpen(){
+  const st=CO.st,n=st.players.length;
+  const pr=v=>Math.max(1,Math.round(v*(1+0.25*coopCurse(st,"shop"))));
+  const items=[{k:"heal",t:"回復 10 生命",p:pr(15)},{k:"max",t:"生命上限 +5",p:pr(25)},{k:"atk",t:"攻擊 +1",d:"每人每次商店限買一次",p:pr(30)}];
+  coopRelics(st,Math.min(4,n+1)+(st.players.some(p=>p.cid==="hr")?1:0),"shop").forEach(id=>items.push({rid:id,p:pr(rar(id)[2])}));
+  st.shop={items:items,done:{},atk:{},t0:Date.now(),secs:COOP.shopSecs,log:[]};st.scr="shop";coopPush();coopLater(coopShopEnd,(COOP.shopSecs+1)*1000);
+}
+function coopShopBuy(pid,i,drop){
+  const st=CO.st,s=st.shop;if(st.scr!=="shop"||!s||s.done[pid])return;const it=s.items[i];if(!it||it.by||st.gold[pid]<it.p)return;
+  if(it.rid){if(coopFull(st,pid)){if(!coopDrop(st,pid,drop))return}st.gold[pid]-=it.p;it.by=pid;coopAdd(st,pid,it.rid);s.log.push(coopPn2(st,pid)+" 買了"+RELICS[it.rid][0]+(drop?"（換掉"+RELICS[drop][0]+"）":""))}
+  else{if(it.k==="atk"&&s.atk[pid])return;if(it.k==="heal"&&st.hp[pid]>=st.maxhp[pid])return;st.gold[pid]-=it.p;
+    if(it.k==="heal")st.hp[pid]=Math.min(st.maxhp[pid],st.hp[pid]+10);if(it.k==="max"){st.maxhp[pid]+=5;st.hp[pid]+=5}if(it.k==="atk"){st.atk[pid]++;s.atk[pid]=1}}
+  coopPush();
+}
+function coopShopEnd(){if(!CO||!CO.host||CO.phase!=="battle"||CO.st.scr!=="shop")return;if(CO.rt){clearTimeout(CO.rt);CO.rt=null}coopNext()}
+/* ---- events: everyone chooses for themselves and gets their own result. ops[pid] = [[label, allowed], ...]; the last option is always "do nothing". ---- */
+function coopTradable(st,pid){return st.rel[pid].filter(id=>!COOP.gap[id])} /* family items are never sold or swapped */
+function coopEventOpen(id){
+  const st=CO.st,n=st.players.length;
+  if(id===18&&!st.curses.length){const c=COOP.ev.filter(x=>x!==18);id=c[rnd(c.length)]} /* 淨化祭司 only shows up when there is a curse to lift */
+  const ev={id:id,ops:{},by:{},res:{},x:{},ph:"ask",t0:Date.now(),secs:COOP.evSecs};
+  const goal=20*n;
+  const D={0:["治癒之泉","路旁有一座泛著微光的泉水，旁邊立著一個投幣箱。"],1:["疲憊的旅人","有個旅人累倒在路邊，身旁的行李散了一地。"],4:["命運轉盤","廣場上有人擺了一個大轉盤。轉一次 10 金幣：一半機率落空，三成得 25 金幣，兩成得一件道具。"],6:["來路不明的卷軸","石桌上有幾卷沒有署名的卷軸，一人一卷。六成是好東西，四成有詛咒（自己下一場戰鬥每題 -2 秒）。"],7:["藏寶圖碎片","地上散著幾張破破的藏寶圖碎片，一人一張。"],19:["迴廊商人","一個看不清臉的人攤開布包：「我不收錢，只收你的體力。」"],2:["半開的寶箱","角落有一個半開的寶箱，沒有人看守。"],8:["無人的營地","營火已經熄了，地上留著三個背包。每個人只來得及翻一個。"],9:["收舊貨的行商","一個行商在路邊擺攤收購舊貨，每件 40 金幣。賣掉的道具會回到道具池。"],10:["鍛造大師","「付我 30 金幣，我把你的武器磨到削鐵如泥。」"],14:["守護符小販","「20 金幣一張守護符。出事的時候你會感謝我。」"],15:["路邊的野果","路邊的樹上結滿了熟透的果子。"],
+    18:["淨化祭司","「你們身上沾了不乾淨的東西，我幫你們清一清。會有點痛。」每一位願意挨打的人，可以替全隊解除一條詛咒。"],20:["眾籌鍛造","鐵匠指著爐子：「全隊湊滿 "+goal+" 金幣，我幫每個人都把武器磨利（攻擊 +1）。湊不滿就全部退錢。」"],21:["交換禮物","一個妖精拍著手：「每個人拿一件道具出來，我洗一洗牌再發回去！」至少要兩個人參加，拿到誰的看運氣。"]}[id];
+  ev.t=D[0];ev.d=D[1];ev.goal=goal;
+  st.players.forEach(p=>{const x=p.pid,g=st.gold[x];
+    if(id===9||id===21){const it=shuf(coopTradable(st,x)).slice(0,3);ev.x[x]=it;
+      ev.ops[x]=it.map(r=>[(id===9?"賣掉":"拿出")+RELICS[r][0]+(id===9?"（得 40 金幣）":""),true]).concat([[it.length?(id===9?"不賣":"不參加"):"你沒有可以"+(id===9?"賣":"交換")+"的道具",true]]);return}
+    ev.ops[x]=id===0?[["投 12 金幣喝一口（回復 25% 生命，"+Math.max(1,Math.round(st.maxhp[x]*0.25))+"）",g>=12&&st.hp[x]<st.maxhp[x]],["離開",true]]
+     :id===1?[["幫他扛行李（失去 5 生命，攻擊 +1）",st.hp[x]>5],["悄悄走過去",true]]
+     :id===4?[["花 10 金幣轉一次",g>=10],["不轉",true]]
+     :id===6?[["打開來看",true],["不碰",true]]
+     :id===7?[["照著圖去挖",true],["不撿",true]]
+     :id===19?[[coopFull(st,x)?"道具滿了，不能交易":"交易（生命上限 -20%，也就是 -"+Math.max(1,Math.round(st.maxhp[x]*0.2))+"，得到一件史詩道具）",st.maxhp[x]>12&&!coopFull(st,x)],["離開",true]]
+     :id===2?[["打開看看",true],["不碰",true]]
+     :id===8?[["左邊的背包",true],["中間的背包",true],["右邊的背包",true],["不要亂翻別人的東西",true]]
+     :id===10?[["付 30 金幣（攻擊 +2）",g>=30],["婉拒",true]]
+     :id===14?[["付 20 金幣買守護符"+(st.ins[x]?"（你已經有一張）":""),g>=20&&!st.ins[x]],["不買",true]]
+     :id===18?[["我來挨打（失去 10 生命，替全隊解除一條詛咒）",st.hp[x]>10],["不用了",true]]
+     :id===20?[["出 10 金幣",g>=10],["出 20 金幣",g>=20],["出 30 金幣",g>=30],["不出錢",true]]
+     :[["吃掉（回復 8 生命）",true],["留給別人",true]]});
+  st.ev=ev;st.scr="event";coopPush();coopLater(coopEventEnd,(COOP.evSecs+1)*1000);
+}
+function coopEventEnd(){
+  if(!CO||!CO.host||CO.phase!=="battle"||CO.st.scr!=="event"||CO.st.ev.ph!=="ask")return;if(CO.rt){clearTimeout(CO.rt);CO.rt=null}
+  const st=CO.st,ev=st.ev,id=ev.id,bag=shuf(["gold","relic","none"]);
+  const pick=x=>{const last=ev.ops[x].length-1;return ev.by[x]===undefined?last:ev.by[x]},idle=x=>pick(x)===ev.ops[x].length-1;
+  const nothing=x=>ev.by[x]===undefined?"來不及決定，什麼都沒做。":"什麼都沒做。";
+  if(id===20){ /* 眾籌鍛造: all or nothing */
+    let sum=0;st.players.forEach(p=>{if(!idle(p.pid))sum+=(pick(p.pid)+1)*10});const ok=sum>=ev.goal;
+    st.players.forEach(p=>{const x=p.pid,a=idle(x)?0:(pick(x)+1)*10;if(ok){st.gold[x]-=a;st.atk[x]++}
+      ev.res[x]=(a?"出了 "+a+" 金幣。":"沒出錢。")+(ok?"湊滿了，攻擊 +1。":(a?"沒湊滿，錢退回來了。":""))});
+    ev.sum="全隊共出 "+sum+" / "+ev.goal+" 金幣，"+(ok?"湊滿了！每個人攻擊 +1。":"沒湊滿，鐵匠把錢退回來。");
+  }else if(id===21){ /* 交換禮物: everyone who joined gets the next joiner's item */
+    const inn=shuf(st.players.filter(p=>!idle(p.pid))),give=inn.map(p=>ev.x[p.pid][pick(p.pid)]);
+    st.players.forEach(p=>{if(idle(p.pid))ev.res[p.pid]=ev.x[p.pid].length?"沒有參加。":"沒有道具可以交換。"});
+    if(inn.length<2)inn.forEach(p=>{ev.res[p.pid]="只有你一個人參加，妖精把"+RELICS[give[0]][0]+"還給你了。"});
+    else{inn.forEach((p,k)=>coopDrop(st,p.pid,give[k]));inn.forEach((p,k)=>{const got=give[(k+1)%inn.length];coopAdd(st,p.pid,got);ev.res[p.pid]="拿出"+RELICS[give[k]][0]+"，換到"+RELICS[got][0]+"。"})}
+  }else if(id===18){ /* 淨化祭司: one curse lifted per volunteer, while there are curses left */
+    const lifted=[];st.players.forEach(p=>{const x=p.pid;if(idle(x)){ev.res[x]=nothing(x);return}
+      if(!st.curses.length){ev.res[x]="詛咒已經解完了，祭司放過你。";return}
+      const k=st.curses.splice(rnd(st.curses.length),1)[0];st.hp[x]-=10;lifted.push(CURSES[k][0]);ev.res[x]="被法杖敲了幾下：失去 10 生命，解除了詛咒「"+CURSES[k][0]+"」。"});
+    ev.sum=lifted.length?"全隊解除了 "+lifted.length+" 條詛咒。":"沒有人願意挨打，詛咒還在。";
+  }else st.players.forEach(p=>{const x=p.pid,c=pick(x);let r="";
+    if(idle(x))r=nothing(x);
+    else if(id===0){const h=Math.max(1,Math.round(st.maxhp[x]*0.25)),b=st.hp[x];st.gold[x]-=12;st.hp[x]=Math.min(st.maxhp[x],b+h);r="冰涼的泉水：回復 "+(st.hp[x]-b)+" 生命。"}
+    else if(id===1){st.hp[x]-=5;st.atk[x]++;r="陪他走了一大段路：失去 5 生命，攻擊 +1。"}
+    else if(id===4){st.gold[x]-=10;const v=Math.random();if(v<0.5)r="指針停在空格上，什麼都沒有。";else{const ids=v<0.8||coopFull(st,x)?[]:coopRelics(st,1,[60,32,8]);if(ids.length){coopAdd(st,x,ids[0]);r="指針停在大獎："+RELICS[ids[0]][0]+"。"}else{st.gold[x]+=25;r="指針停在金幣格，得到 25 金幣。"}}}
+    else if(id===6){if(Math.random()<0.6){const ids=coopFull(st,x)?[]:coopRelics(st,1,[100,0,0]);if(ids.length){coopAdd(st,x,ids[0]);r="卷軸裡包著好東西："+RELICS[ids[0]][0]+"。"}else r="裡面什麼都沒有。"}else{st.dz[x]=1;r="卷軸上有詛咒，頭昏眼花：下一場戰鬥每題作答時間 -2 秒。"}}
+    else if(id===7){const v=Math.random(),gd=v<0.7?5:(v<0.95?30:100);st.gold[x]+=gd;r=(v<0.7?"只挖到一點點，":(v<0.95?"運氣不錯，挖到 ":"挖到大寶藏了！"))+gd+" 金幣。"}
+    else if(id===19){const ids=coopRelics(st,1,[0,0,100]);if(!ids.length)r="他的布包是空的。";else{const cut=Math.max(1,Math.round(st.maxhp[x]*0.2));st.maxhp[x]-=cut;st.hp[x]=Math.min(st.hp[x],st.maxhp[x]);coopAdd(st,x,ids[0]);r="身體變重了：生命上限 -"+cut+"，得到"+RELICS[ids[0]][0]+"。"}}
+    else if(id===2){if(Math.random()<0.7){st.gold[x]+=30;r="裡面有 30 金幣。"}else{const d=Math.min(5,st.hp[x]-1);st.hp[x]-=d;r="是陷阱！失去 "+d+" 生命。"}}
+    else if(id===8){const k=bag[c];if(k==="relic"&&!coopFull(st,x)){const ids=coopRelics(st,1,"battle");if(ids.length){coopAdd(st,x,ids[0]);r="裡面有一件道具："+RELICS[ids[0]][0]+"。"}}
+      if(!r){if(k==="none")r="空的，只有幾塊碎石頭。";else{st.gold[x]+=20;r="裡面有 20 金幣。"}}}
+    else if(id===9){const it=ev.x[x][c];coopDrop(st,x,it);st.gold[x]+=40;r="賣掉了"+RELICS[it][0]+"，拿到 40 金幣。"}
+    else if(id===10){st.gold[x]-=30;st.atk[x]+=2;r="武器變得鋒利無比。攻擊 +2。"}
+    else if(id===14){st.gold[x]-=20;st.ins[x]=1;r="買了守護符：下一次受到致命傷時留下 1 點生命。"}
+    else{st.hp[x]=Math.min(st.maxhp[x],st.hp[x]+8);r="很甜。回復 8 生命。"}
+    ev.res[x]=r});
+  ev.ph="res";coopPush();coopLater(coopNext,4800);
+}
+function coopEnd(win,why){if(!CO||!CO.host||CO.phase!=="battle")return;coopStopHost();const m={t:"over",win:win,why:why};CO.net.send(m);coopOver(win,why)}
+/* ================= everyone ================= */
+function coopOnMsg(m){
+  if(!CO||!m)return;
+  if(m.t==="s"&&!CO.host){
+    if(CO.phase==="lobby"){if(m.st&&m.st.players.some(p=>p.pid===CO.me.pid)){CO.phase="battle";CO.gone={};CO.sig="";CO.rn=0;CO.rph="";coopRun();coopApply(m.st)}return}
+    if(CO.phase==="battle"&&m.st.seq>=CO.st.seq)coopApply(m.st);return}
+  if("avwpubde".indexOf(m.t)>=0&&m.t.length===1){if(CO.host)coopHostMsg(m);return}
+  if(m.t==="over"){if(CO.phase==="battle")coopOver(m.win,m.why);return}
+  if(m.t==="lobby"&&!CO.host){stopT();CO.phase="lobby";CO.st=null;R=null;coopLobby();return}
+  if(m.t==="bye"){
+    if(m.host&&!CO.host){const was=CO.phase;coopLeave(true);coopHome(was==="battle"?"房主離開了，這場合作結束。":"房主關閉了房間。");return}
+    if(CO.host&&CO.phase==="battle"&&CO.st.players.some(p=>p.pid===m.pid))coopEnd(false,esc(m.name||"有人")+" 離開了，整隊一起結束。");
+  }
+}
+function coopSend(m){if(!CO)return;m.pid=CO.me.pid;if(CO.host)coopHostMsg(m);else CO.net.send(m)}
+function coopApply(st){
+  if(!CO||CO.phase!=="battle")return;if(!CO.host)CO.st=st;if(R)R.floor=st.floor;(st.rel[CO.me.pid]||[]).forEach(id=>see("seenR",id));CO.seen=Date.now();CO.skew=Date.now()-(st.now||Date.now());
+  /* legendary item animations play on everyone's screen (once each; a phone that reconnects later does not replay old ones) */
+  if(st.fx&&st.fx.t!==CO.fxt){const fresh=(st.now||Date.now())-st.fx.t<2500;CO.fxt=st.fx.t;if(fresh)try{st.fx.k==="penguin"?penguinFx():(st.fx.k==="granny"?grannyFx():mibaoFx(()=>{}))}catch(e){}}
+  if(st.scr==="battle"){const rd=st.rd;if(!rd)return;
+    if(CO.sig!=="b"||rd.n!==CO.rn||rd.ph!==CO.rph||CO.bn!==st.bn||(rd.v||0)!==CO.rv){const nr=rd.n!==CO.rn||CO.bn!==st.bn||(rd.v||0)!==CO.rv;CO.sig="b";CO.rn=rd.n;CO.rph=rd.ph;CO.bn=st.bn;CO.rv=rd.v||0;
+      if(rd.ph==="ask"){if(nr||CO.myN!==st.bn+"-"+rd.n+"-"+(rd.v||0))CO.myK=undefined;coopAsk(st)}else coopReveal(st)}
+    else{coopBars(st);coopWait(st);coopCrib(st);const mg=document.getElementById("cmsg");if(mg)mg.textContent=coopMsg(st)}
+    return}
+  stopT();
+  const part=st.scr==="vote"?[st.floor,st.pos,st.vote.by]:(st.scr==="draft"?[st.bn,st.dr.turn,st.dr.taken,st.dr.want]:(st.scr==="intro"?[st.bn]:(st.scr==="start"?[st.floor,st.newCurse||""]:(st.scr==="shop"?[st.floor,st.pos,st.shop.items.map(x=>x.by||0),st.shop.done,st.shop.atk,st.gold,st.hp,st.maxhp]:(st.scr==="event"?[st.floor,st.pos,st.ev.ph,st.ev.by]:[st.floor,st.pos,st.note]))))),sig=st.scr+JSON.stringify(part);
+  if(sig===CO.sig)return;CO.sig=sig;CO.rn=0;CO.rph="";
+  if(st.scr==="vote")coopVote(st);else if(st.scr==="draft")coopDraft(st);else if(st.scr==="shop")coopShop(st);else if(st.scr==="event")coopEvent(st);
+  else if(st.scr==="start"){fit(0);app.innerHTML='<h2>'+(st.floor>1?'前進第 '+st.floor+' 層':'合作出發')+'</h2>'+coopCurseLine(st)+coopTeam(st);coopFloorIntro(st)}
+  else if(st.scr==="intro"){fit(1);app.innerHTML=coopTop(st)+'<div class="card tight grow" style="text-align:center;justify-content:center"><p class="sub" style="letter-spacing:.3em;color:var(--gold)">'+(st.e.kind==="boss"?"魔王":(st.e.kind==="elite"?"菁英怪":"遭遇"))+'</p><h2 style="margin:0">'+esc(st.e.name)+'</h2><p class="sub">生命 '+st.e.hp+'　攻擊 '+st.e.atk+'</p>'+(st.e.trait?'<p style="font-size:14px;line-height:1.5">'+esc(coopTraitText(st.e,st.players.length))+'</p>':'')+'<p class="sub">準備作答…</p></div>';coopWire();battleIntro(st.e,()=>{})}
+  else coopRest(st);
+}
+function coopTeam(st){
+  let h='<div class="card" style="gap:6px">';
+  st.players.forEach(p=>{const id=p.pid;h+='<div><div class="row"><span class="who"'+(id===CO.me.pid?' style="color:var(--gold)"':'')+'>'+esc(p.name)+'</span><div class="bar"><i style="width:'+Math.max(0,Math.round(st.hp[id]/st.maxhp[id]*100))+'%"></i></div><span class="num hpn">'+Math.max(0,st.hp[id])+' / '+st.maxhp[id]+'</span></div>'
+    +'<p class="sub" style="font-size:12.5px;margin:0">'+(p.cls?'<span style="color:'+p.col+'">'+esc(p.cls)+'</span>　':'')+'攻擊 '+st.atk[id]+'　金幣 '+(st.gold[id]||0)+(st.ins[id]?'　守護符':'')+(st.rel[id].length?'　'+st.rel[id].map(r=>'<span style="color:'+rcol(r)+'">'+esc(RELICS[r][0])+'</span>').join("、"):'　還沒有道具')+'</p></div>'});
+  return h+'</div>';
+}
+function coopLeft(st,t0,secs){return Math.max(0,Math.ceil(secs-((Date.now()-(CO.skew||0))-t0)/1000))}
+function coopVote(st){fit(0);
+  const v=st.vote,T={battle:"戰鬥",elite:"菁英戰",boss:"魔王",rest:"休息處",shop:"商店",event:"事件"},CL={battle:"#7fb4e6",elite:"#ef6a5b",boss:"#ef6a5b",rest:"#7fd08c",shop:"#e2b659",event:"#c79bff"},LB={battle:"戰",elite:"菁",boss:"王",rest:"休",shop:"店",event:"？"},mine=v.by[CO.me.pid];
+  const rows=st.map,X=[62,160,258],gap=56,Hh=rows.length*gap+26,px=n=>n.k==="boss"?160:X[n.l],py=r=>Hh-34-r*gap;
+  let ed="",nd="";
+  rows.forEach((row,r)=>row.forEach((n,i)=>{
+    if(rows[r+1])n.to.forEach(j=>{const on=(r===st.pos.r&&i===st.pos.i)||(r>st.pos.r&&true);ed+='<line x1="'+px(n)+'" y1="'+py(r)+'" x2="'+px(rows[r+1][j])+'" y2="'+py(r+1)+'" stroke="'+(r===st.pos.r&&i===st.pos.i?"#e2b659":"#3a5558")+'" stroke-width="'+(r===st.pos.r&&i===st.pos.i?2.5:1.5)+'" stroke-dasharray="4 5" opacity="'+(r<st.pos.r||(r===st.pos.r&&i!==st.pos.i)?0.25:0.9)+'"/>'});
+    const can=r===v.r&&v.opts.indexOf(i)>=0,here=r===st.pos.r&&i===st.pos.i,past=r<v.r&&!here,off=r===v.r&&!can,rad=n.k==="boss"?24:19,x=px(n),y=py(r);
+    const who=can?st.players.filter(p=>v.by[p.pid]===i):[];
+    nd+='<g'+(can?' class="nd can" data-v="'+i+'" role="button" tabindex="0" aria-label="'+T[n.k]+'" style="cursor:pointer"':'')+' opacity="'+(past||off?0.3:1)+'">'
+      +(can&&mine===i?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad+6)+'" fill="none" stroke="#e3efe6" stroke-width="2"/>':'')
+      +'<circle'+(can?' class="pulse"':'')+' cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(here?CL[n.k]:"#17272a")+'" stroke="'+(can?"#e2b659":CL[n.k])+'" stroke-width="'+(can?4:2)+'"/>'
+      +(hasArt(ART_NODE[n.k])?'<image href="'+artUrl(ART_NODE[n.k])+'" x="'+(x-rad*0.74)+'" y="'+(y-rad*0.74)+'" width="'+(rad*1.48)+'" height="'+(rad*1.48)+'" style="pointer-events:none"/>':'<text x="'+x+'" y="'+y+'" fill="'+CL[n.k]+'" text-anchor="middle" dominant-baseline="central" style="font-size:14px;font-weight:700;pointer-events:none">'+LB[n.k]+'</text>')
+      +(who.length?'<g style="pointer-events:none"><circle cx="'+(x+rad*0.8)+'" cy="'+(y-rad*0.8)+'" r="10" fill="#e2b659" stroke="#10201f" stroke-width="1.5"/><text x="'+(x+rad*0.8)+'" y="'+(y-rad*0.8)+'" fill="#10201f" text-anchor="middle" dominant-baseline="central" style="font-size:12px;font-weight:700">'+who.length+'</text></g>':'')
+      +'</g>'}));
+  let h='<h2>第 '+st.floor+' 層・投票選路線</h2>'+coopCurseLine(st)+'<p class="sub">點地圖上亮著金框的節點投票。票數最多的獲選，平手就隨機。<span class="num" id="ctime" data-t0="'+v.t0+'" data-s="'+v.secs+'">　剩 '+coopLeft(st,v.t0,v.secs)+' 秒</span></p>'
+   +'<div class="card" style="padding:6px"><svg viewBox="0 0 320 '+Hh+'" style="width:100%;max-height:46vh;display:block">'+ed+nd+'</svg></div><div class="card" style="gap:4px">';
+  v.opts.forEach(i=>{const n=rows[v.r][i],who=st.players.filter(p=>v.by[p.pid]===i).map(p=>p.pid===CO.me.pid?"你":p.name);
+    h+='<button class="row" data-v="'+i+'" style="background:none;border:0;border-bottom:1px dashed var(--line);padding:5px 0;color:inherit;font:inherit;text-align:left;cursor:pointer;gap:8px"><span style="min-width:0"><b style="color:'+CL[n.k]+'">'+T[n.k]+'</b>　'+(n.e?esc(n.e.name)+'　<span class="sub num">生命 '+n.e.hp+'　攻擊 '+n.e.atk+'</span>'+(n.e.trait?'<br><span class="sub" style="font-size:12.5px">'+esc(coopTraitText(n.e,st.players.length))+'</span>':''):'<span class="sub">'+(n.k==="rest"?'全隊回復 '+(coopCurse(st,"rest")?'17.5':'35')+'% 生命':(n.k==="shop"?'各自用自己的金幣買東西':'不知道會遇到什麼，每個人各自決定'))+'</span>')+'</span><span class="sub" style="flex:none;color:'+(who.length?'var(--gold)':'var(--muted)')+'">'+(who.length?who.length+' 票：'+esc(who.join("、")):'0 票')+'</span></button>'});
+  app.innerHTML=h+'</div>'+coopTeam(st)+'<button class="btn ghost" id="cquit2">離開（整隊結束）</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
+  app.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>coopSend({t:"v",i:+b.dataset.v})));coopWire();
+}
+function coopRest(st){fit(0);app.innerHTML='<h2>休息處</h2>'+(hasArt("node_rest")?'<div class="mon"><img class="px" style="height:96px" src="'+artUrl("node_rest")+'" alt=""></div>':'')+'<div class="card"><p style="white-space:pre-wrap">'+esc(st.note||"")+'</p></div>'+coopTeam(st)+'<p class="sub">馬上繼續前進…</p><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>'}
+function coopDraft(st){fit(0);
+  const d=st.dr,done=d.turn>=d.order.length,cur=done?null:d.order[d.turn],myTurn=cur===CO.me.pid;
+  if(!myTurn||CO.swI===undefined||!d.opts[CO.swI]||d.taken[CO.swI]||!coopFull(st,CO.me.pid))CO.swI=undefined;
+  if(CO.swI!==undefined){coopSwap(st,d.opts[CO.swI].rid,d.t0,d.secs,id=>{const i=CO.swI;CO.swI=undefined;coopSend({t:"p",i:i,drop:id})},()=>{CO.swI=undefined;coopDraft(CO.st)});return}
+  let h='<h2>打倒了'+esc(d.name)+'</h2><p class="sub">'+(d.gold?'每人得到 '+d.gold+' 金幣。':'')+(d.up?'選完就前往第 '+(st.floor+1)+' 層。':'')+'輪流選獎勵，一人一個。'+(done?'選完了，繼續前進…':(myTurn?'<b style="color:var(--gold)">輪到你選。</b>':'輪到 '+esc(coopPn(st,cur))+' 選；你可以先按「我想要」讓隊友知道。'))+(done?'':'<span class="num" id="ctime" data-t0="'+d.t0+'" data-s="'+d.secs+'">　剩 '+coopLeft(st,d.t0,d.secs)+' 秒</span>')+'</p>'
+   +'<p class="sub" style="font-size:13px">順序：'+d.order.map((p,i)=>(i===d.turn?'<b style="color:var(--gold)">':'<span>')+esc(coopPn(st,p))+(i===d.turn?'</b>':'</span>')).join(" → ")+'</p><div class="list">';
+  d.opts.forEach((o,i)=>{const tk=d.taken[i],rc=o.rid?rar(o.rid):null,want=(d.want[i]||[]).map(p=>coopPn(st,p)),iw=(d.want[i]||[]).indexOf(CO.me.pid)>=0;
+    const full=o.rid&&coopFull(st,CO.me.pid);
+    h+='<button class="pick" data-p="'+i+'"'+(tk||done?' disabled':'')+' style="'+(rc?'border-color:'+rc[1]+';':'')+(tk?'opacity:.45':'')+'"><span class="tag"'+(rc?' style="color:'+rc[1]+'"':'')+'>'+(o.rid?'道具・'+rc[0]:'補給')+(tk?'　<span style="color:var(--muted)">'+esc(coopPn(st,tk))+' 拿走了'+(d.sw&&d.sw[i]?'（換掉'+esc(RELICS[d.sw[i]][0])+'）':'')+'</span>':'')+(want.length&&!tk?'　<span style="color:var(--gold)">想要：'+esc(want.join("、"))+'</span>':'')+'</span>'
+     +'<span class="t">'+(o.rid?ico(o.rid,22)+rnm(o.rid):esc(COOP.sup[o.sup][0])+(COOP.sup[o.sup][1]==="heal"?'（'+Math.max(1,Math.round(st.maxhp[CO.me.pid]*0.25))+'）':(COOP.sup[o.sup][1]==="max"?'（+'+Math.max(1,Math.round(st.maxhp[CO.me.pid]*0.1))+'）':'')))+'</span>'+(o.rid?'<span class="sub">'+esc(RELICS[o.rid][1])+'</span>':'')
+     +(!tk&&!done?'<span class="sub" style="color:'+(myTurn?'var(--gold)':'var(--blue)')+'">'+(myTurn&&full?'道具滿了：點這裡，選一件舊的換掉':myTurn?'點這裡選這個':(iw?'已標記「我想要」，再點一次取消':'點這裡標記「我想要」'))+'</span>':'')+'</button>'});
+  app.innerHTML=h+'</div>'+coopTeam(st)+'<button class="btn ghost" id="cquit2">離開（整隊結束）</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
+  app.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.p;if(myTurn&&d.opts[i].rid&&coopFull(st,CO.me.pid)){CO.swI=i;coopDraft(CO.st);return}coopSend({t:myTurn?"p":"w",i:i})}));coopWire();
+}
+/* "Which one do you give up?" screen, used by the draft and the shop when the bag is full. */
+function coopSwap(st,rid,t0,secs,pick,back){
+  const rc=rar(rid);
+  let s='<h2>要換掉哪一件？</h2><p class="sub">你的道具已經滿 '+COOP.cap+' 件。點一件舊道具，換成 <b style="color:'+rc[1]+'">'+rnm(rid)+'</b>；換掉的道具會回到道具池。<span class="num" id="ctime" data-t0="'+t0+'" data-s="'+secs+'">　剩 '+coopLeft(st,t0,secs)+' 秒</span></p><div class="list">';
+  st.rel[CO.me.pid].forEach(id=>{const r=rar(id);s+='<button class="pick" data-d="'+id+'" style="border-color:'+r[1]+'"><span class="tag" style="color:'+r[1]+'">換掉・'+r[0]+'</span><span class="t">'+ico(id,22)+rnm(id)+'</span><span class="sub">'+esc(RELICS[id][1])+'</span></button>'});
+  app.innerHTML=s+'</div><button class="btn ghost" id="cswno">不換了，回去重選</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
+  app.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>pick(b.dataset.d)));on("cswno",back);
+}
+function coopShop(st){fit(0);
+  const s=st.shop,me=CO.me.pid,g=st.gold[me]||0,done=!!s.done[me];
+  if(done||CO.shI===undefined||!s.items[CO.shI]||s.items[CO.shI].by||!coopFull(st,me))CO.shI=undefined;
+  if(CO.shI!==undefined){coopSwap(st,s.items[CO.shI].rid,s.t0,s.secs,id=>{const i=CO.shI;CO.shI=undefined;coopSend({t:"b",i:i,drop:id})},()=>{CO.shI=undefined;coopShop(CO.st)});return}
+  const y=(app.querySelector(".list")||{}).scrollTop||0;
+  let h='<h2>商店</h2><p class="sub">各買各的，用自己的金幣。道具每樣只有一件，先買先得。<span class="num" id="ctime" data-t0="'+s.t0+'" data-s="'+s.secs+'">　剩 '+coopLeft(st,s.t0,s.secs)+' 秒</span></p><p style="margin:0">你的金幣：<b class="num" style="color:var(--gold)">'+g+'</b>　生命 <span class="num">'+st.hp[me]+' / '+st.maxhp[me]+'</span></p><div class="list">';
+  s.items.forEach((it,i)=>{const rc=it.rid?rar(it.rid):null,no=done||it.by||g<it.p||(it.k==="atk"&&s.atk[me])||(it.k==="heal"&&st.hp[me]>=st.maxhp[me]);
+    h+='<button class="pick" data-b="'+i+'"'+(no?' disabled':'')+' style="'+(rc?'border-color:'+rc[1]+';':'')+(it.by?'opacity:.45':'')+'"><span class="tag num">'+(it.by?esc(coopPn(st,it.by))+' 買走了':it.p+' 金幣')+(rc?'　<span style="color:'+rc[1]+'">'+rc[0]+'</span>':'')+(it.k==="atk"&&s.atk[me]?'　已買過':'')+'</span><span class="t">'+(it.rid?ico(it.rid,22)+rnm(it.rid):esc(it.t))+'</span>'+(it.rid?'<span class="sub">'+esc(RELICS[it.rid][1])+'</span>':(it.d?'<span class="sub">'+esc(it.d)+'</span>':''))+(it.rid&&!it.by&&!done&&g>=it.p&&coopFull(st,me)?'<span class="sub" style="color:var(--gold)">道具滿了：買的話要換掉一件舊的</span>':'')+'</button>'});
+  const wait=st.players.filter(p=>!s.done[p.pid]).map(p=>coopPn(st,p.pid));
+  app.innerHTML=h+'</div>'+(s.log.length?'<p class="sub" style="font-size:12.5px">'+esc(s.log.slice(-3).join("；"))+'</p>':'')+'<button class="btn" id="cshok"'+(done?' disabled':'')+'>'+(done?'等隊友買完…（'+esc(wait.join("、"))+'）':'買好了')+'</button>'+coopTeam(st)+'<button class="btn ghost" id="cquit2">離開（整隊結束）</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
+  const l=app.querySelector(".list");if(l)l.scrollTop=y;
+  app.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.b,it=s.items[i];if(it.rid&&coopFull(st,me)){CO.shI=i;coopShop(CO.st);return}coopSend({t:"b",i:i})}));
+  on("cshok",()=>coopSend({t:"d"}));coopWire();
+}
+function coopEvent(st){fit(0);
+  const ev=st.ev,me=CO.me.pid,mine=ev.by[me],ops=ev.ops[me]||[];
+  let h='<h2>'+esc(ev.t)+'</h2>'+(hasArt("node_event")?'<div class="mon"><img class="px" style="height:84px" src="'+artUrl("node_event")+'" alt=""></div>':'')+'<div class="card"><p>'+esc(ev.d)+'</p></div>';
+  if(ev.ph==="ask"){
+    h+='<p class="sub">每個人各自決定，結果自己承擔。<span class="num" id="ctime" data-t0="'+ev.t0+'" data-s="'+ev.secs+'">　剩 '+coopLeft(st,ev.t0,ev.secs)+' 秒</span></p><div class="list">';
+    ops.forEach((o,i)=>{h+='<button class="pick'+(mine===i?' on':'')+'" data-e="'+i+'"'+(mine!==undefined||!o[1]?' disabled':'')+(mine===i?' style="border-color:var(--gold)"':'')+'><span class="t" style="font-size:15.5px">'+esc(o[0])+'</span>'+(mine===i?'<span class="sub" style="color:var(--gold)">你選了這個，等隊友…</span>':'')+'</button>'});
+    h+='</div><p class="sub">已決定：'+st.players.filter(p=>ev.by[p.pid]!==undefined).length+'/'+st.players.length+'</p>';
+  }else{
+    h+='<div class="card" style="gap:6px">';st.players.forEach(p=>{h+='<p style="margin:0"><b'+(p.pid===me?' style="color:var(--gold)"':'')+'>'+esc(coopPn(st,p.pid))+'</b>：'+esc(ev.res[p.pid]||"")+'</p>'});h+='</div>'+(ev.sum?'<p style="color:var(--gold)">'+esc(ev.sum)+'</p>':'')+'<p class="sub">馬上繼續前進…</p>';
+  }
+  app.innerHTML=h+coopTeam(st)+'<button class="btn ghost" id="cquit2">離開（整隊結束）</button><p class="sub" id="cwarn" style="color:var(--red);display:none"></p>';
+  app.querySelectorAll("[data-e]").forEach(b=>b.addEventListener("click",()=>coopSend({t:"e",i:+b.dataset.e})));coopWire();
+}
+function coopBars(st){
+  st.players.forEach((p,i)=>{const b=document.getElementById("chb"+i),t=document.getElementById("cht"+i);if(b)b.style.width=Math.max(0,Math.round(st.hp[p.pid]/st.maxhp[p.pid]*100))+"%";if(t)t.textContent=Math.max(0,st.hp[p.pid])+" / "+st.maxhp[p.pid]});
+  const eb=document.getElementById("ehb"),et=document.getElementById("eht");if(eb)eb.style.width=Math.max(0,Math.round(st.e.hp/st.e.max*100))+"%";if(et)et.textContent=Math.max(0,st.e.hp)+" / "+st.e.max;
+}
+function coopWait(st){const w=document.getElementById("cwait"),rd=st.rd;if(!w||!rd||rd.ph!=="ask")return;const n=st.players.filter(p=>rd.done[p.pid]).length;w.textContent=(CO.myK!==undefined?"等隊友作答… ":"")+"已作答 "+n+"/"+st.players.length+(n?"："+st.players.filter(p=>rd.done[p.pid]).map(p=>p.pid===CO.me.pid?"你":p.name).join("、"):"")}
+function coopTop(st){
+  const e=st.e,boss=e.kind==="boss",me=CO.me.pid;let h='<div class="btop"><div class="bhud">';
+  st.players.forEach((p,i)=>{h+='<div class="row"><span class="who"'+(p.pid===me?' style="color:var(--gold)"':'')+'>'+esc(p.name)+'</span><div class="bar"><i id="chb'+i+'" style="width:'+Math.max(0,Math.round(st.hp[p.pid]/st.maxhp[p.pid]*100))+'%"></i></div><span class="num hpn" id="cht'+i+'">'+Math.max(0,st.hp[p.pid])+' / '+st.maxhp[p.pid]+'</span></div>'});
+  h+='<div class="row"><span class="who" style="color:'+e.look.c+'">'+esc(e.name)+'</span><div class="bar"><i id="ehb" style="background:'+e.look.c+';width:'+Math.max(0,Math.round(e.hp/e.max*100))+'%"></i></div><span class="num hpn" id="eht">'+Math.max(0,e.hp)+' / '+e.max+'</span></div>'
+   +'<div class="row"><span class="sub">'+st.floor+' 層 '+(st.pos.r+1)+'/'+st.map.length+'　攻擊 '+Math.max(1,st.atk[me]-((st.fl[me]||{}).soul||0))+'　金幣 '+(st.gold[me]||0)+(st.combo[me]>=2?'　連擊 '+st.combo[me]:'')+((st.fl[me]||{}).psn?'　<b style="color:#8fd16a">毒 '+st.fl[me].psn+'</b>':'')+'</span><span class="sub num">怪物攻擊 '+e.atk+'</span></div>'
+   +'<p class="sub" id="cmsg" style="font-size:12.5px;min-height:0">'+esc(coopMsg(st))+'</p><p class="sub" id="cwarn" style="font-size:12.5px;color:var(--red);display:none"></p></div>'
+   +'<div class="'+stageCls()+(boss?' bossf'+(FLY.indexOf(e.name)>=0?" fly":""):'')+'"'+stageBg()+'><button class="tagr" id="cquit">離開</button><div class="actor" id="hero">'+heroArt((st.players.find(p=>p.pid===CO.me.pid)||CO.me).cls,(st.players.find(p=>p.pid===CO.me.pid)||CO.me).col)+'</div><div class="actor mon'+(st.fz>0?' frz':'')+'" id="mon">'+monArt(e,boss?150:118)+(st.fz>0?'<span class="ice"><i></i><b class="num">'+st.fz+'</b></span>':'')+'</div></div></div>';
+  return h;
+}
+function coopFull(st,pid){return st.rel[pid].length>=COOP.cap}
+/* 隔壁的小抄: once a teammate has answered right, cross out one wrong option on my screen (never the one 真視之鏡 already removed) */
+function coopCrib(st){const rd=st.rd,me=CO.me.pid;if(!rd||rd.ph!=="ask"||CO.myK!==undefined||!coopOn(st,me,"crib")||!(rd.ok||[]).some(p=>p!==me))return;
+  if(app.querySelector(".op.crib"))return;const w=[...app.querySelectorAll("[data-a]")].filter(b=>+b.dataset.a!==rd.q.ans&&!b.disabled);if(!w.length)return;
+  const b=w[rd.n%w.length];b.classList.add("out","crib");b.disabled=true;const fb=document.getElementById("fb");if(fb&&!fb.textContent){fb.className="fb";fb.textContent="隔壁的小抄：隊友答對了，幫你刪掉一個錯的。"}}
+function coopFloorIntro(st){
+  const f=st.floor,b=bgFloor(),bg=hasArt("bg_floor"+b)?artUrl("bg_floor"+b):"",k=st.newCurse;see("seenS",String(b));
+  const d=k?"新的迴廊詛咒「"+CURSES[k][0]+"」："+CURSES[k][1]+"（整局有效）":(f===1?"答對才能出手。先看好整條路線再出發。":(f===2?"從這一層開始，會出現搭配詞題。":(f===3?"文法題也會出現。":(f===4?"從這一層開始，怪物越來越強，還可能同時有兩種能力。":"怪物越來越強。"))));
+  overlay('<span class="k">合作迴廊　第 '+f+' 層</span><span class="n">'+(FLOORNAME[b]||"")+'</span><span class="bar2"></span><span class="d">'+esc(d)+'</span>',bg,f>=4?2600:1500,()=>{});
+}
+function coopCurseLine(st){if(!st.curses||!st.curses.length)return "";const c={};st.curses.forEach(k=>{c[k]=(c[k]||0)+1});
+  return '<p class="sub" style="font-size:12.5px;color:var(--red);margin:0">詛咒：'+Object.keys(c).map(k=>esc(CURSES[k][0]+(c[k]>1?" ×"+c[k]:"")+"（"+CURSES[k][1]+"）")).join("、")+'</p>'}
+function coopMsg(st){const e=st.e;return st.msg||(e&&e.trait?(st.fz>0?"凍住中：能力失效":coopTraitText(e,st.players.length)):"")}
+function coopCard(st,reveal){
+  const rd=st.rd,q=rd.q,me=CO.me.pid,boss=st.e.kind==="boss";let os="",out=-1;
+  const jam=!reveal&&rd.fx?rd.fx.jam:-1;if(coopOn(st,me,"lens")){const w=[];q.opts.forEach((o,i)=>{if(i!==q.ans)w.push(i)});out=w[rd.n%w.length]}
+  q.opts.forEach((o,i)=>{const mine=CO.myK===i,show=reveal||CO.myK!==undefined;os+='<button class="op'+(show?(i===q.ans?' right':(mine?' wrong':' gone')):(i===out?' out':''))+'" data-a="'+i+'"'+(show||i===out?' disabled':'')+'><span class="k num">'+(i+1)+'</span>'+esc(i===jam&&!show?o.slice(0,Math.max(1,Math.ceil(o.length/2)))+"▒▒▒":o)+'</button>'});
+  const use=reveal?'':((st.rr&&st.rr[me]>0?'<button class="mini" id="crr">換一題（'+st.rr[me]+'）</button>':'')+(boss&&coopHas(st,me,"mibao")&&coopFam(st,"mibao")?'<button class="mini mibao fam" id="cmibao" aria-label="米寶的呼喚">'+ico("mibao",26)+'</button>':'')+(coopHas(st,me,"penguin")&&coopFam(st,"penguin")&&!st.fz?'<button class="mini pgn fam" id="cpgn" aria-label="小君企鵝">'+ico("penguin",26)+'</button>':''));
+  return '<div class="card tight grow" id="qcard"><div class="row"><span class="sub">剩餘時間</span><div class="bar t"><i id="tb" style="width:'+(reveal?0:100)+'%"></i></div><span class="num tn" id="tn">'+(reveal?0:Math.ceil(rd.secs[me]))+'</span></div><div class="row"><span class="sub">'+q.label+(!reveal&&rd.fx&&rd.fx.shock?'　<b style="color:var(--red)">厄運！只有 4 秒</b>':'')+'</span><span style="display:flex;gap:6px;align-items:center">'+(use||'<span class="sub">第 '+rd.n+' 題</span>')+'</span></div><p class="big'+(q.en?' en':'')+'">'+esc(q.big)+'</p><div class="ops">'+os+'</div><p class="fb" id="fb" style="white-space:pre-wrap"></p><p class="sub" id="cwait" style="font-size:13px"></p></div>';
+}
+function coopWire(){const f=()=>{if(window.confirm("要離開嗎？有人離開，整隊都會結束並結算。")){const st=CO&&CO.phase==="battle"?CO.st:null;let note="";if(st){const g=coopSettle(st);saveM();note="這場合作已結算：打通 "+(st.cleared||0)+" 層"+(g?"，得到 "+g+" 刃晶。":"。")}coopLeave();coopHome();if(note)toast(note)}};on("cquit",f);on("cquit2",f)}
+function coopAsk(st){
+  fit(1);const rd=st.rd,secs=rd.secs[CO.me.pid];app.innerHTML=coopTop(st)+coopCard(st,false);coopWire();coopWait(st);
+  app.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>coopAnswer(+b.dataset.a)));
+  on("cmibao",()=>coopSend({t:"u",id:"mibao"}));on("crr",()=>{if(CO.myK===undefined)coopSend({t:"u",id:"reroll"})});on("cpgn",()=>coopSend({t:"u",id:"penguin"}));
+  const my=++tk,bar=document.getElementById("tb"),tn=document.getElementById("tn");CO.qt0=Date.now()-rd.el*1000;stopT();
+  if(CO.myK!==undefined){coopMine();return}
+  coopCrib(st);
+  const fx=rd.fx||{};let shf=false;
+  if(fx.shadow)setTimeout(()=>{if(my!==tk||!CO||CO.myK!==undefined)return;const b=app.querySelector("#qcard .big");if(b)b.classList.add("hid")},Math.max(0,3000-rd.el*1000));
+  tmr=setInterval(()=>{if(my!==tk||!CO){stopT();return}const left=secs-(Date.now()-CO.qt0)/1000;if(fx.shuffle&&!shf&&left<=secs/2){shf=true;const o=app.querySelector(".ops");if(o){shuf([...o.children]).forEach(c=>o.appendChild(c));cls(o,"shk")}}if(bar)bar.style.width=Math.max(0,left/secs*100)+"%";if(tn)tn.textContent=Math.max(0,Math.ceil(left));if(left<=3&&tn){tn.classList.add("low");bar.classList.add("low")}if(left<=0)coopAnswer(-1)},100);
+}
+function coopMine(){const q=CO.st.rd.q,fb=document.getElementById("fb"),good=CO.myK===q.ans;if(fb){fb.className="fb "+(good?"good":"bad");fb.textContent=good?"答對了！":(CO.myK<0?"時間到。":"答錯了。")}}
+function coopAnswer(k){
+  if(!CO||CO.phase!=="battle"||CO.rph!=="ask"||CO.myK!==undefined||!CO.st.rd)return;stopT();
+  const rd=CO.st.rd,q=rd.q,el=(Date.now()-CO.qt0)/1000,good=k===q.ans;CO.myK=k;CO.myN=CO.st.bn+"-"+rd.n+"-"+(rd.v||0);
+  app.querySelectorAll("[data-a]").forEach(b=>{const i=+b.dataset.a;b.disabled=true;b.classList.remove("out");if(i===q.ans)b.classList.add("right");else if(i===k)b.classList.add("wrong");else b.classList.add("gone")});
+  ["cmibao","cpgn","crr"].forEach(id=>{const x=document.getElementById(id);if(x)x.remove()});
+  say(q.say);
+  if(good){M.correct++;const kk=q.word?q.word[0]:q.key;if(kk&&M.wrong[kk]){const w=M.wrong[kk];w.n=(w.n||1)-1;if(w.n<=0)delete M.wrong[kk]}}else bookIt(q);
+  coopMine();coopWait(CO.st);
+  coopSend({t:"a",n:rd.n,k:k,el:el});
+}
+function coopReveal(st){
+  fit(1);stopT();tk++;const rd=st.rd,q=rd.q,res=rd.res||{},me=CO.me.pid;
+  if(CO.myK===undefined)CO.myK=-1;
+  app.innerHTML=coopTop(st)+coopCard(st,true);coopWire();
+  const fb=document.getElementById("fb"),w=document.getElementById("cwait");
+  if(rd.kill){if(fb){fb.className="fb good";fb.textContent=rd.kill}if(w)w.textContent="魔王倒下了！";cls("#mon","hit");const m=document.getElementById("mon");if(m)m.classList.add("dead");return}
+  const lines=st.players.map(p=>{const r=res[p.pid]||{},who=p.pid===me?"你":p.name,nt=r.notes&&r.notes.length?"（"+r.notes.join("、")+"）":"";return r.good?("✔ "+who+(r.crit?" 暴擊":"")+"，造成 "+r.dmg+" 點傷害"+nt):("✘ "+who+(r.to?" 來不及作答":" 答錯")+nt)});
+  const anyWrong=st.players.some(p=>res[p.pid]&&!res[p.pid].good),myHurt=(res[me]||{}).hurt||0;
+  if(fb){fb.className="fb "+(anyWrong?"bad":"good");fb.textContent=lines.join("\n")+(anyWrong?"\n"+(rd.frozen?st.e.name+"被凍住了，沒有攻擊。":(rd.calm||st.e.name+"反擊，你受到 "+myHurt+" 點傷害。"))+"\n"+q.exp:"")+(rd.team&&rd.team.length?"\n"+rd.team.join("。"):"")}
+  if(w)w.textContent=st.e.hp<=0?st.e.name+"倒下了！":"下一題馬上開始…";
+  if(st.players.some(p=>res[p.pid]&&res[p.pid].good))cls("#mon","hit");
+  if(st.e.hp<=0){const m=document.getElementById("mon");if(m)m.classList.add("dead")}
+  if(anyWrong&&!rd.frozen){cls("#hero","hurt");cls(".stage","shake")}
+}
+function coopTick(){
+  if(!CO)return;const now=Date.now();
+  if(CO.phase==="lobby"){if(!CO.host&&!CO.peers.some(p=>p.host)&&now-CO.t0>6000&&now-CO.t0<7200)coopLobby();return}
+  if(CO.phase!=="battle"||!CO.st)return;
+  const ct=document.getElementById("ctime");if(ct)ct.textContent="　剩 "+coopLeft(CO.st,+ct.dataset.t0,+ct.dataset.s)+" 秒";
+  const here={};CO.peers.forEach(p=>{here[p.pid]=1});let warn="";
+  if(CO.off){const left=COOP.grace-Math.floor((now-CO.off)/1000);if(left<=0){coopOver(false,"你的連線中斷超過 "+COOP.grace+" 秒。");return}warn="連線中斷，重新連線中… "+left+" 秒"}
+  else{const pl=CO.st.players;for(let i=0;i<pl.length;i++){const p=pl[i];if(p.pid===CO.me.pid)continue;if(here[p.pid]){delete CO.gone[p.pid];continue}
+    CO.gone[p.pid]=CO.gone[p.pid]||now;const left=COOP.grace-Math.floor((now-CO.gone[p.pid])/1000);
+    if(left<=0){if(CO.host){coopEnd(false,esc(p.name)+" 斷線超過 "+COOP.grace+" 秒，整隊一起結束。");return}if(i===0){coopOver(false,"房主斷線超過 "+COOP.grace+" 秒，這場合作結束。");return}continue}
+    warn=(warn?warn+"　":"")+p.name+" 斷線，等待 "+left+" 秒"}}
+  if(!CO)return;const w=document.getElementById("cwarn");if(w){w.textContent=warn;w.style.display=warn?"block":"none"}
+}
+/* The run is over for this player: count it and pay 刃晶 like the solo endless mode, by floors fully cleared. */
+function coopSettle(st){const gem=gemEndless(st.cleared||0);
+  M.coopF=Math.max(Number(M.coopF)||0,st.floor);M.coopN=(Number(M.coopN)||0)+1;M.runs=(Number(M.runs)||0)+1;
+  if(gem>0)M.gemE=(Number(M.gemE)||0)+gem;
+  try{logPlay(1)}catch(e){}return gem}
+function coopOver(win,why){
+  if(!CO||CO.phase==="over")return;stopT();tk++;CO.phase="over";coopStopHost();
+  const st=CO.st;R=null;let gem=0;
+  if(st)gem=coopSettle(st);
+  saveM();fit(0);
+  app.innerHTML='<h2>合作結束'+(st?'：走到第 '+st.floor+' 層':'')+'</h2>'+(why?'<div class="card"><p>'+why+'</p></div>':'')
+   +(st?'<div class="card"><div class="row"><span class="sub">走到</span><span class="sub num">第 '+st.floor+' 層　第 '+(st.pos.r+1)+' / '+st.map.length+' 步　打了 '+st.bn+' 場</span></div><div class="row"><span class="sub">打通</span><span class="sub num">'+(st.cleared||0)+' 層</span></div><div class="row"><span>刃晶</span><span class="num" style="color:var(--gold)">'+(gem?'+'+gem+'（現有 '+gems()+'）':'沒打通第 1 層，這次沒有')+'</span></div></div>'+coopCurseLine(st)+coopTeam(st):'')
+   +(CO.host?'<button class="btn" id="cagain">回到房間，再來一次</button>':'<p class="sub">等房主決定要不要再來一次…</p>')+'<button class="btn ghost" id="clv">離開房間</button>';
+  on("cagain",()=>{if(!CO)return;CO.phase="lobby";CO.st=null;CO.net.send({t:"lobby"});coopLobby()});
+  on("clv",()=>{coopLeave();title()});
 }
 try{if(window.claude&&claude.hot&&claude.hot.snapshot)claude.hot.snapshot(()=>{if(!R)return {};const c=JSON.parse(JSON.stringify(Object.assign({},R,{shop:null,ev:null})));return {R:c}})}catch(e){}
 if(!window.claude&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
