@@ -502,7 +502,7 @@ const RELICS={
  glove:["疾風手套","連擊的額外傷害加倍","r"],shield:["皮革盾","每場戰鬥第一次答錯不受傷","r"],lens:["真視之鏡","每題先劃掉一個錯誤選項","r"],
  pen:["吸血之筆","暴擊時回復 5% 生命上限","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
- carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +30%，但每題作答時間 -30%","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣掉生命上限的 20%（不會扣到死）。累積 +6 後消失。","r"],
+ carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +30%，但每題作答時間 -30%","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久+1，同時扣除總生命20%(最多扣至1)，累積+6後道具消失。","l"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，使用後消失。","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
@@ -778,7 +778,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="c45a1c2ca77c";
+const BUILD="5a34d22810d9";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
