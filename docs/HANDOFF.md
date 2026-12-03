@@ -675,3 +675,4 @@ Vocablade 的檢索結果：
 - 程式都在 `beta/index.html` 最後面「Co-op mode」那一段（`coopHome / coopJoin / coopLobby / coopStart / coopOnMsg / coopHostAns / coopNextQ / coopAnswer / coopTick / coopOver`）。
 - 測試方法：網址加 `?coopmock=1` 會改用瀏覽器內建的 BroadcastChannel，同一台電腦開幾個分頁就能一起玩，不需要網路。`/home/claude/t/coop_test.py` 是三個分頁的自動測試。
 - 房主大廳有一個「魔王攻擊力：正常／減半」的測試選項，因為照規則 4 個人時全隊被打的次數會是單人的好幾倍，可能需要調。
+- 同日改版（Jerry）：合作模式改成「大家答同一題」，一題一回合：全員作答完或時間到就結算（沒作答算答錯）。答對的人各自打魔王；每有一個人答錯，那個人受到魔王完整傷害、其他隊友受到一半（無條件進位）。房主出題、算傷害、廣播整份狀態；手機只送自己選了哪個選項。有人答錯時解說畫面停 5 秒，全對停 2 秒多。拿掉了「魔王攻擊力減半」的測試選項。
