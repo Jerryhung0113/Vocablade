@@ -496,7 +496,7 @@ const GRAM=["The manager reviewed the report ___.|carefully|careful,care,careful
 /* id: [name, effect, rarity]. Rarity: c = 普通, r = 稀有, l = 史詩, u = 傳說. */
 const RELICS={
  calc:["計算機","攻擊 +2","c"],coffee:["清醒藥水","每題作答時間 +3 秒","r"],amulet:["護身符","生命上限 +8，立刻回復 8","c"],
- kit:["治療藥草","每場戰鬥後回復 4 生命","c"],dict:["智者手札","每場戰鬥可以跳過一題","c"],thorn:["荊棘之書","答錯時怪物也扣 15% 生命（至少 2 點）","l"],
+ kit:["治療藥草","每場戰鬥後回復 4 生命","c"],dict:["智者手札","每場戰鬥可以跳過一題","c"],thorn:["荊棘之書","答錯時怪物也扣 15% 生命（至少 2 點）","r"],
  bento:["旅人便當","每場戰鬥開始回復 3 生命","c"],purse:["幸運錢袋","每場戰鬥多得 5 金幣","c"],eraser:["遺忘石","每場戰鬥第一次答錯，連擊不中斷","c"],
  alarm:["鬧鐘","每場戰鬥前 3 題作答時間 +3 秒","c"],stone:["磨刀石","每場戰鬥第一次攻擊傷害 +3","c"],card:["商會徽章","商店打八折","c"],
  glove:["疾風手套","連擊的額外傷害加倍","r"],shield:["皮革盾","每場戰鬥第一次答錯不受傷","r"],lens:["真視之鏡","每題先劃掉一個錯誤選項","r"],
@@ -778,7 +778,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="61c0a42eb32e";
+const BUILD="c45a1c2ca77c";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
