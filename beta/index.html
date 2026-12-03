@@ -786,7 +786,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="312ab537d0d5";
+const BUILD="db9222410ba0";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -2311,7 +2311,7 @@ function coopEventOpen(id){
   st.players.forEach(p=>{const x=p.pid,g=st.gold[x];
     if(id===9||id===21){const it=shuf(coopTradable(st,x)).slice(0,3);ev.x[x]=it;
       ev.ops[x]=it.map(r=>[(id===9?"賣掉":"拿出")+RELICS[r][0]+(id===9?"（得 40 金幣）":""),true]).concat([[it.length?(id===9?"不賣":"不參加"):"你沒有可以"+(id===9?"賣":"交換")+"的道具",true]]);return}
-    ev.ops[x]=id===0?[["投 12 金幣喝一口（回復 10% 生命，"+Math.max(1,Math.round(st.maxhp[x]*0.1))+"）",g>=12&&st.hp[x]<st.maxhp[x]],["離開",true]]
+    ev.ops[x]=id===0?[["投 12 金幣喝一口（回復 25% 生命，"+Math.max(1,Math.round(st.maxhp[x]*0.25))+"）",g>=12&&st.hp[x]<st.maxhp[x]],["離開",true]]
      :id===1?[["幫他扛行李（失去 5 生命，攻擊 +1）",st.hp[x]>5],["悄悄走過去",true]]
      :id===4?[["花 10 金幣轉一次",g>=10],["不轉",true]]
      :id===6?[["打開來看",true],["不碰",true]]
@@ -2348,7 +2348,7 @@ function coopEventEnd(){
     ev.sum=lifted.length?"全隊解除了 "+lifted.length+" 條詛咒。":"沒有人願意挨打，詛咒還在。";
   }else st.players.forEach(p=>{const x=p.pid,c=pick(x);let r="";
     if(idle(x))r=nothing(x);
-    else if(id===0){const h=Math.max(1,Math.round(st.maxhp[x]*0.1)),b=st.hp[x];st.gold[x]-=12;st.hp[x]=Math.min(st.maxhp[x],b+h);r="冰涼的泉水：回復 "+(st.hp[x]-b)+" 生命。"}
+    else if(id===0){const h=Math.max(1,Math.round(st.maxhp[x]*0.25)),b=st.hp[x];st.gold[x]-=12;st.hp[x]=Math.min(st.maxhp[x],b+h);r="冰涼的泉水：回復 "+(st.hp[x]-b)+" 生命。"}
     else if(id===1){st.hp[x]-=5;st.atk[x]++;r="陪他走了一大段路：失去 5 生命，攻擊 +1。"}
     else if(id===4){st.gold[x]-=10;const v=Math.random();if(v<0.5)r="指針停在空格上，什麼都沒有。";else{const ids=v<0.8||coopFull(st,x)?[]:coopRelics(st,1,[60,32,8]);if(ids.length){coopAdd(st,x,ids[0]);r="指針停在大獎："+RELICS[ids[0]][0]+"。"}else{st.gold[x]+=25;r="指針停在金幣格，得到 25 金幣。"}}}
     else if(id===6){if(Math.random()<0.6){const ids=coopFull(st,x)?[]:coopRelics(st,1,[100,0,0]);if(ids.length){coopAdd(st,x,ids[0]);r="卷軸裡包著好東西："+RELICS[ids[0]][0]+"。"}else r="裡面什麼都沒有。"}else{st.dz[x]=1;r="卷軸上有詛咒，頭昏眼花：下一場戰鬥每題作答時間 -2 秒。"}}
