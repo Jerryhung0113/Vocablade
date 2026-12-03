@@ -592,7 +592,7 @@ const TRAITS={quick:["急性子","作答時間少 2 秒"],armor:["厚皮","受�
  retry:["黏人","答錯的那一題會馬上再考一次"],regen:["再生","每 3 回合回復 4 生命"],slow:["慢吞吞","作答時間 +3 秒，但生命多三成五"],hoard:["囤積","開場偷走你 10 金幣，打倒牠還你 20"],staple:["釘住","你答錯後，下一次攻擊傷害減半"],undead:["打不死","生命多七成，但攻擊 -2"],
  jam:["迷霧","每題隨機遮住一個選項的後半段"],punch:["催促","超過一半時間才答對，傷害減半"],updown:["上上下下","攻擊力每回合在高、低之間切換"],tax:["吸金","你每攻擊一次，扣 1 金幣"],inflate:["膨脹","每過一回合攻擊 +1"],swing:["波動","你受到的傷害隨機變成一半或 1.5 倍"],lock:["封印","只出 8 個字母以上的長單字"],spam:["轟炸","你每連續答對一題，下一題時間再少 1 秒（最多 4 秒），答錯才重置"],
  shred:["粉碎","你答錯時，隨機一件道具在這場戰鬥失效"],revive:["復活","被打倒時復活一次，回復三成生命"],copy:["分身","生命剩一半時回復一半生命（一次）"],chain:["連環問","要連續答對 2 題才打得出傷害，第 2 題傷害 1.5 倍"],trap:["幻象","錯誤選項都是長得很像的字"],target:["倒數","5 回合內沒打倒，攻擊加倍"],
- season:["輪轉","每 3 題換一種題型：單字、搭配詞、文法"],audit2:["掠奪","開場扣你三成金幣，之後每答錯再扣 10"],wall:["三道防線","你的前 3 次攻擊會被擋下"],absorb:["吞噬","你每答錯一次，牠回復 6 生命"],shock:["厄運","每題有兩成機率只有 4 秒"],heads:["三個頭","三條血，依序要用單字、搭配詞、文法題打掉"],review:["審判","沒有暴擊的攻擊，傷害減半"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"],
+ season:["輪轉","每 3 題換一種題型：單字、搭配詞、文法"],audit2:["掠奪","開場扣你三成金幣，之後每答錯再扣 10"],wall:["三道防線","你的前 3 次攻擊會被擋下"],absorb:["吞噬","你每答錯一次，牠回復 6 生命"],shock:["厄運","每題有兩成機率只有 4 秒"],heads:["三個頭","三條血，依序要用單字、搭配詞、文法題打掉。第二個頭：作答時間 -2 秒；第三個頭：答錯受到的傷害 1.5 倍"],review:["審判","沒有暴擊的攻擊，傷害減半"],final:["滿分威壓","生命剩一半以下時，作答時間少 2 秒，攻擊 +2"],
  spike:["荊棘","你暴擊時，自己也受 2 點傷害"],sleepy:["貪睡","前 2 回合不攻擊，之後攻擊 +3"],dodge:["閃避","你的攻擊有兩成機率被躲開"],shadow:["暗影","題目出現 3 秒後就消失"],venom:["劇毒","答錯會中毒，每回合扣 2 生命，連續答對 2 題才解毒"],miasma:["疊毒","每答錯一次，毒就多一層，每回合扣「層數 × 2」生命；連續答對 2 題，毒全部解掉"],frost:["冰凍","答錯後，下一題時間少 3 秒"],shuffle:["洗牌","時間過一半時，選項會重新排列"],
  shell:["護盾","每 3 回合張開護盾，擋下你下一次攻擊"],glass:["易碎","生命只有一半，但攻擊加倍"],soul:["吸魂","你每答錯一次，你的攻擊在這場 -1（最低 1）"],root:["扎根","每回合回復 2 生命；你連續答對 3 題就能拔起樹根，之後不再回復"],mirror:["反射","你的暴擊有一半傷害會反彈給你（不會致命）；生命剩一半以下時，只出中翻英"],warp:["時間加速","每答 3 題，作答時間少 1 秒，最少剩一半；生命剩一半時，攻擊 +3"]};
 /* Each monster has its own fixed ability. FLOORS lists which monsters can appear on each floor, so harder question types only show up deeper. */
@@ -786,7 +786,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="ac03d08c52d0";
+const BUILD="d67f721420c7";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1048,6 +1048,7 @@ function makeQ(types,f){
   if(q.word)markSeen(q.word[0]);
   return q;
 }
+function headNo(e){return e.hp>e.max*2/3?0:(e.hp>e.max/3?1:2)}
 function qTypes(e){
   const f=R.floor;
   if(ht(e,"heads")){const ph=e.hp>e.max*2/3?0:(e.hp>e.max/3?1:2);return ph===0?["e2z","z2e"]:(ph===1?["col"]:["gram"])}
@@ -1496,7 +1497,7 @@ function nextQ(){fit(1);
   if(B.again){B.q=B.again;B.again=null;const o=B.q.opts[B.q.ans];B.q.opts=shuf(B.q.opts.slice());B.q.ans=B.q.opts.indexOf(o)}else B.q=makeQ(qTypes(e),R.floor);
   B.lock=false;
   if(ht(e,"updown"))e.atk=Math.max(1,e.atk0+(B.turn%2===0?3:-2));
-  const q=B.q;let secs=(ht(e,"warp")?Math.max(Math.ceil(q.secs/2),q.secs-Math.floor(B.turn/3)):q.secs)+(has("coffee")?3:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
+  const q=B.q;let secs=(ht(e,"warp")?Math.max(Math.ceil(q.secs/2),q.secs-Math.floor(B.turn/3)):q.secs)+(has("coffee")?3:0)+(has("alarm")&&B.turn<3?3:0)-(ht(e,"quick")?2:0)-(ht(e,"heads")&&headNo(e)===1?2:0)+(ht(e,"slow")?3:0)+(B.tutor?2:0)-(B.poison?2:0)-(ht(e,"spam")?Math.min(4,B.combo):0)-curse("time")+tbSecs()-(B.frost?3:0);B.frost=false;
   if(ht(e,"warp")&&e.hp<=e.max/2&&!e.warped){e.warped=true;e.atk+=3;e.atk0=e.atk}
   let shock=false;if(ht(e,"shock")&&Math.random()<0.2){secs=4;shock=true}
   if(ht(e,"final")&&e.hp<=e.max/2){secs-=2;if(!e.mad){e.mad=true;e.atk+=2;e.atk0=e.atk}}
@@ -1694,7 +1695,7 @@ function answer(k){
     else if(B.shield){B.shield=false;msg+="盾牌擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(has("redpen")&&Math.random()<0.3){msg+="赦免之筆幫你擋下了這一擊。";fx("fxp","擋下","var(--blue)")}
     else if(ht(e,"sleepy")&&B.turn<=2){msg+=e.name+"還在睡，沒有攻擊。"}
-    else{const hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):nextHit(e);R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
+    else{let hit=ht(e,"swing")?Math.max(1,Math.round(e.atk*(Math.random()<0.5?0.5:1.5))):nextHit(e);if(ht(e,"heads")&&headNo(e)===2)hit=Math.round(hit*1.5);R.hp-=hit;msg+="受到 "+hit+" 點傷害。";fx("fxp","-"+hit,"#ff8a7a");if(he)he.classList.add("hurt");cls(".stage","redf")}
     if(ht(e,"judge")){e.jx=(e.jx||0)+1;msg+="審判之劍：牠的下一擊傷害變成 "+nextHit(e)+"。"}
     if(ht(e,"rage")){e.atk++;e.atk0=(e.atk0||e.atk-1)+1}
     if(has("thorn")&&e.hp>0){const td=Math.max(2,Math.ceil(e.max*0.15));e.hp-=td;msg+="荊棘之書讓"+e.name+"受到 "+td+" 點傷害。"}
@@ -2100,6 +2101,7 @@ function coopEnter(r,i){
 function coopSecs(st,pid,q,n){
   const e=st.e,f=st.fl[pid],T=k=>coopT(st,k);let s=q.secs;
   if(T("quick"))s-=2;if(T("slow"))s+=3;
+  if(T("heads")&&headNo(e)===1)s-=2;
   if(T("final")&&e.hp<=e.max/2)s-=2;
   if(T("warp"))s=Math.max(q.secs/2,s-Math.floor((n-1)/3));
   if(T("frost")&&f.frost)s-=3;
@@ -2153,6 +2155,7 @@ function coopResolve(){
   const blocked=(T("wall")&&e.t.wall>0)||(T("shell")&&rd.n%3===0);
   const bound=T("heads")?(e.hp>e.max*2/3?Math.floor(e.max*2/3):(e.hp>e.max/3?Math.floor(e.max/3):0)):0;
   let attacked=false;
+  const headBite=T("heads")&&headNo(e)===2; /* the third head was up when the question was asked */
   const harmony=st.players.every(p=>{const a=CO.ans[p.pid];return !!a&&a.k===rd.q.ans})&&st.players.some(p=>H(p.pid,"flute")); /* 和諧之笛: one holder is enough for the whole team */
   st.players.forEach(p=>{const id=p.pid,a=CO.ans[id],good=!!a&&a.k===rd.q.ans,f=st.fl[id],notes=[];f.turn++;f.psn0=f.psn;
     if(good){st.combo[id]=(st.combo[id]||0)+1;st.ps[id]=(st.ps[id]||0)+1;attacked=true;
@@ -2202,6 +2205,7 @@ function coopResolve(){
   let A=e.atk+(T("final")&&e.hp<=e.max/2?2:0)+(T("warp")&&e.hp<=e.max/2?3:0)+(T("sleepy")&&rd.n>2?3:0);
   if(T("target")&&rd.n>5)A*=2;
   if(T("judge"))A=Math.round(A*(1+0.5*e.t.judge));
+  if(headBite)A=Math.round(A*1.5);
   const asleep=T("sleepy")&&rd.n<=2;
   if(frozen){if(wrong.length)rd.frozen=true;st.fz--;if(!st.fz)st.msg=e.name+"身上的冰融化了。"}
   else if(asleep){if(wrong.length)rd.calm=e.name+"還在睡，沒有攻擊。"}
