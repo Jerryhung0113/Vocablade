@@ -470,6 +470,11 @@ html.fit #app>.list>*{flex-shrink:0}
 .bhud{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px;display:flex;flex-direction:column;gap:2px}
 .who{flex:none;width:5.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}
 .hpn{flex:none;min-width:64px;text-align:right;font-size:14px}
+.bgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.btile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 0 4px;min-height:58px;border-radius:12px;border:2px solid var(--rc,#3a4a4f);background:#1f2d31;color:var(--ink);cursor:pointer;font:inherit}
+.btile .num{font-size:12px;color:#7fc4ff;line-height:1}
+.btile.no{opacity:.4}
+.btile.on{background:#33464b;box-shadow:0 0 0 2px var(--gold)}
 </style>
 </head>
 <body>
@@ -786,7 +791,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="827d5ea871e1";
+const BUILD="f5f86e77b680";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -1161,7 +1166,8 @@ const CHANGELOG=[
   "調整部分怪物名稱及能力。",
   "職業平衡調整。",
   "題庫擴充。",
-  "增加未開啟圖鑑之道具及怪物顯示。"
+  "增加未開啟圖鑑之道具及怪物顯示。",
+  "新增合作模式。"
  ]},
  {d:"2026-12-02",items:[
   "遊戲正式命名為 Vocablade，可以加到手機桌面當 App 用。",
@@ -1272,11 +1278,17 @@ function bringPick(c,diff,mode){fit(1);sceneFx();
   const own=c.relics||[],list=Object.keys(RELICS).filter(id=>M.seenR[id]&&!COOPONLY[id]&&own.indexOf(id)<0).sort((a,b)=>GEMCOST[RELICS[b][2]]-GEMCOST[RELICS[a][2]]);
   if(!list.length||gems()<1){startRun(c,diff,mode);return}
   let pick=null;
+  /* Icons in a grid; the name, rarity, price and description show only for the one that is tapped, so the screen stays short. */
   const draw=()=>{
-    let h='<h2>要帶一件道具出發嗎？</h2><p class="sub">用刃晶買一件圖鑑裡已經解鎖的道具，只在這一局有效，每局最多帶 1 件。</p><div class="card"><div class="row"><span>你的刃晶</span>'+gemHtml(gems())+'</div></div><div class="list">';
-    list.forEach(id=>{const k=RELICS[id][2],cost=GEMCOST[k],ok=gems()>=cost;
-      h+='<button class="pick bring'+(pick===id?' on':'')+'" data-b="'+id+'"'+(ok?'':' disabled')+'><span class="row"><span class="t" style="display:inline-flex;align-items:center;gap:6px">'+ico(id,20)+rnm(id)+'</span>'+gemHtml(cost)+'</span><span class="tag" style="color:'+rcol(id)+'">'+rar(id)[0]+(ok?'':'　刃晶不夠')+'</span><span class="sub">'+esc(RELICS[id][1])+'</span></button>'});
-    app.innerHTML=h+'</div><div class="list bringbar"><button class="btn" id="bgo"'+(pick?'':' disabled')+'>'+(pick?'帶「'+esc(RELICS[pick][0])+'」出發（花 '+GEMCOST[RELICS[pick][2]]+' 刃晶）':'先選一件道具')+'</button><button class="btn ghost" id="bno">不帶，直接出發</button><button class="btn ghost" id="bk">回上一步</button></div>';
+    let h='<h2>要帶一件道具出發嗎？</h2><p class="sub">用刃晶買一件圖鑑裡已經解鎖的道具，只在這一局有效，每局最多帶 1 件。點圖示看說明。</p><div class="card"><div class="row"><span>你的刃晶</span>'+gemHtml(gems())+'</div></div><div class="bgrid">';
+    list.forEach(id=>{const cost=GEMCOST[RELICS[id][2]],ok=gems()>=cost;
+      h+='<button class="btile'+(pick===id?' on':'')+(ok?'':' no')+'" data-b="'+id+'" aria-label="'+esc(RELICS[id][0])+'" style="--rc:'+rcol(id)+'">'+ico(id,26)+'<span class="num">'+cost+'</span></button>'});
+    h+='</div><div class="card" id="binfo" style="min-height:92px">';
+    if(pick){const cost=GEMCOST[RELICS[pick][2]],ok=gems()>=cost;
+      h+='<div class="row"><span class="t" style="display:inline-flex;align-items:center;gap:6px">'+ico(pick,20)+rnm(pick)+'</span>'+gemHtml(cost)+'</div><span class="tag" style="color:'+rcol(pick)+'">'+rar(pick)[0]+(ok?'':'　<span style="color:var(--red)">刃晶不夠</span>')+'</span><p style="margin:0">'+esc(RELICS[pick][1])+'</p>'}
+    else h+='<p class="sub" style="margin:0">點上面的圖示，這裡會顯示道具名稱和效果。圖示下方的數字是要花的刃晶。</p>';
+    const can=pick&&gems()>=GEMCOST[RELICS[pick][2]];
+    app.innerHTML=h+'</div><div class="list bringbar"><button class="btn" id="bgo"'+(can?'':' disabled')+'>'+(can?'帶「'+esc(RELICS[pick][0])+'」出發（花 '+GEMCOST[RELICS[pick][2]]+' 刃晶）':(pick?'刃晶不夠':'先選一件道具'))+'</button><button class="btn ghost" id="bno">不帶，直接出發</button><button class="btn ghost" id="bk">回上一步</button></div>';
     app.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>{const y=window.scrollY;pick=pick===b.dataset.b?null:b.dataset.b;draw();window.scrollTo(0,y)}));
     on("bgo",()=>{if(!pick)return;const cost=GEMCOST[RELICS[pick][2]];if(gems()<cost)return;M.gemS=(Number(M.gemS)||0)+cost;startRun(c,diff,mode,pick)});
     on("bno",()=>startRun(c,diff,mode));
