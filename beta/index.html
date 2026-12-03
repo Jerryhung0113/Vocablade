@@ -501,7 +501,7 @@ const RELICS={
  glove:["疾風手套","連擊的額外傷害加倍","r"],shield:["皮革盾","每場戰鬥第一次答錯不受傷","r"],lens:["真視之鏡","每題先劃掉一個錯誤選項","r"],
  pen:["吸血之筆","暴擊時回復 5% 生命上限","r"],abacus:["招財算盤","金幣收入 +50%","r"],glasses:["鷹眼鏡片","暴擊的判定時間從 2.5 秒放寬到 4.5 秒","r"],
  redpen:["赦免之筆","答錯時有三成機率不受傷","r"],energy:["狂熱藥劑","連續答對的傷害加成，上限從 5 題提高到 8 題","r"],thermos:["旅人水壺","休息處可以同時休息和鍛鍊","r"],
- carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%，但每題作答時間 -2 秒","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣 5 生命","r"],
+ carbon:["武功祕笈","暴擊時有 25% 機率再攻擊一次","r"],espresso:["烈性藥劑","攻擊 +10%，但每題作答時間 -2 秒","r"],loan:["惡魔契約","每場戰鬥開始，攻擊永久 +1，但扣掉生命上限的 20%（不會扣到死）。累積 +6 後消失。","r"],
  hammer:["雷霆重槌","暴擊傷害從 2 倍變 3 倍","l"],phoenix:["鳳凰羽毛","受到致命傷時留下 1 點生命，使用後消失。","l"],
  goldpen:["龍心寶石","攻擊 +10%，暴擊時回復 8% 生命","l"],hourglass:["時光沙漏","每場戰鬥一次，答錯或時間到都不算，換一題重來","l"],
  perfect:["完美卷軸","每連續答對 6 題，第 6 擊傷害 3 倍（跨戰鬥累積，答錯歸零）","l"],seal:["王者印記","每場戰鬥的第一擊，額外削掉怪物四分之一生命","l"],
@@ -774,7 +774,7 @@ function homeUrl(){return location.origin+location.pathname}
    and on the map (where the run has just been saved), never during a battle, a quiz, a reward, a shop or an event,
    so nobody is cut off mid-fight: they finish, land on the map, and are stopped there. Nothing reloads by itself.
    Offline or when the check fails, nothing is shown and the game plays on. */
-const BUILD="bea10f566df3";
+const BUILD="be79d4cac3e4";
 let NEWVER="",verT=0;
 function checkVer(){
   if(NEWVER||!BUILD||DEV||window.claude||location.protocol!=="https:"||Date.now()-verT<300000)return;
@@ -933,7 +933,7 @@ const FAMGAP={mibao:3,granny:2,penguin:1};
 function famWait(id){const f=R&&R.fam&&R.fam[id];return f?Math.max(0,FAMGAP[id]-(R.floor-f)):0}
 function famReady(id){return famWait(id)===0}
 function famUse(id){if(!R.fam)R.fam={};R.fam[id]=R.floor}
-function famNote(id){if(!FAMGAP[id]||!R||R.relics.indexOf(id)<0)return "";const w=famWait(id);return w?(id==="penguin"?"（這一層已經用過，下一層可以再用）":"（休息中，再過 "+w+" 層可以再用）"):"（現在可以用）"}
+function famNote(id){if(id==="loan"&&R&&R.relics.indexOf(id)>=0)return "（已累積 +"+(R.loanN||0)+"，共 6 次）";if(!FAMGAP[id]||!R||R.relics.indexOf(id)<0)return "";const w=famWait(id);return w?(id==="penguin"?"（這一層已經用過，下一層可以再用）":"（休息中，再過 "+w+" 層可以再用）"):"（現在可以用）"}
 /* What the monster's next hit will do. 審判之劍 (judge): e.jx counts wrong answers in a row; each one adds half of its attack to the next hit (10, 15, 20, 25 ...). A right answer sets it back to 0. */
 function nextHit(e){return ht(e,"judge")?Math.round(e.atk*(1+0.5*(e.jx||0))):e.atk}
 function tbSecs(){return R?Math.round((R.tb||0)*3)/10:0}
@@ -1425,8 +1425,11 @@ function startBattle(e){
   B.shield=has("shield");B.skip=has("dict");B.eraser=has("eraser");B.hg=has("hourglass");B.reroll=cid()==="eng"?(R.rr||0):0;
   B.poison=R.poison>0;R.poison=0;B.tutor=R.tutor>0;if(R.tutor>0)R.tutor--;
   if(has("bento"))heal(3);
-  if(has("loan")){R.atk++;R.hp=Math.max(1,R.hp-5)}
-  e.atk0=e.atk;B.note=has("loan")?"惡魔契約：攻擊 +1，生命 -5。":"";
+  /* 惡魔契約: +1 attack for good and lose 20% of max HP (never below 1) at the start of each battle; after 6 times (R.loanN) the item is gone. It can be picked up again later. */
+  let loanNote="";
+  if(has("loan")){const cut=Math.max(1,Math.round(R.maxhp*0.2));R.atk++;R.hp=Math.max(1,R.hp-cut);R.loanN=(R.loanN||0)+1;loanNote="惡魔契約：攻擊 +1，生命 -"+cut+"（第 "+R.loanN+" 次，共 6 次）。";
+    if(R.loanN>=6){removeRelic("loan");R.loanN=0;loanNote+="契約期滿，惡魔契約消失了。"}}
+  e.atk0=e.atk;B.note=loanNote;
   if(ht(e,"hoard")){const st=Math.min(10,R.gold);R.gold-=st;e.took=st;if(st)B.note="囤貨倉鼠偷走了 "+st+" 金幣。"}
   if(ht(e,"audit2")){const st=Math.floor(R.gold*0.3);R.gold-=st;if(st)B.note="稅吏巨像先扣了你 "+st+" 金幣。"}
   if(ht(e,"wall"))e.block=3;
